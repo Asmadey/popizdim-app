@@ -290,8 +290,15 @@ fn load(
     };
 
     inject_fault("load", backend != Backend::Cpu);
-    let model = Model::load_with(path, &ModelOptions { backend, device })
-        .map_err(|e| format!("Failed to load model: {e}"))?;
+    let model = Model::load_with(
+        path,
+        &ModelOptions {
+            backend,
+            device,
+            ..Default::default()
+        },
+    )
+    .map_err(|e| format!("Failed to load model: {e}"))?;
     let session = model
         .session()
         .map_err(|e| format!("Failed to create session: {e}"))?;
@@ -309,7 +316,9 @@ fn load(
             .as_ref()
             .map(|d| d.label().to_string())
             .unwrap_or_else(|| "unknown".to_string()),
-        capabilities: model.capabilities(),
+        capabilities: model
+            .capabilities()
+            .map_err(|e| format!("Failed to read model capabilities: {e}"))?,
         supports_initial_prompt: model.supports(Feature::InitialPrompt),
     };
     Ok((session, info))
