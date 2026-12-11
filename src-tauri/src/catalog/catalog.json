@@ -666,6 +666,39 @@
       "recommended_rank": null
     },
     {
+      "id": "handy-computer/gigaam-v4-e2e-rnnt-gguf",
+      "revision": "442d9ac7b0e71f6db48ad8021600a51bf48509c8",
+      "slug": "gigaam-v4-e2e-rnnt",
+      "name": "GigaAM v4 E2E-RNN-T",
+      "architecture": "gigaam",
+      "family": "gigaam",
+      "parameters": "240M",
+      "description": "Russian and English speech-to-text with punctuation. Most accurate on Russian.",
+      "base_model": "ai-sage/GigaAM-v4",
+      "license": "mit",
+      "language_count": 2,
+      "languages": ["ru", "en"],
+      "capabilities": {
+        "streaming": false,
+        "translate": false,
+        "lang_detect": false,
+        "timestamps": "token"
+      },
+      "speed_score": 94,
+      "accuracy_score": 80,
+      "files": [
+        {"filename": "gigaam-v4-e2e-rnnt-Q4_K_M.gguf", "quant": "Q4_K_M", "size_bytes": 143673344, "sha256": "69720d3f4f3b9e92babc29afb4c556569095b31c4581a696804dd236d4d26fbc"},
+        {"filename": "gigaam-v4-e2e-rnnt-Q5_K_M.gguf", "quant": "Q5_K_M", "size_bytes": 171524096, "sha256": "2b9cbe16df68637047b7037ba705c6a7ddec44c04a258f97b9e09454f0dfa9f9"},
+        {"filename": "gigaam-v4-e2e-rnnt-Q6_K.gguf", "quant": "Q6_K", "size_bytes": 198385536, "sha256": "2a026b8f602b657009440404c58babff079ca459d947f2af9b481e6e0cb2a38b"},
+        {"filename": "gigaam-v4-e2e-rnnt-Q8_0.gguf", "quant": "Q8_0", "size_bytes": 255076352, "sha256": "debd6179b9948beba5c60c0944285e577f732610dd50dee1233884e4b46e3e29"},
+        {"filename": "gigaam-v4-e2e-rnnt-F16.gguf", "quant": "F16", "size_bytes": 478906688, "sha256": "2316a5ed089c77567ad0efcb2a334d8af5ab043188f877d47d77b39464ecb39e"},
+        {"filename": "gigaam-v4-e2e-rnnt-F32.gguf", "quant": "F32", "size_bytes": 956411456, "sha256": "6cd32ae7ded4ec470075ac7acb79c248b64818f118c6913a96c4a81ae11cd745"}
+      ],
+      "default_quant": "Q8_0",
+      "recommended": false,
+      "recommended_rank": null
+    },
+    {
       "id": "handy-computer/granite-speech-4.1-2b-nar-gguf",
       "revision": "ca53e8273416eb7e888f19bcebbcb9b6ab3edc17",
       "slug": "granite-speech-4.1-2b-nar",
