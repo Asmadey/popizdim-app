@@ -54,11 +54,17 @@ const OVERLAY_STREAM_WIDTH: f64 = 400.0;
 const OVERLAY_STREAM_HEIGHT: f64 = 120.0;
 
 /// Overlay window size (logical) for a given UI state.
+/// The minimal overlay is a 48px round orb (`.sorb`). The window is sized to it,
+/// not to the old 256px pill: the transparent part of a borderless window still
+/// takes mouse clicks, so a wider window blocks the apps under its empty sides.
+const OVERLAY_ORB_WIDTH: f64 = 52.0;
+
 fn overlay_dimensions(state: &str) -> (f64, f64) {
-    if state == "streaming" {
-        (OVERLAY_STREAM_WIDTH, OVERLAY_STREAM_HEIGHT)
-    } else {
-        (OVERLAY_WIDTH, OVERLAY_HEIGHT)
+    match state {
+        "streaming" => (OVERLAY_STREAM_WIDTH, OVERLAY_STREAM_HEIGHT),
+        "recording" | "transcribing" | "processing" => (OVERLAY_ORB_WIDTH, OVERLAY_HEIGHT),
+        // The result notice ("Added to dictionary") is still a wide pill.
+        _ => (OVERLAY_WIDTH, OVERLAY_HEIGHT),
     }
 }
 
