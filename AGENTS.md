@@ -66,7 +66,7 @@ Popizdim is a cross-platform desktop speech-to-text application built with Tauri
   - `vad/` - Voice Activity Detection (Silero VAD)
 - `commands/` - Tauri command handlers for frontend communication
 - `cli.rs` - CLI argument definitions (clap derive)
-- `shortcut.rs` - Global keyboard shortcut handling
+- `shortcut/` - Global keyboard shortcut handling
 - `settings.rs` - Application settings management
 - `overlay.rs` - Recording overlay window (platform-specific)
 - `signal_handle.rs` - `send_transcription_input()` reusable function
@@ -79,14 +79,13 @@ Popizdim is a cross-platform desktop speech-to-text application built with Tauri
   - `settings/` - Settings UI
   - `model-selector/` - Model management interface
   - `onboarding/` - First-run experience
-  - `overlay/` - Recording overlay UI
   - `update-checker/` - App update notifications
   - `shared/`, `ui/`, `icons/`, `footer/` - Shared components
 - `hooks/useSettings.ts` - Settings state management hook
 - `stores/settingsStore.ts` - Zustand store for settings
 - `bindings.ts` - Auto-generated Tauri type bindings (via tauri-specta)
 - `overlay/` - Recording overlay window entry point
-- `lib/types.ts` - Shared TypeScript type definitions
+- `lib/types/` - Shared TypeScript type definitions
 
 ### Key Architecture Patterns
 
