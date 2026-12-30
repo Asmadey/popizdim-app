@@ -74,6 +74,7 @@ export const useMeetingSettings = () => {
     meeting_author: stored?.meeting_author ?? "",
     meeting_offer_calls: stored?.meeting_offer_calls ?? true,
     meeting_auto_start: stored?.meeting_auto_start ?? false,
+    meeting_google_link: stored?.meeting_google_link ?? false,
   };
 
   return { settings, update };

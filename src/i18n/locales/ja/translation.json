@@ -775,6 +775,8 @@
       "google": {
         "account": "Google アカウント",
         "accountDescription": "アップロードした会議ごとに新しいドキュメントを作成します。",
+        "byLink": "リンクを知っている全員にドキュメントを公開",
+        "byLinkDescription": "リンクを受け取った人は誰でも文字起こしを読めます。ドキュメントには次回のアップロード時に適用されます。",
         "connect": "接続",
         "connecting": "ブラウザでのログインを待っています…",
         "disconnect": "接続を解除",
@@ -985,6 +987,7 @@
       "linkCopied": "リンクをコピーしました",
       "linkNotCopied": "リンクをコピーできませんでした",
       "onlyYou": "今のところ自分だけが開けます",
+      "anyone": "リンクを知っている人なら誰でも開けます",
       "afterSignIn": "Web ポータルにログインすると開きます",
       "copyGoogle": "Google Docs のリンクをコピー"
     },

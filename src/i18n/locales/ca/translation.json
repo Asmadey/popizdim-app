@@ -775,6 +775,8 @@
       "google": {
         "account": "Compte de Google",
         "accountDescription": "Es crea un document nou per a cada reunió pujada.",
+        "byLink": "Obre els documents amb l'enllaç",
+        "byLinkDescription": "Qualsevol persona que rebi l'enllaç podrà llegir la transcripció. S'aplica a cada document la pròxima vegada que es pugi.",
         "connect": "Connecta",
         "connecting": "S'espera l'inici de sessió al navegador…",
         "disconnect": "Desconnecta",
@@ -985,6 +987,7 @@
       "linkCopied": "Enllaç copiat",
       "linkNotCopied": "No s'ha pogut copiar l'enllaç",
       "onlyYou": "De moment només s'obre per a vós",
+      "anyone": "S'obre per a tothom qui tingui l'enllaç",
       "afterSignIn": "S'obre després d'iniciar sessió al portal web",
       "copyGoogle": "Copia l'enllaç de Google Docs"
     },

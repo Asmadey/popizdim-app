@@ -101,6 +101,8 @@ texts! {
     google_reconnect: "Google просит войти заново: подключите аккаунт в настройках",
         "Google asks to sign in again: connect the account in the settings";
     google_error: "Google ответил ошибкой", "Google answered with an error";
+    google_not_opened: "Документ загружен, но не открыт по ссылке", "The document is uploaded but not opened to anyone with the link";
+    google_not_closed: "Документ загружен, но всё ещё открыт по ссылке", "The document is uploaded but still open to anyone with the link";
 }
 
 impl Lang {

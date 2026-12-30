@@ -220,7 +220,10 @@ impl MeetingManager {
             UploadTarget::Google => {
                 let lang = Lang::of(&settings.app_language);
                 let html = document(meeting, &settings.meeting_author, lang)?;
-                google::upload(&self.app, None, &meeting.id, &meeting.title, &html).await
+                // Private: this list could not tell later which document to close.
+                google::upload(&self.app, None, false, &meeting.id, &meeting.title, &html)
+                    .await
+                    .map(|sent| sent.place)
             }
         }
     }

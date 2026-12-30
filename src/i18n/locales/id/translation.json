@@ -775,6 +775,8 @@
       "google": {
         "account": "Akun Google",
         "accountDescription": "Dokumen baru dibuat untuk setiap rapat yang diunggah.",
+        "byLink": "Buka dokumen lewat tautan",
+        "byLinkDescription": "Siapa pun yang mendapat tautan dapat membaca transkrip. Berlaku untuk dokumen saat diunggah berikutnya.",
         "connect": "Hubungkan",
         "connecting": "Menunggu login di browser…",
         "disconnect": "Putuskan",
@@ -985,6 +987,7 @@
       "linkCopied": "Tautan disalin",
       "linkNotCopied": "Tautan tidak dapat disalin",
       "onlyYou": "Untuk saat ini hanya terbuka bagi Anda",
+      "anyone": "Terbuka bagi siapa pun yang memiliki tautan",
       "afterSignIn": "Terbuka setelah masuk ke portal web",
       "copyGoogle": "Salin tautan Google Docs"
     },

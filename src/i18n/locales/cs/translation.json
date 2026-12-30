@@ -775,6 +775,8 @@
       "google": {
         "account": "Účet Google",
         "accountDescription": "Pro každou nahranou schůzku se vytvoří nový dokument.",
+        "byLink": "Zpřístupnit dokumenty přes odkaz",
+        "byLinkDescription": "Přepis si může přečíst každý, kdo dostane odkaz. U dokumentu se projeví při jeho příštím nahrání.",
         "connect": "Připojit",
         "connecting": "Čeká se na přihlášení v prohlížeči…",
         "disconnect": "Odpojit",
@@ -985,6 +987,7 @@
       "linkCopied": "Odkaz zkopírován",
       "linkNotCopied": "Odkaz se nepodařilo zkopírovat",
       "onlyYou": "Zatím se otevře jen vám",
+      "anyone": "Otevře se každému, kdo má odkaz",
       "afterSignIn": "Otevře se po přihlášení do webového portálu",
       "copyGoogle": "Kopírovat odkaz na Google Docs"
     },

@@ -114,6 +114,7 @@
     google_url: options.cabinetOnly
       ? null
       : `https://docs.google.com/document/d/${id}/edit`,
+    google_open: false,
   });
   /** `place`: a category, or "team" / "personal" without one. */
   const past = (id, at, mins, title, place, state, lines) => ({
@@ -128,7 +129,7 @@
       error: null,
       cloud: cloud === "off" ? "off" : state,
       ...(state === "none"
-        ? { cabinet_url: null, google_url: null }
+        ? { cabinet_url: null, google_url: null, google_open: false }
         : pages(id)),
       has_audio: true,
     },
@@ -240,7 +241,7 @@
         cloud,
         ...(cloud === "done" || cloud === "old" || cloud === "failed"
           ? pages("main")
-          : { cabinet_url: null, google_url: null }),
+          : { cabinet_url: null, google_url: null, google_open: false }),
         has_audio: true,
         state: recording
           ? "recording"
@@ -287,6 +288,7 @@
       meeting_enabled: options.enabled ?? true,
       meeting_offer_calls: true,
       meeting_auto_start: false,
+      meeting_google_link: false,
       meeting_summary_provider_id: "openai",
       meeting_summary_models: {
         openai: "gpt-6.1-sol",

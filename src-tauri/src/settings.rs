@@ -590,6 +590,9 @@ pub struct AppSettings {
     /// Record such a call without asking.
     #[serde(default)]
     pub meeting_auto_start: bool,
+    /// Let anyone with the link read a meeting's Google document.
+    #[serde(default)]
+    pub meeting_google_link: bool,
 }
 
 /// File format of a meeting's transcript.
@@ -1326,6 +1329,7 @@ pub fn get_default_settings() -> AppSettings {
         meeting_author: String::new(),
         meeting_offer_calls: default_meeting_offer_calls(),
         meeting_auto_start: false,
+        meeting_google_link: false,
     }
 }
 

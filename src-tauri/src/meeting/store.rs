@@ -46,6 +46,9 @@ pub struct Copied {
     pub revision: u64,
     /// Page in the cabinet, or the id of the Google document.
     pub place: String,
+    /// Popizdim itself opened this Google document to anyone with the link.
+    #[serde(default)]
+    pub open: bool,
 }
 
 /// `.meeting.json`.
@@ -215,15 +218,18 @@ impl Stored {
             })
     }
 
-    /// Which of the connected clouds lack this version.
+    /// Which of the connected clouds lack this version. One that has the text
+    /// but could not be finished (see [`super::uploads::Sent`]) stays wanted.
     pub fn missing(&self, connected: &[UploadTarget]) -> Vec<UploadTarget> {
         connected
             .iter()
             .copied()
             .filter(|t| {
-                self.copies
-                    .get(t)
-                    .is_none_or(|c| c.revision != self.revision)
+                self.wanted.contains(t)
+                    || self
+                        .copies
+                        .get(t)
+                        .is_none_or(|c| c.revision != self.revision)
             })
             .collect()
     }
@@ -265,6 +271,12 @@ impl Stored {
                         .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
             })
             .map(|id| format!("https://docs.google.com/document/d/{id}/edit"))
+    }
+
+    pub fn google_open(&self) -> bool {
+        self.copies
+            .get(&UploadTarget::Google)
+            .is_some_and(|c| c.open)
     }
 
     /// What the text file holds.
@@ -1161,6 +1173,13 @@ pub(super) mod tests {
     }
 
     #[test]
+    fn a_copy_of_an_earlier_version_is_not_open() {
+        let old = r#"{"revision":3,"place":"doc1"}"#;
+        let copy: Copied = serde_json::from_str(old).unwrap();
+        assert_eq!((copy.revision, copy.open), (3, false));
+    }
+
+    #[test]
     fn the_cloud_state_follows_edits() {
         let (_dir, store) = setup();
         let id = add(&store, DAY1, "а");
@@ -1177,6 +1196,7 @@ pub(super) mod tests {
                         Copied {
                             revision,
                             place: "p".into(),
+                            open: false,
                         },
                     );
                     false

@@ -70,6 +70,27 @@ impl Retries {
     }
 }
 
+/// What came of an upload that reached the cloud.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Sent {
+    /// See [`Copied::place`].
+    pub place: String,
+    /// See [`Copied::open`].
+    pub open: bool,
+    /// The meeting is there, but who can open it is not as the settings say.
+    pub problem: Option<UploadError>,
+}
+
+impl Sent {
+    pub fn to(place: String) -> Self {
+        Self {
+            place,
+            open: false,
+            problem: None,
+        }
+    }
+}
+
 /// Sends the meeting to every connected cloud that is to have it. One that
 /// fails does not hold up the others.
 pub async fn upload<F, Fut>(
@@ -81,38 +102,44 @@ pub async fn upload<F, Fut>(
 ) -> Result<(), UploadError>
 where
     F: Fn(UploadTarget) -> Fut,
-    Fut: std::future::Future<Output = Result<String, UploadError>>,
+    Fut: std::future::Future<Output = Result<Sent, UploadError>>,
 {
     let mut failure: Option<UploadError> = None;
     for &target in doc.wanted.iter().filter(|t| connected.contains(t)) {
-        match send(target).await {
-            Ok(place) => {
+        let error = match send(target).await {
+            Ok(sent) => {
                 // An edit made meanwhile has raised the revision: the copy is
                 // then an old one at once.
                 let copied = Copied {
                     revision: doc.revision,
-                    place,
+                    place: sent.place,
+                    open: sent.open,
                 };
+                let finished = sent.problem.is_none();
                 let saved = store.update(&doc.id, |d| {
-                    d.wanted.retain(|&t| t != target);
+                    if finished {
+                        d.wanted.retain(|&t| t != target);
+                    }
                     d.copies.insert(target, copied);
                     false
                 });
                 if let Err(e) = saved {
                     log::warn!("The upload of a meeting is not remembered: {e:?}");
                 }
+                sent.problem
             }
-            Err(e) => {
-                log::warn!("Meeting not uploaded to {target:?}: {e}");
-                failure = Some(match failure {
-                    // One destination worth retrying is enough to try again.
-                    Some(first) => UploadError {
-                        retry: first.retry || e.retry,
-                        message: first.message,
-                    },
-                    None => e,
-                });
-            }
+            Err(e) => Some(e),
+        };
+        if let Some(e) = error {
+            log::warn!("Upload to {target:?} not finished: {e}");
+            failure = Some(match failure {
+                // One destination worth retrying is enough to try again.
+                Some(first) => UploadError {
+                    retry: first.retry || e.retry,
+                    message: first.message,
+                },
+                None => e,
+            });
         }
     }
     retries.attempted(&doc.id, failure.as_ref(), Instant::now());
@@ -156,7 +183,7 @@ mod tests {
                     .unwrap()
                     .1
                     .clone();
-                async move { answer.map(str::to_string) }
+                async move { answer.map(|place| Sent::to(place.to_string())) }
             }));
         (asked.into_inner(), result)
     }
@@ -202,12 +229,44 @@ mod tests {
                     true
                 })
                 .unwrap();
-            Ok("https://c/1".to_string())
+            Ok(Sent::to("https://c/1".to_string()))
         });
         tauri::async_runtime::block_on(sent).unwrap();
         let doc = meetings.get(&id).unwrap();
         assert_eq!(doc.title, "Новое");
         assert_eq!(doc.cloud(&[Cabinet], false), MeetingCloud::Old);
+    }
+
+    #[test]
+    fn a_document_that_was_not_opened_is_kept_and_can_be_tried_again() {
+        let dir = tempfile::tempdir().unwrap();
+        let (meetings, retries) = (store(dir.path()), Retries::default());
+        let id = wanted(&meetings, &[Google]);
+        let go = |open, problem: Option<UploadError>| {
+            let doc = meetings.get(&id).unwrap();
+            let sent = upload(&meetings, &retries, &doc, &BOTH, |_| async {
+                Ok(Sent {
+                    place: "doc1".into(),
+                    open,
+                    problem: problem.clone(),
+                })
+            });
+            let result = tauri::async_runtime::block_on(sent);
+            (result, meetings.get(&id).unwrap())
+        };
+        let refused = UploadError::permanent("not opened");
+        let (result, doc) = go(false, Some(refused.clone()));
+        assert_eq!(result, Err(refused));
+        assert_eq!(doc.copies[&Google].place, "doc1");
+        assert!(!doc.google_open());
+        assert_eq!(retries.error(&id).as_deref(), Some("not opened"));
+        assert_eq!(doc.cloud(&[Google], true), MeetingCloud::Failed);
+        assert_eq!(doc.missing(&[Google]), [Google], "the button tries again");
+
+        let (result, doc) = go(true, None);
+        assert_eq!(result, Ok(()));
+        assert!(doc.google_open());
+        assert_eq!(doc.cloud(&[Google], false), MeetingCloud::Done);
     }
 
     #[test]

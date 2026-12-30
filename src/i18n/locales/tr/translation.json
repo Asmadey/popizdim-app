@@ -775,6 +775,8 @@
       "google": {
         "account": "Google hesabı",
         "accountDescription": "Yüklenen her toplantı için yeni bir belge oluşturulur.",
+        "byLink": "Belgeleri bağlantıyla aç",
+        "byLinkDescription": "Bağlantıyı alan herkes transkripti okuyabilir. Bir belge için sonraki yüklemede geçerli olur.",
         "connect": "Bağlan",
         "connecting": "Tarayıcıda oturum açılması bekleniyor…",
         "disconnect": "Bağlantıyı kes",
@@ -985,6 +987,7 @@
       "linkCopied": "Bağlantı kopyalandı",
       "linkNotCopied": "Bağlantı kopyalanamadı",
       "onlyYou": "Şimdilik yalnızca sizde açılır",
+      "anyone": "Bağlantıya sahip herkeste açılır",
       "afterSignIn": "Web portalında oturum açınca açılır",
       "copyGoogle": "Google Docs bağlantısını kopyala"
     },

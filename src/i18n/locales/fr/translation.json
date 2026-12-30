@@ -775,6 +775,8 @@
       "google": {
         "account": "Compte Google",
         "accountDescription": "Un nouveau document est créé pour chaque réunion envoyée.",
+        "byLink": "Ouvrir les documents par lien",
+        "byLinkDescription": "Toute personne qui reçoit le lien peut lire la transcription. S'applique à un document lors de son prochain envoi.",
         "connect": "Connecter",
         "connecting": "En attente de connexion dans le navigateur…",
         "disconnect": "Déconnecter",
@@ -985,6 +987,7 @@
       "linkCopied": "Lien copié",
       "linkNotCopied": "Impossible de copier le lien",
       "onlyYou": "Ne s'ouvre que pour vous pour l'instant",
+      "anyone": "S'ouvre pour tous ceux qui ont le lien",
       "afterSignIn": "S'ouvre après connexion à l'espace web",
       "copyGoogle": "Copier le lien Google Docs"
     },

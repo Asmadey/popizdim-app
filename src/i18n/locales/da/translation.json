@@ -775,6 +775,8 @@
       "google": {
         "account": "Google-konto",
         "accountDescription": "Der oprettes et nyt dokument for hvert uploadet møde.",
+        "byLink": "Åbn dokumenter for alle med linket",
+        "byLinkDescription": "Alle, der får linket, kan læse transskriptionen. Gælder for et dokument, næste gang det uploades.",
         "connect": "Forbind",
         "connecting": "Venter på login i browseren…",
         "disconnect": "Afbryd",
@@ -985,6 +987,7 @@
       "linkCopied": "Linket er kopieret",
       "linkNotCopied": "Linket kunne ikke kopieres",
       "onlyYou": "Åbnes indtil videre kun hos dig",
+      "anyone": "Åbnes hos alle, der har linket",
       "afterSignIn": "Åbnes efter login på webportalen",
       "copyGoogle": "Kopiér linket til Google Docs"
     },

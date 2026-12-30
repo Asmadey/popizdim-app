@@ -775,6 +775,8 @@
       "google": {
         "account": "Google 帳號",
         "accountDescription": "每次上傳會議都會建立一份新文件。",
+        "byLink": "允許透過連結打開文件",
+        "byLinkDescription": "任何取得連結的人都能閱讀逐字稿。文件下次上傳時生效。",
         "connect": "連接",
         "connecting": "正在等待瀏覽器登入…",
         "disconnect": "中斷連接",
@@ -985,6 +987,7 @@
       "linkCopied": "已複製連結",
       "linkNotCopied": "無法複製連結",
       "onlyYou": "目前只有您能打開",
+      "anyone": "任何擁有連結的人都能打開",
       "afterSignIn": "登入網頁空間後即可打開",
       "copyGoogle": "複製 Google Docs 連結"
     },

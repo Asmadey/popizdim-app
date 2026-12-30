@@ -10,6 +10,7 @@ use super::types::{
     ChatMessage, MeetingCategory, MeetingDetails, MeetingFound, MeetingItem, MeetingState,
     NoteBlock, UploadTarget, ME,
 };
+use super::uploads::Sent;
 use super::writing::Kind;
 use super::{google, lock, private_folders, report, uploads, window, MeetingManager};
 use crate::settings::AppSettings;
@@ -112,6 +113,7 @@ impl MeetingManager {
             },
             cabinet_url: doc.cabinet_url().map(str::to_string),
             google_url: doc.google_url(),
+            google_open: doc.google_open(),
             has_audio: self.working(&doc.id).has_sound()
                 || state == MeetingState::Recording
                 || self.store.has_audio_file(&doc.id),
@@ -483,7 +485,7 @@ impl MeetingManager {
         target: UploadTarget,
         settings: &AppSettings,
         doc: &Stored,
-    ) -> Result<String, UploadError> {
+    ) -> Result<Sent, UploadError> {
         let lang = Lang::of(&settings.app_language);
         match target {
             UploadTarget::Cabinet => {
@@ -505,13 +507,15 @@ impl MeetingManager {
                     .map_err(UploadError::permanent)?
                     .upload(&doc.payload(&settings.meeting_author, place, lang))
                     .await
+                    .map(Sent::to)
             }
             UploadTarget::Google => {
                 let category = self.categories.name(doc.category_id.as_deref());
                 let author = &settings.meeting_author;
                 google::upload(
                     &self.app,
-                    doc.copies.get(&target).map(|c| c.place.as_str()),
+                    doc.copies.get(&target),
+                    settings.meeting_google_link,
                     &doc.id,
                     &doc.shown_title(lang),
                     &report::of_meeting(doc, category.as_deref(), author, lang),
@@ -594,6 +598,7 @@ mod tests {
                     let copied = Copied {
                         revision: d.revision,
                         place: "doc-1_a".into(),
+                        open: false,
                     };
                     d.copies.insert(UploadTarget::Google, copied);
                     false

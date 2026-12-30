@@ -775,6 +775,8 @@
       "google": {
         "account": "Tài khoản Google",
         "accountDescription": "Mỗi cuộc họp được tải lên sẽ có một tài liệu mới.",
+        "byLink": "Mở tài liệu bằng liên kết",
+        "byLinkDescription": "Bất kỳ ai nhận được liên kết đều có thể đọc bản ghi lời. Áp dụng cho tài liệu vào lần tải lên tiếp theo.",
         "connect": "Kết nối",
         "connecting": "Đang chờ đăng nhập trong trình duyệt…",
         "disconnect": "Ngắt kết nối",
@@ -985,6 +987,7 @@
       "linkCopied": "Đã sao chép liên kết",
       "linkNotCopied": "Không thể sao chép liên kết",
       "onlyYou": "Hiện chỉ mở được với bạn",
+      "anyone": "Mở được với bất kỳ ai có liên kết",
       "afterSignIn": "Mở được sau khi đăng nhập cổng web",
       "copyGoogle": "Sao chép liên kết Google Docs"
     },

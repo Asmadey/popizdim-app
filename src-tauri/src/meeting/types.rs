@@ -209,6 +209,8 @@ pub struct MeetingItem {
     pub cloud: MeetingCloud,
     pub cabinet_url: Option<String>,
     pub google_url: Option<String>,
+    /// Popizdim opened the document to anyone with the link.
+    pub google_open: bool,
     pub has_audio: bool,
 }
 
@@ -371,6 +373,8 @@ pub struct MeetingSettingsPatch {
     pub meeting_offer_calls: Option<bool>,
     #[specta(optional)]
     pub meeting_auto_start: Option<bool>,
+    #[specta(optional)]
+    pub meeting_google_link: Option<bool>,
 }
 
 impl MeetingSettingsPatch {
@@ -396,7 +400,8 @@ impl MeetingSettingsPatch {
             meeting_summary_prompt,
             meeting_cabinet_enabled,
             meeting_offer_calls,
-            meeting_auto_start
+            meeting_auto_start,
+            meeting_google_link
         );
         let blank_is_default = |dir: Option<String>| dir.filter(|d| !d.trim().is_empty());
         if let Some(dir) = self.meeting_transcripts_dir {

@@ -58,7 +58,7 @@ export const CloudButtons: React.FC = () => {
   const offer = useMeetingWindow(notesAreOffered);
   const writing = useMeetingWindow((state) => state.writing);
   if (!item || writing || item.state === "recording") return null;
-  const { cloud, cabinet_url, google_url } = item;
+  const { cloud, cabinet_url, google_url, google_open } = item;
   if (cloud === "busy")
     return (
       <button type="button" className="btn sm" disabled>
@@ -119,7 +119,11 @@ export const CloudButtons: React.FC = () => {
         <SharePill
           name={t("meetingWindow.cloud.google")}
           url={google_url}
-          note={t("meetingWindow.cloud.onlyYou")}
+          note={t(
+            google_open
+              ? "meetingWindow.cloud.anyone"
+              : "meetingWindow.cloud.onlyYou",
+          )}
         />
       )}
     </>

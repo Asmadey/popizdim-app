@@ -775,6 +775,8 @@
       "google": {
         "account": "Google-account",
         "accountDescription": "Voor elke geüploade vergadering komt er een nieuw document.",
+        "byLink": "Documenten openen via link",
+        "byLinkDescription": "Iedereen die de link krijgt, kan de transcriptie lezen. Geldt voor een document zodra het opnieuw wordt geüpload.",
         "connect": "Verbinden",
         "connecting": "Wachten op inloggen in de browser…",
         "disconnect": "Verbreken",
@@ -985,6 +987,7 @@
       "linkCopied": "Link gekopieerd",
       "linkNotCopied": "Kan de link niet kopiëren",
       "onlyYou": "Opent voorlopig alleen bij jou",
+      "anyone": "Opent bij iedereen die de link heeft",
       "afterSignIn": "Opent na inloggen op het webportaal",
       "copyGoogle": "Link naar Google Docs kopiëren"
     },

@@ -1606,7 +1606,11 @@ meeting_offer_calls?: boolean;
 /**
  * Record such a call without asking.
  */
-meeting_auto_start?: boolean }
+meeting_auto_start?: boolean; 
+/**
+ * Let anyone with the link read a meeting's Google document.
+ */
+meeting_google_link?: boolean }
 export type AudioDevice = { index: string; name: string; is_default: boolean }
 export type AutoSubmitKey = "enter" | "ctrl_enter" | "cmd_enter"
 export type AvailableAccelerators = { transcribe: string[]; ort: string[]; gpu_devices: GpuDeviceOption[] }
@@ -1764,7 +1768,11 @@ team: boolean; state: MeetingState;
 /**
  * Why processing or the last upload failed.
  */
-error: string | null; cloud: MeetingCloud; cabinet_url: string | null; google_url: string | null; has_audio: boolean }
+error: string | null; cloud: MeetingCloud; cabinet_url: string | null; google_url: string | null; 
+/**
+ * Popizdim opened the document to anyone with the link.
+ */
+google_open: boolean; has_audio: boolean }
 /**
  * `meeting-level`: loudness of the louder track, 0 to 1, while recording.
  */
@@ -1835,7 +1843,7 @@ export type MeetingSettingsPatch = { meeting_enabled?: boolean | null; meeting_m
 /**
  * Merged into the stored map.
  */
-meeting_summary_models?: Partial<{ [key in string]: string }> | null; meeting_summary_prompt?: string | null; meeting_cabinet_enabled?: boolean | null; meeting_cabinet_url?: string | null; meeting_cabinet_key?: SecretString | null; meeting_author?: string | null; meeting_offer_calls?: boolean | null; meeting_auto_start?: boolean | null }
+meeting_summary_models?: Partial<{ [key in string]: string }> | null; meeting_summary_prompt?: string | null; meeting_cabinet_enabled?: boolean | null; meeting_cabinet_url?: string | null; meeting_cabinet_key?: SecretString | null; meeting_author?: string | null; meeting_offer_calls?: boolean | null; meeting_auto_start?: boolean | null; meeting_google_link?: boolean | null }
 export type MeetingSource = "mic" | "system"
 export type MeetingState = "recording" | "processing" | "ready" | "failed"
 /**

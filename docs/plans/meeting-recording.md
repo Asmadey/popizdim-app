@@ -337,8 +337,13 @@ category is of the team, a new meeting takes it from its category or is personal
 `category=all | personal | team | <uuid>`; counts: `{ all, personal, team, categories: [...] }`. Setting a
 place on the site: `PATCH meetings/:id { category_id, team }`.
 
-Links to Google documents: private, as Google creates them. Opening team documents to everybody with the
-link was offered to the owner and NOT answered: do not change any permissions.
+Links to Google documents: private, as Google creates them, unless `meeting_google_link` (off by default;
+shown while an account is connected) is on. Then an upload or update also lets anyone with the link read the
+document (`anyone`, `reader`; the scope stays `drive.file`). `copies.google.open` in `.meeting.json` says that
+Popizdim opened this very document; `MeetingItem.google_open` shows it. With the switch off, the next upload
+closes only such documents; sharing the owner set in Google is not touched. The switch alone changes no
+document. If access cannot be changed, the document and its id are kept, `open` says how it was before, and
+the upload shows as failed with the reason, so that it can be tried again.
 
 ### Google Docs report (approved 2026-12-30)
 

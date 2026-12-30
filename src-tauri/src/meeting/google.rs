@@ -9,8 +9,10 @@
 use super::cabinet::UploadError;
 use super::files;
 use super::ids::{base64_url, random_token};
+use super::store::Copied;
 use super::strings::Lang;
 use super::types::GoogleStatus;
+use super::uploads::Sent;
 use reqwest::{StatusCode, Url};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -430,22 +432,34 @@ impl Drive {
         })
     }
 
-    async fn send(&self, request: reqwest::RequestBuilder) -> Result<Value, UploadError> {
-        let response = request
+    async fn ask(
+        &self,
+        request: reqwest::RequestBuilder,
+    ) -> Result<reqwest::Response, UploadError> {
+        request
             .bearer_auth(&self.access_token)
             .send()
             .await
-            .map_err(|_| UploadError::temporary(self.lang.offline()))?;
-        self.accept(response).await
+            .map_err(|_| UploadError::temporary(self.lang.offline()))
+    }
+
+    async fn send(&self, request: reqwest::RequestBuilder) -> Result<Value, UploadError> {
+        self.accept(self.ask(request).await?).await
     }
 
     async fn accept(&self, response: reqwest::Response) -> Result<Value, UploadError> {
+        self.check(response)
+            .await?
+            .json()
+            .await
+            .map_err(|_| UploadError::temporary(self.lang.google_error()))
+    }
+
+    /// The answer itself, unless it is an error.
+    async fn check(&self, response: reqwest::Response) -> Result<reqwest::Response, UploadError> {
         let status = response.status();
         if status.is_success() {
-            return response
-                .json()
-                .await
-                .map_err(|_| UploadError::temporary(self.lang.google_error()));
+            return Ok(response);
         }
         let code = error_code(response).await;
         log::warn!("Google Drive answered {code}");
@@ -564,17 +578,74 @@ impl Drive {
             .body(body);
         self.created(self.send(request).await?)
     }
+
+    /// Lets anyone with the link read the document.
+    async fn open(&self, id: &str) -> Result<(), UploadError> {
+        let request = self
+            .http
+            .post(format!("{}/files/{id}/permissions", self.endpoints.drive))
+            .query(&[("fields", "id")])
+            .json(&json!({ "role": "reader", "type": "anyone" }));
+        self.check(self.ask(request).await?).await.map(drop)
+    }
+
+    /// Takes back what [`Self::open`] gave.
+    async fn close(&self, id: &str) -> Result<(), UploadError> {
+        let request = self.http.delete(format!(
+            "{}/files/{id}/permissions/anyoneWithLink",
+            self.endpoints.drive
+        ));
+        let response = self.ask(request).await?;
+        if response.status() == StatusCode::NOT_FOUND {
+            return Ok(());
+        }
+        self.check(response).await.map(drop)
+    }
+
+    /// Writes the document, then opens or closes it as `by_link` says. A
+    /// document Popizdim did not open is never closed: the owner may have
+    /// shared it in Google. The document counts as uploaded even if its access
+    /// could not be changed.
+    async fn publish(
+        &self,
+        known: Option<&Copied>,
+        by_link: bool,
+        meeting_id: &str,
+        title: &str,
+        html: &str,
+    ) -> Result<Sent, UploadError> {
+        let place = self
+            .put_doc(known.map(|c| c.place.as_str()), meeting_id, title, html)
+            .await?;
+        // A document made anew is closed, whatever the one before was.
+        let was_open = known.is_some_and(|c| c.open && c.place == place);
+        let (changed, text) = match (was_open, by_link) {
+            (false, true) => (self.open(&place).await, self.lang.google_not_opened()),
+            (true, false) => (self.close(&place).await, self.lang.google_not_closed()),
+            _ => (Ok(()), ""),
+        };
+        let problem = changed.err().map(|e| UploadError {
+            message: format!("{text}. {}", e.message),
+            ..e
+        });
+        Ok(Sent {
+            place,
+            open: if problem.is_some() { was_open } else { by_link },
+            problem,
+        })
+    }
 }
 
-/// Puts the meeting into Google Docs and returns the document's id. `known` is
-/// the document of an earlier upload; it is updated.
+/// Puts the meeting into Google Docs. `known` is the document of an earlier
+/// upload; it is updated. `by_link`: anyone with the link may read it.
 pub async fn upload(
     app: &AppHandle,
-    known: Option<&str>,
+    known: Option<&Copied>,
+    by_link: bool,
     meeting_id: &str,
     title: &str,
     html: &str,
-) -> Result<String, UploadError> {
+) -> Result<Sent, UploadError> {
     let lang = Lang::of(&crate::settings::get_settings(app).app_language);
     let client = client().ok_or_else(|| UploadError::permanent(lang.google_reconnect()))?;
     let token = tauri::async_runtime::spawn_blocking(keychain::load)
@@ -586,7 +657,7 @@ pub async fn upload(
         })?;
     Drive::sign_in(Endpoints::default(), &client, &token, lang)
         .await?
-        .put_doc(known, meeting_id, title, html)
+        .publish(known, by_link, meeting_id, title, html)
         .await
 }
 
@@ -783,6 +854,100 @@ mod tests {
             assert_eq!(id, "doc2");
             assert!(server.requests()[3].line.starts_with("POST /upload/files"));
         }
+    }
+
+    /// Uploads over `known` (id and whether we opened it); the document gets the
+    /// id "doc1". Returns the result and the requests after the upload.
+    async fn published(
+        known: Option<(&str, bool)>,
+        by_link: bool,
+        answer: Option<Reply>,
+    ) -> (Sent, Vec<String>) {
+        let doc = || Reply::json(200, r#"{"id":"doc1"}"#);
+        let mut replies = vec![Reply::json(200, r#"{"access_token":"at"}"#)];
+        match known {
+            Some(("doc1", _)) => replies.push(Reply::json(200, r#"{"trashed":false}"#)),
+            Some(_) => replies.extend([
+                Reply::json(404, "{}"),
+                Reply::json(200, r#"{"files":[{"id":"folder1"}]}"#),
+            ]),
+            None => replies.push(Reply::json(200, r#"{"files":[{"id":"doc1"}]}"#)),
+        }
+        replies.push(doc());
+        let before = replies.len();
+        // An unexpected request finds no server and shows up as a problem.
+        replies.extend(answer);
+        let server = Server::start(replies).await;
+        let known = known.map(|(place, open)| Copied {
+            revision: 1,
+            place: place.into(),
+            open,
+        });
+        let sent = drive(&server)
+            .await
+            .unwrap()
+            .publish(known.as_ref(), by_link, "m", "t", "x")
+            .await
+            .unwrap();
+        assert_eq!(sent.place, "doc1");
+        let after = server.requests().split_off(before);
+        let lines = after.into_iter().map(|r| {
+            let line = r.line.trim_end_matches(" HTTP/1.1").to_string();
+            format!("{line} {}", r.body).trim_end().to_string()
+        });
+        (sent, lines.collect())
+    }
+
+    const OPENED: &str =
+        r#"POST /drive/files/doc1/permissions?fields=id {"role":"reader","type":"anyone"}"#;
+    const CLOSED: &str = "DELETE /drive/files/doc1/permissions/anyoneWithLink";
+
+    #[tokio::test]
+    async fn a_document_is_opened_once_when_the_owner_wants_it() {
+        // New, uploaded before without the switch, and made anew.
+        for known in [None, Some(("doc1", false)), Some(("gone", true))] {
+            let ok = Reply::json(200, r#"{"id":"anyoneWithLink"}"#);
+            let (sent, requests) = published(known, true, Some(ok)).await;
+            assert_eq!((sent.open, sent.problem), (true, None));
+            assert_eq!(requests, [OPENED]);
+        }
+        let (sent, requests) = published(Some(("doc1", true)), true, None).await;
+        assert_eq!((sent.open, sent.problem), (true, None));
+        assert!(requests.is_empty());
+    }
+
+    #[tokio::test]
+    async fn access_we_did_not_give_is_left_alone() {
+        for known in [None, Some(("doc1", false)), Some(("gone", true))] {
+            let (sent, requests) = published(known, false, None).await;
+            assert_eq!((sent.open, sent.problem), (false, None));
+            assert!(requests.is_empty());
+        }
+    }
+
+    #[tokio::test]
+    async fn a_document_we_opened_is_closed_with_the_switch_off() {
+        for answer in [Reply::json(204, ""), Reply::json(404, "{}")] {
+            let (sent, requests) = published(Some(("doc1", true)), false, Some(answer)).await;
+            assert_eq!((sent.open, sent.problem), (false, None));
+            assert_eq!(requests, [CLOSED]);
+        }
+    }
+
+    #[tokio::test]
+    async fn a_refused_change_of_access_keeps_the_document_and_the_truth() {
+        let refused = || Some(Reply::json(403, "{}"));
+        let (sent, _) = published(None, true, refused()).await;
+        assert!(!sent.open);
+        let problem = sent.problem.unwrap();
+        assert!(!problem.retry && problem.message.contains("не открыт по ссылке"));
+
+        let (sent, _) = published(Some(("doc1", true)), false, refused()).await;
+        assert!(sent.open, "it is still open");
+        assert!(sent.problem.unwrap().message.contains("всё ещё открыт"));
+        let busy = Some(Reply::json(503, "{}"));
+        let (sent, _) = published(Some(("doc1", true)), false, busy).await;
+        assert!(sent.open && sent.problem.unwrap().retry);
     }
 
     #[tokio::test]

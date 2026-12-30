@@ -229,7 +229,7 @@ export const MeetingSettings: React.FC = () => {
         </SwitchedGroup>
 
         <SettingsGroup title={GOOGLE_DOCS}>
-          <GoogleRow />
+          <GoogleRow settings={settings} update={update} />
           {authorAtGoogle && <AuthorRow settings={settings} update={update} />}
         </SettingsGroup>
       </div>

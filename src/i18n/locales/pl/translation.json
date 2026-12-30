@@ -775,6 +775,8 @@
       "google": {
         "account": "Konto Google",
         "accountDescription": "Dla każdego przesłanego spotkania powstaje nowy dokument.",
+        "byLink": "Otwieraj dokumenty przez link",
+        "byLinkDescription": "Każdy, kto dostanie link, może przeczytać transkrypcję. Dotyczy dokumentu od jego następnego przesłania.",
         "connect": "Połącz",
         "connecting": "Czekamy na logowanie w przeglądarce…",
         "disconnect": "Odłącz",
@@ -985,6 +987,7 @@
       "linkCopied": "Link skopiowany",
       "linkNotCopied": "Nie udało się skopiować linku",
       "onlyYou": "Na razie otworzy się tylko u Ciebie",
+      "anyone": "Otworzy się u każdego, kto ma link",
       "afterSignIn": "Otworzy się po zalogowaniu do portalu",
       "copyGoogle": "Kopiuj link do Google Docs"
     },

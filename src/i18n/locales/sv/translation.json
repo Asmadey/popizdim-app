@@ -775,6 +775,8 @@
       "google": {
         "account": "Google-konto",
         "accountDescription": "Ett nytt dokument skapas för varje uppladdat möte.",
+        "byLink": "Öppna dokument via länk",
+        "byLinkDescription": "Alla som får länken kan läsa transkriptionen. Gäller för ett dokument nästa gång det laddas upp.",
         "connect": "Anslut",
         "connecting": "Väntar på inloggning i webbläsaren…",
         "disconnect": "Koppla från",
@@ -985,6 +987,7 @@
       "linkCopied": "Länken kopierad",
       "linkNotCopied": "Det gick inte att kopiera länken",
       "onlyYou": "Öppnas än så länge bara för dig",
+      "anyone": "Öppnas för alla som har länken",
       "afterSignIn": "Öppnas efter inloggning i webbportalen",
       "copyGoogle": "Kopiera länken till Google Docs"
     },

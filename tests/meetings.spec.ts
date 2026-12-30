@@ -1102,6 +1102,25 @@ for (const theme of ["light", "dark"])
     });
   }
 
+test("window: the note says who can open the Google document", async ({
+  page,
+}) => {
+  await meeting(page, { scene: "ready", cloud: "done", googleOnly: true });
+  const chain = page.getByRole("button", {
+    name: "Скопировать ссылку: Google Docs",
+  });
+  await chain.click();
+  const tip = page.locator(".tip");
+  await expect(tip).toContainText("Пока откроется только у вас");
+  await page.evaluate(() =>
+    window.mock.edit("main", ({ item }) => (item.google_open = true)),
+  );
+  await expect(tip).toHaveCount(0);
+  await chain.click();
+  await expect(tip).toContainText("Откроется у всех, у кого есть ссылка");
+  await inside(page, ".tip");
+});
+
 test("window: only the pills of places that have the meeting", async ({
   page,
 }) => {
@@ -1516,6 +1535,31 @@ test("settings: the owner's name is there for the cabinet or Google", async ({
     .toContainEqual({ patch: { meeting_author: "Илья" } });
   await field.scrollIntoViewIfNeeded();
   await shot(page, "settings-author");
+});
+
+test("settings: documents are opened by link only with an account", async ({
+  page,
+}) => {
+  await list(page, {});
+  const settings = page.getByRole("tab", { name: "Настройки" });
+  const byLink = page.getByRole("checkbox", {
+    name: "Открывать документы по ссылке",
+  });
+  await settings.click();
+  await expect(page.getByText("Аккаунт Google")).toBeVisible();
+  await expect(byLink).toHaveCount(0);
+
+  await page.getByRole("tab", { name: "Встречи" }).click();
+  await page.evaluate(() => (window.mock.state.googleEmail = "a@b.c"));
+  await settings.click();
+  await expect(byLink).not.toBeChecked();
+  await byLink.evaluate((e: HTMLInputElement) => e.click());
+  await expect(byLink).toBeChecked();
+  await expect
+    .poll(() => called(page, "update_meeting_settings"))
+    .toEqual([{ patch: { meeting_google_link: true } }]);
+  await byLink.scrollIntoViewIfNeeded();
+  await shot(page, "settings-by-link");
 });
 
 test("choosing a speaker model downloads it", async ({ page }) => {

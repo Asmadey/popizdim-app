@@ -915,6 +915,8 @@
       "google": {
         "account": "Google account",
         "accountDescription": "A new document is created for each uploaded meeting.",
+        "byLink": "Open documents to anyone with the link",
+        "byLinkDescription": "Whoever gets the link can read the transcript. Applies to a document the next time it is uploaded.",
         "connect": "Connect",
         "connecting": "Waiting for the browser sign-in…",
         "disconnect": "Disconnect",
@@ -1133,6 +1135,7 @@
       "linkCopied": "Link copied",
       "linkNotCopied": "Couldn't copy the link",
       "onlyYou": "For now it opens only for you",
+      "anyone": "Opens for anyone who has the link",
       "afterSignIn": "Opens after signing in to the cabinet",
       "copyGoogle": "Copy the Google Docs link"
     },

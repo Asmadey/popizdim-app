@@ -775,6 +775,8 @@
       "google": {
         "account": "Google-Konto",
         "accountDescription": "Für jede hochgeladene Besprechung wird ein neues Dokument angelegt.",
+        "byLink": "Dokumente per Link freigeben",
+        "byLinkDescription": "Wer den Link erhält, kann das Transkript lesen. Gilt für ein Dokument ab dem nächsten Hochladen.",
         "connect": "Verbinden",
         "connecting": "Warten auf Anmeldung im Browser…",
         "disconnect": "Trennen",
@@ -985,6 +987,7 @@
       "linkCopied": "Link kopiert",
       "linkNotCopied": "Link konnte nicht kopiert werden",
       "onlyYou": "Öffnet sich vorerst nur bei Ihnen",
+      "anyone": "Öffnet sich bei allen, die den Link haben",
       "afterSignIn": "Öffnet sich nach der Anmeldung im Webportal",
       "copyGoogle": "Link zu Google Docs kopieren"
     },

@@ -775,6 +775,8 @@
       "google": {
         "account": "Google 账号",
         "accountDescription": "每次上传会议都会创建一个新文档。",
+        "byLink": "允许通过链接打开文档",
+        "byLinkDescription": "任何拿到链接的人都能阅读转录。文档下次上传时生效。",
         "connect": "连接",
         "connecting": "正在等待浏览器登录…",
         "disconnect": "断开连接",
@@ -985,6 +987,7 @@
       "linkCopied": "链接已复制",
       "linkNotCopied": "无法复制链接",
       "onlyYou": "目前只有您能打开",
+      "anyone": "任何拥有链接的人都能打开",
       "afterSignIn": "登录网页空间后即可打开",
       "copyGoogle": "复制 Google Docs 链接"
     },

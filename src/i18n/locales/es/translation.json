@@ -775,6 +775,8 @@
       "google": {
         "account": "Cuenta de Google",
         "accountDescription": "Se crea un documento nuevo por cada reunión subida.",
+        "byLink": "Abrir los documentos con el enlace",
+        "byLinkDescription": "Cualquiera que reciba el enlace podrá leer la transcripción. Se aplica a cada documento la próxima vez que se suba.",
         "connect": "Conectar",
         "connecting": "Esperando el acceso en el navegador…",
         "disconnect": "Desconectar",
@@ -985,6 +987,7 @@
       "linkCopied": "Enlace copiado",
       "linkNotCopied": "No se pudo copiar el enlace",
       "onlyYou": "Por ahora solo se abre para ti",
+      "anyone": "Se abre para cualquiera que tenga el enlace",
       "afterSignIn": "Se abre tras iniciar sesión en el portal web",
       "copyGoogle": "Copiar el enlace de Google Docs"
     },

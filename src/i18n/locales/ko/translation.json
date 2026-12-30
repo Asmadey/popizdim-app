@@ -775,6 +775,8 @@
       "google": {
         "account": "Google 계정",
         "accountDescription": "업로드한 회의마다 새 문서가 만들어집니다.",
+        "byLink": "링크로 문서 공개",
+        "byLinkDescription": "링크를 받은 사람은 누구나 전사본을 읽을 수 있습니다. 문서를 다음에 업로드할 때 적용됩니다.",
         "connect": "연결",
         "connecting": "브라우저 로그인 대기 중…",
         "disconnect": "연결 해제",
@@ -985,6 +987,7 @@
       "linkCopied": "링크를 복사했습니다",
       "linkNotCopied": "링크를 복사하지 못했습니다",
       "onlyYou": "지금은 나만 열 수 있습니다",
+      "anyone": "링크가 있는 사람은 누구나 열 수 있습니다",
       "afterSignIn": "웹 포털에 로그인하면 열립니다",
       "copyGoogle": "Google Docs 링크 복사"
     },
