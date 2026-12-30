@@ -5,9 +5,9 @@ use super::capture::{get, get_objects, get_string, SYSTEM};
 use crate::AudioProcess;
 use objc2_core_audio::{
     kAudioHardwarePropertyProcessObjectList, kAudioObjectPropertyElementMain,
-    kAudioObjectPropertyScopeGlobal, kAudioProcessPropertyBundleID,
-    kAudioProcessPropertyIsRunning, kAudioProcessPropertyIsRunningInput,
-    kAudioProcessPropertyIsRunningOutput, AudioObjectAddPropertyListener, AudioObjectID, AudioObjectPropertyAddress,
+    kAudioObjectPropertyScopeGlobal, kAudioProcessPropertyBundleID, kAudioProcessPropertyIsRunning,
+    kAudioProcessPropertyIsRunningInput, kAudioProcessPropertyIsRunningOutput,
+    AudioObjectAddPropertyListener, AudioObjectID, AudioObjectPropertyAddress,
     AudioObjectPropertySelector, AudioObjectRemovePropertyListener,
 };
 use std::ffi::c_void;
@@ -94,9 +94,7 @@ impl Watch {
         // Listeners of a process that ended went with its object.
         self.followed.retain(|object| objects.contains(object));
         for &object in &objects {
-            if !self.followed.contains(&object)
-                && self.listen(object, OF_PROCESS, true)
-            {
+            if !self.followed.contains(&object) && self.listen(object, OF_PROCESS, true) {
                 self.followed.push(object);
             }
         }
