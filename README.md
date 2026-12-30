@@ -70,7 +70,7 @@
 
 ## Установка
 
-1. Скачайте `Popizdim_1.0.dmg` со страницы [Releases](https://github.com/Asmadey/popizdim-app/releases/latest). Готовый DMG собран только для Apple Silicon; на Intel сборка из исходников не проверялась.
+1. Скачайте `Popizdim.dmg` со страницы [Releases](https://github.com/Asmadey/popizdim-app/releases/latest). Готовый DMG собран только для Apple Silicon; на Intel сборка из исходников не проверялась.
 2. Откройте DMG и перетащите **Popizdim** в «Программы».
 3. Приложение подписано без сертификата Apple Developer, поэтому при первом запуске macOS предупредит о неизвестном разработчике. Разрешите запуск в «Системные настройки» → «Конфиденциальность и безопасность» → «Всё равно открыть» или командой:
    ```bash
