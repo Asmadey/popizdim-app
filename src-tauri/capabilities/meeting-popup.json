@@ -1,0 +1,17 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "meeting-popup",
+  "description": "The meeting window sizes itself to its text",
+  "windows": ["meeting_popup"],
+  "permissions": [
+    "core:window:allow-set-size",
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [
+        {
+          "url": "x-apple.systempreferences:com.apple.preference.security*"
+        }
+      ]
+    }
+  ]
+}

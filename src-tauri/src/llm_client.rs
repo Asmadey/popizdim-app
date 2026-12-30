@@ -6,6 +6,7 @@ use serde_json::Value;
 use std::collections::HashSet;
 use std::error::Error as StdError;
 use std::sync::{Mutex, OnceLock};
+use std::time::Duration;
 
 #[derive(Debug, Serialize)]
 struct ChatMessage {
@@ -461,6 +462,194 @@ pub async fn send_chat_completion_with_schema(
         .and_then(|choice| choice.message.content.clone()))
 }
 
+/// How long a model may say nothing, before the answer and in the middle of
+/// it. Reasoning models think for minutes without a word.
+const STREAM_SILENCE: Duration = Duration::from_secs(300);
+/// Longest line of a streamed answer that is still taken for one.
+const MAX_STREAM_LINE: usize = 4 * 1024 * 1024;
+
+/// Puts an answer together from server-sent events, whatever pieces they
+/// arrive in.
+#[derive(Default)]
+struct StreamedText {
+    /// A line that has not ended yet, in bytes: a piece can end in the middle
+    /// of a character.
+    line: Vec<u8>,
+    text: String,
+    /// The provider said that this is all.
+    finished: bool,
+}
+
+impl StreamedText {
+    /// Takes the next piece and returns whether the text has grown.
+    fn push(&mut self, piece: &[u8]) -> Result<bool, String> {
+        let before = self.text.len();
+        for part in piece.split_inclusive(|&b| b == b'\n') {
+            self.line.extend_from_slice(part);
+            if part.ends_with(b"\n") {
+                let line = std::mem::take(&mut self.line);
+                self.take_line(&line)?;
+            } else if self.line.len() > MAX_STREAM_LINE {
+                return Err("the provider's answer is not readable".to_string());
+            }
+        }
+        Ok(self.text.len() > before)
+    }
+
+    /// The last line may come without a line break.
+    fn end(&mut self) -> Result<(), String> {
+        let line = std::mem::take(&mut self.line);
+        self.take_line(&line)
+    }
+
+    fn take_line(&mut self, line: &[u8]) -> Result<(), String> {
+        let line = String::from_utf8_lossy(line);
+        // Comments (": keep-alive"), event names and empty lines.
+        let Some(data) = line.trim().strip_prefix("data:").map(str::trim) else {
+            return Ok(());
+        };
+        if data == "[DONE]" {
+            self.finished = true;
+            return Ok(());
+        }
+        // The text of a parse error could quote the meeting, so only the kind.
+        let event: Value = serde_json::from_str(data)
+            .map_err(|_| "the provider's answer is not readable".to_string())?;
+        if let Some(error) = event.get("error").filter(|e| !e.is_null()) {
+            let message = error
+                .get("message")
+                .and_then(Value::as_str)
+                .or_else(|| error.as_str())
+                .unwrap_or("the provider reported an error");
+            return Err(message.to_string());
+        }
+        // The last event may hold only the usage and no choices.
+        let Some(choice) = event.get("choices").and_then(|c| c.get(0)) else {
+            return Ok(());
+        };
+        if let Some(text) = choice.pointer("/delta/content").and_then(Value::as_str) {
+            self.text.push_str(text);
+        }
+        if let Some(reason) = choice.get("finish_reason").and_then(Value::as_str) {
+            self.finished = true;
+            if reason != "stop" {
+                info!("The model ended its answer with '{reason}'");
+            }
+        }
+        Ok(())
+    }
+}
+
+/// Sends a system and a user message and gives `on_text` the whole text so far
+/// whenever it grows. All providers answer in the format of OpenAI; one that
+/// does not stream is asked again without it, and gives the text at once.
+pub async fn stream_chat_completion(
+    provider: &PostProcessProvider,
+    api_key: String,
+    model: &str,
+    system_prompt: String,
+    user_content: String,
+    on_text: &(dyn Fn(&str) + Sync),
+) -> Result<String, String> {
+    let url = format!(
+        "{}/chat/completions",
+        provider.base_url.trim_end_matches('/')
+    );
+    let silent = |_| "the model did not answer in time".to_string();
+    let message = |role: &str, content: String| ChatMessage {
+        role: role.to_string(),
+        content,
+    };
+    let request = ChatCompletionRequest {
+        model: model.to_string(),
+        messages: vec![
+            message("system", system_prompt.clone()),
+            message("user", user_content.clone()),
+        ],
+        stream: true,
+        response_format: None,
+        reasoning: ReasoningParams::default(),
+    };
+    let sent = create_client(provider, &api_key)?
+        .post(&url)
+        .json(&request)
+        .send();
+    let mut response = tokio::time::timeout(STREAM_SILENCE, sent)
+        .await
+        .map_err(silent)?
+        .map_err(|e| report_reqwest_error("HTTP request failed", &e))?;
+
+    let status = response.status();
+    if !status.is_success() {
+        let reason = response
+            .text()
+            .await
+            .unwrap_or_else(|e| report_reqwest_error("Failed to read API error response", &e));
+        if matches!(status.as_u16(), 400 | 422) && reason.to_lowercase().contains("stream") {
+            info!("The endpoint does not stream; asking without it");
+            let whole = send_chat_completion_with_schema(
+                provider,
+                api_key,
+                model,
+                user_content,
+                Some(system_prompt),
+                None,
+                false,
+            );
+            let text = tokio::time::timeout(STREAM_SILENCE, whole)
+                .await
+                .map_err(silent)??
+                .unwrap_or_default();
+            on_text(&text);
+            return Ok(text);
+        }
+        return Err(format!("API request failed with status {status}: {reason}"));
+    }
+
+    let is_stream = response
+        .headers()
+        .get(CONTENT_TYPE)
+        .and_then(|v| v.to_str().ok())
+        .is_some_and(|v| v.starts_with("text/event-stream"));
+    if !is_stream {
+        let completion =
+            tokio::time::timeout(STREAM_SILENCE, response.json::<ChatCompletionResponse>())
+                .await
+                .map_err(silent)?
+                .map_err(|e| report_reqwest_error("Failed to parse API response", &e))?;
+        let text = completion
+            .choices
+            .into_iter()
+            .next()
+            .and_then(|choice| choice.message.content)
+            .unwrap_or_default();
+        on_text(&text);
+        return Ok(text);
+    }
+
+    let mut answer = StreamedText::default();
+    while !answer.finished {
+        let piece = tokio::time::timeout(STREAM_SILENCE, response.chunk())
+            .await
+            .map_err(silent)?
+            .map_err(|e| report_reqwest_error("The answer broke off", &e))?;
+        let grown = match piece {
+            Some(piece) => answer.push(&piece)?,
+            None => {
+                answer.end()?;
+                if !answer.finished {
+                    return Err("the answer broke off".to_string());
+                }
+                true
+            }
+        };
+        if grown {
+            on_text(&answer.text);
+        }
+    }
+    Ok(answer.text)
+}
+
 /// Fetch available models from an OpenAI-compatible API
 /// Returns a list of model IDs
 pub async fn fetch_models(
@@ -730,5 +919,53 @@ mod tests {
         assert!(is_known_rejected(&key));
         // A different model on the same endpoint is tracked separately
         assert!(!is_known_rejected(&endpoint_key(&deepseek, "other-model")));
+    }
+
+    fn delta(text: &str) -> String {
+        format!(
+            "data: {}\n\n",
+            serde_json::json!({ "choices": [{ "index": 0, "delta": { "content": text } }] })
+        )
+    }
+
+    #[test]
+    fn a_streamed_answer_is_the_same_in_any_pieces() {
+        let whole = format!(
+            ": OPENROUTER PROCESSING\r\n\r\nevent: x\ndata:{{\"choices\":[{{\"delta\":{{\"role\":\"assistant\",\"content\":null}}}}]}}\n\n{}{}data: {{\"choices\":[],\"usage\":{{}}}}\n\ndata: [DONE]\n\n",
+            delta("Решили «ждать"),
+            delta("» 👍\nдо пятницы")
+        );
+        for size in 1..40 {
+            let mut answer = StreamedText::default();
+            let mut grown = 0;
+            for piece in whole.as_bytes().chunks(size) {
+                grown += usize::from(answer.push(piece).unwrap());
+            }
+            assert_eq!(answer.text, "Решили «ждать» 👍\nдо пятницы", "{size}");
+            assert!(answer.finished && grown == 2, "{size}");
+        }
+    }
+
+    #[test]
+    fn an_error_in_the_middle_of_an_answer_keeps_the_text() {
+        let mut answer = StreamedText::default();
+        answer.push(delta("Начало").as_bytes()).unwrap();
+        let error = answer
+            .push(b"data: {\"error\":{\"message\":\"overloaded\",\"code\":529}}\n")
+            .unwrap_err();
+        assert_eq!(
+            (error.as_str(), answer.text.as_str()),
+            ("overloaded", "Начало")
+        );
+        let private = answer.push("data: {\"тайна\n".as_bytes()).unwrap_err();
+        assert!(!private.contains("тайна"));
+        // Without a line break at the very end.
+        let mut answer = StreamedText::default();
+        answer
+            .push(b"data: {\"choices\":[{\"delta\":{},\"finish_reason\":\"stop\"}]}")
+            .unwrap();
+        assert!(!answer.finished);
+        answer.end().unwrap();
+        assert!(answer.finished);
     }
 }

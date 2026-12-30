@@ -9,7 +9,7 @@
     "processingFile": "Đang xử lý tệp",
     "speakerLabel": "Người nói {{n}}",
     "diarizationPromptTitle": "Nhãn người nói",
-    "diarizationPromptBody": "Để đánh dấu ai đang nói, Popizdim cần mô hình nhận dạng người nói ({{size}} MB). Mô hình chỉ tải xuống một lần và chạy trên máy Mac này. Tải xuống ngay?\n\nCó thể tắt nhãn người nói trong Cài đặt → Nâng cao.",
+    "diarizationPromptBody": "Để đánh dấu ai đang nói, Popizdim cần mô hình nhận dạng người nói ({{size}} MB). Mô hình chỉ tải xuống một lần và chạy trên máy tính này. Tải xuống ngay?\n\nCó thể tắt nhãn người nói trong Cài đặt → Nâng cao.",
     "diarizationPromptDownload": "Tải xuống",
     "diarizationPromptSkip": "Không gắn nhãn",
     "copyLastTranscript": "Sao chép bản chép lời mới nhất",
@@ -29,7 +29,8 @@
     "postProcessing": "Xử lý sau",
     "history": "Lịch sử",
     "debug": "Gỡ lỗi",
-    "about": "Giới thiệu"
+    "about": "Giới thiệu",
+    "meetings": "Cuộc họp"
   },
   "onboarding": {
     "subtitle": "Để bắt đầu, hãy chọn một mô hình chuyển đổi giọng nói",
@@ -129,6 +130,11 @@
       "errors": {
         "checkFailed": "Không thể kiểm tra quyền. Vui lòng thử lại.",
         "requestFailed": "Không thể yêu cầu quyền. Vui lòng thử lại."
+      },
+      "systemAudio": {
+        "title": "Âm thanh của Mac",
+        "description": "Để ghi những người khác trong cuộc họp. Bạn có thể bỏ qua bước này.",
+        "denied": "Chưa được cấp quyền. Bạn có thể bật sau trong Cài đặt hệ thống."
       }
     }
   },
@@ -403,8 +409,10 @@
         "title": "Bộ phát hiện giọng nói",
         "description": "Chọn bộ phát hiện dùng để lọc khoảng lặng. Earshot đang thử nghiệm; hãy chuyển về Silero nếu giọng nói bị cắt hoặc tiếng ồn vẫn còn.",
         "options": {
+          "auto": "Tự động",
           "silero": "Silero",
-          "earshot": "Earshot"
+          "earshot": "Earshot",
+          "gigaam": "GigaAM VAD"
         }
       },
       "fillerWordRemoval": {
@@ -413,14 +421,7 @@
       },
       "diarization": {
         "title": "Nhãn người nói trong tệp",
-        "description": "Khi chép lời bản ghi từ thanh menu, đánh dấu ai đang nói: \"[00:01:23] Người nói 1: …\". Chạy trên máy Mac này; mô hình ({{size}} MB) chỉ tải xuống một lần.",
-        "ready": "Đã tải mô hình người nói",
-        "missing": "Chưa tải mô hình người nói",
-        "download": "Tải xuống",
-        "downloading": "Đang tải xuống… {{percent}}%",
-        "delete": "Xóa",
-        "unsupported": "Chỉ có trên macOS",
-        "failed": "Tải xuống thất bại: {{error}}"
+        "description": "Khi chép lời bản ghi từ thanh menu, đánh dấu ai đang nói: \"[00:01:23] Người nói 1: …\". Chạy trên máy tính này; mô hình chỉ tải xuống một lần."
       },
       "chineseScript": {
         "title": "Chữ Hán giản thể/phồn thể",
@@ -663,6 +664,124 @@
         "label": "Hiển thị điểm mới",
         "description": "Hiển thị ghi chú phát hành sau khi Popizdim cập nhật"
       }
+    },
+    "meetings": {
+      "tabs": {
+        "list": "Cuộc họp",
+        "settings": "Cài đặt"
+      },
+      "list": {
+        "search": "Tìm trong tiêu đề và nội dung",
+        "searchLabel": "Tìm cuộc họp",
+        "all": "Tất cả cuộc họp",
+        "untitled": "Cuộc họp {{when}}",
+        "underMinute": "chưa đến một phút",
+        "live": "Đang ghi",
+        "edits": "Có chỉnh sửa mới",
+        "failed": "Không xử lý được bản ghi âm",
+        "actions": "Thao tác: {{name}}",
+        "emptyTitle": "Chưa có cuộc họp nào",
+        "emptyText": "Bấm vào biểu tượng Popizdim trên thanh menu và chọn “Record Meeting”.",
+        "emptyOff": "Trước tiên hãy bật ghi âm cuộc họp trong cài đặt.",
+        "notFound": "Không tìm thấy gì cho “{{query}}”.",
+        "emptyCategory": "Không có cuộc họp nào ở đây.",
+        "showAll": "Hiện tất cả cuộc họp",
+        "filter": "Hiện: {{place}}"
+      },
+      "title": "Ghi âm cuộc họp",
+      "description": "Ghi micrô của bạn và âm thanh của máy Mac. Nút ghi nằm trong menu trên thanh menu.",
+      "recording": "Ghi âm",
+      "saveFailed": "Không lưu được cài đặt",
+      "shortcut": {
+        "title": "Phím tắt",
+        "description": "Bắt đầu và kết thúc ghi âm cuộc họp.",
+        "set": "Đặt",
+        "clear": "Bỏ",
+        "press": "Nhấn các phím…",
+        "hint": "Giữ Control, Option hoặc Command rồi nhấn một phím. Esc để hủy.",
+        "needModifier": "Thêm Control, Option hoặc Command, nếu không việc ghi âm sẽ bắt đầu khi bạn gõ chữ.",
+        "taken": "{{shortcut}} đã được dùng: “{{owner}}”. Hãy nhấn tổ hợp khác.",
+        "failed": "Không đặt được phím tắt: {{error}}"
+      },
+      "microphone": {
+        "title": "Micrô",
+        "description": "“Như trong macOS” thay đổi cùng hệ thống, ví dụ chuyển sang tai nghe.",
+        "system": "Như trong macOS"
+      },
+      "calls": {
+        "title": "Cuộc gọi",
+        "offer": "Đề nghị ghi âm",
+        "offerNote": "Theo dõi khi Zoom, Meet và ứng dụng khác khởi chạy.",
+        "auto": "Bắt đầu không cần hỏi",
+        "autoNote": "Việc ghi âm tự bật ngay khi cuộc gọi bắt đầu."
+      },
+      "files": {
+        "title": "Tệp",
+        "folder": "Thư mục cuộc họp",
+        "folderNote": "Mỗi cuộc họp có thư mục riêng: văn bản, trò chuyện và âm thanh.",
+        "choose": "Chọn",
+        "format": "Định dạng",
+        "retention": "Giữ âm thanh",
+        "retentionDescription": "Sau đó âm thanh bị xóa, văn bản vẫn còn.",
+        "days7": "7 ngày",
+        "days30": "30 ngày",
+        "days90": "90 ngày",
+        "never": "Luôn luôn"
+      },
+      "speakers": {
+        "title": "Người nói",
+        "enable": "Tách theo người nói",
+        "enableDescription": "Micrô của bạn được ghi là “Tôi”, những người khác là “Người nói 1”, “Người nói 2”.",
+        "downloading": "Đang tải: {{done}} / {{total}}",
+        "progress": "Tải mô hình",
+        "cancel": "Hủy",
+        "delete": "Xóa",
+        "ready": "Mô hình đã có trên máy tính này và sẵn sàng.",
+        "missing": "Mô hình không có trên máy tính này. Khi chưa tải xuống, văn bản được lưu không kèm người nói.",
+        "failed": "Tải xuống thất bại: {{error}}",
+        "retry": "Thử lại"
+      },
+      "summary": {
+        "title": "Tóm tắt",
+        "enable": "Viết tóm tắt",
+        "enableDescription": "Popizdim tự viết ghi chú sau mỗi lần ghi âm. Bản ghi lời được gửi đến nhà cung cấp đã chọn.",
+        "apiKeyDescription": "Dùng chung với mục “Xử lý sau”.",
+        "modelDescription": "Danh sách do nhà cung cấp đã chọn gửi về.",
+        "modelChoose": "Chọn mô hình",
+        "modelNeedsKey": "Hãy nhập khóa API trước",
+        "modelLoading": "Đang tải danh sách…",
+        "modelNotFound": "Nhà cung cấp không có mô hình này.",
+        "modelFailed": "Không lấy được danh sách: {{error}}",
+        "modelUse": "Dùng “{{name}}”",
+        "prompt": "Lời nhắc hệ thống"
+      },
+      "cabinet": {
+        "title": "Cổng web",
+        "enable": "Gửi đến cổng web",
+        "enableDescription": "Sau mỗi lần ghi, Popizdim sẽ hỏi có tải lên hay không.",
+        "url": "Địa chỉ cổng web",
+        "key": "Khóa bí mật",
+        "keyPlaceholder": "Khóa từ cổng web",
+        "author": "Tên của bạn",
+        "authorDescription": "Hiển thị trong cổng web và trong tài liệu Google Docs.",
+        "authorPlaceholder": "Tên",
+        "check": "Kiểm tra",
+        "checkHint": "Kiểm tra xem địa chỉ và khóa có dùng được không.",
+        "checking": "Đang kiểm tra kết nối…",
+        "ok": "Cổng web phản hồi và khóa hợp lệ.",
+        "failed": "Không kết nối được: {{error}}",
+        "fillFirst": "Hãy điền địa chỉ và khóa trước."
+      },
+      "google": {
+        "account": "Tài khoản Google",
+        "accountDescription": "Mỗi cuộc họp được tải lên sẽ có một tài liệu mới.",
+        "connect": "Kết nối",
+        "connecting": "Đang chờ đăng nhập trong trình duyệt…",
+        "disconnect": "Ngắt kết nối",
+        "connected": "Đã kết nối: {{email}}",
+        "unavailable": "Bản Popizdim này không có đăng nhập Google.",
+        "failed": "Không thành công: {{error}}"
+      }
     }
   },
   "footer": {
@@ -742,5 +861,196 @@
     "learnMore": "Cách khắc phục",
     "recorderBlocked": "Hiện không thể ghi phím tắt — Secure Input của macOS đang chặn các sự kiện phím. Hãy xử lý cảnh báo Secure Input trước.",
     "dismiss": "Bỏ qua"
+  },
+  "meetingPopup": {
+    "close": "Đóng",
+    "downloads": "Tải về",
+    "actionFailed": "Không thành công: {{error}}",
+    "ask": {
+      "title": "Tải cuộc họp lên đám mây?",
+      "both": "Bản ghi lời sẽ vào cổng web và Google Docs.",
+      "cabinet": "Bản ghi lời sẽ vào cổng web.",
+      "google": "Bản ghi lời sẽ vào Google Docs.",
+      "bothWithSummary": "Bản ghi lời và tóm tắt sẽ vào cổng web và Google Docs.",
+      "cabinetWithSummary": "Bản ghi lời và tóm tắt sẽ vào cổng web.",
+      "googleWithSummary": "Bản ghi lời và tóm tắt sẽ vào Google Docs.",
+      "audioStays": "Âm thanh vẫn ở trên máy Mac này.",
+      "keep": "Giữ trên Mac",
+      "upload": "Tải lên"
+    },
+    "lost": {
+      "systemTitle": "Không nghe thấy người khác",
+      "systemText": "Vẫn đang ghi, nhưng chỉ ghi micrô của bạn. Popizdim đang cố khôi phục âm thanh của Mac.",
+      "micTitle": "Không nghe thấy bạn",
+      "micText": "Vẫn đang ghi, nhưng chỉ ghi âm thanh của Mac. Popizdim đang cố khôi phục micrô.",
+      "check": "Kiểm tra quyền",
+      "ok": "Đã hiểu",
+      "granted": "Đã có quyền truy cập.",
+      "denied": "Không có quyền. Hãy bật cho Popizdim: Cài đặt hệ thống → Quyền riêng tư & Bảo mật."
+    },
+    "done": {
+      "title": "Bản ghi lời đã sẵn sàng",
+      "saved": "Tệp nằm trong thư mục “{{folder}}”.",
+      "savedAndUploaded": "Tệp nằm trong thư mục “{{folder}}” và đã được tải lên đám mây.",
+      "reveal": "Hiện trong Finder",
+      "open": "Mở"
+    },
+    "uploadFailed": {
+      "title": "Tải lên thất bại",
+      "text": "Tệp đã được lưu trong thư mục “{{folder}}”. Popizdim sẽ thử lại khi có internet.",
+      "retry": "Thử lại ngay"
+    },
+    "failed": {
+      "title": "Lỗi ghi âm cuộc họp",
+      "text": "Chi tiết có trong nhật ký Popizdim."
+    },
+    "call": {
+      "title": "Có vẻ một cuộc họp đã bắt đầu",
+      "app": "{{app}} đang dùng micrô",
+      "decline": "Không ghi âm",
+      "record": "Ghi âm"
+    }
+  },
+  "meetingWindow": {
+    "label": "Cửa sổ cuộc họp",
+    "untitled": "Cuộc họp mới",
+    "titleLabel": "Tiêu đề cuộc họp",
+    "show": "Nội dung hiển thị",
+    "notes": "Ghi chú",
+    "transcript": "Bản ghi lời",
+    "stop": "Dừng ghi âm",
+    "resume": "Tiếp tục ghi âm",
+    "otherRecording": "Hãy dừng lần ghi âm hiện tại trước",
+    "create": "Tạo ghi chú",
+    "update": "Cập nhật ghi chú",
+    "processing": "Đang chỉnh lại văn bản…",
+    "saved": "Đã lưu",
+    "notesPlaceholder": "Viết ghi chú. “# ” tạo tiêu đề, “- ” tạo danh sách",
+    "writing": "Đang viết ghi chú…",
+    "halt": "Dừng",
+    "toEnd": "Đến câu mới nhất",
+    "silent": "Bản ghi âm này không có tiếng nói.",
+    "processingFailed": "Không xử lý được bản ghi âm. {{error}}",
+    "gone": "Cuộc họp đã bị xóa.",
+    "resumedAt": "Ghi âm tiếp lúc {{time}}",
+    "resumed": "Ghi âm tiếp vào {{when}}",
+    "me": "Tôi",
+    "other": "Người kia",
+    "speaker": "Người nói {{number}}",
+    "rename": "Đổi tên",
+    "speakerName": "Tên người nói",
+    "renamed": "“{{before}}” giờ là “{{after}}” trong cả cuộc họp",
+    "restore": "Hoàn tác",
+    "live": {
+      "listening": "Đang nghe. Văn bản sẽ hiện khi có người nói.",
+      "loading": "Đang chuẩn bị nhận dạng. Việc ghi âm đã bắt đầu.",
+      "noModel": "Đang ghi âm. Để thấy văn bản ngay, cần có mô hình GigaAM v4.",
+      "download": "Tải mô hình",
+      "downloading": "Đang tải: {{percent}}%",
+      "downloadFailed": "Không tải được mô hình.",
+      "modelReady": "Đã tải mô hình GigaAM v4.",
+      "failed": "Đang ghi âm nhưng chưa thể hiện văn bản ngay. Văn bản sẽ có sau khi bạn dừng."
+    },
+    "failed": {
+      "title": "Mô hình không trả lời",
+      "text": "Bản ghi lời và mọi thứ đã viết đều được lưu. Hãy thử lại hoặc chọn mô hình khác.",
+      "retry": "Thử lại"
+    },
+    "key": {
+      "title": "Cần khóa API của {{provider}}",
+      "text": "Không có khóa, Popizdim không thể viết ghi chú. Bản ghi lời và ghi chú của bạn đã được lưu trên máy Mac này.",
+      "chat": "Hãy thêm khóa trong cài đặt hoặc chọn mô hình khác.",
+      "open": "Mở cài đặt"
+    },
+    "model": {
+      "label": "Mô hình: {{name}}",
+      "choose": "Chọn mô hình",
+      "text": "Mô hình này viết ghi chú và trả lời trong phần trò chuyện.",
+      "find": "Tìm mô hình",
+      "none": "Nhà cung cấp không gửi danh sách mô hình."
+    },
+    "cloud": {
+      "upload": "Tải lên đám mây",
+      "update": "Cập nhật trên đám mây",
+      "busy": "Đang tải lên…",
+      "done": "Đã tải lên",
+      "open": "Mở trong cổng web",
+      "notUploaded": "Chưa tải lên. Tải lên đám mây",
+      "doneOpen": "Đã tải lên. Mở trong cổng web",
+      "failed": "Tải lên không thành công. Thử lại",
+      "updateShort": "Cập nhật",
+      "cabinet": "Cổng web",
+      "google": "Google Docs",
+      "copyLink": "Sao chép liên kết: {{name}}",
+      "linkCopied": "Đã sao chép liên kết",
+      "linkNotCopied": "Không thể sao chép liên kết",
+      "onlyYou": "Hiện chỉ mở được với bạn",
+      "afterSignIn": "Mở được sau khi đăng nhập cổng web",
+      "copyGoogle": "Sao chép liên kết Google Docs"
+    },
+    "menu": {
+      "label": "Thao tác với cuộc họp",
+      "again": "Viết lại ghi chú",
+      "markdown": "Sao chép dạng Markdown",
+      "finder": "Hiện trong Finder",
+      "delete": "Xóa cuộc họp",
+      "deleted": "Thư mục cuộc họp đã vào Thùng rác",
+      "deletedCabinet": "Thư mục cuộc họp đã vào Thùng rác. Bản sao trên cổng web vẫn còn",
+      "notesCopied": "Đã sao chép ghi chú",
+      "copyFailed": "Không sao chép được văn bản"
+    },
+    "place": {
+      "personal": "Cá nhân",
+      "team": "Nhóm",
+      "label": "Nơi lưu: {{place}}",
+      "find": "Tìm danh mục",
+      "missing": "Không có danh mục này.",
+      "add": "Danh mục mới",
+      "name": "Tên",
+      "nameLabel": "Tên danh mục",
+      "where": "Tạo ở đâu",
+      "forTeam": "Dành cho các cuộc họp của nhóm.",
+      "forYou": "Chỉ bạn nhìn thấy.",
+      "create": "Tạo",
+      "move": "Di chuyển…",
+      "moved": "Cuộc họp hiện ở đây: {{place}}",
+      "remove": "Xóa danh mục “{{name}}”",
+      "keep": "Không xóa",
+      "confirmRemove": "Có, xóa “{{name}}”",
+      "removed": "Đã xóa danh mục “{{name}}”. Các cuộc họp của danh mục nằm trong “{{place}}”"
+    },
+    "chat": {
+      "section": "Câu hỏi về cuộc họp",
+      "title": "Trò chuyện",
+      "log": "Trò chuyện về cuộc họp",
+      "ask": "Hỏi về cuộc họp",
+      "new": "Cuộc trò chuyện mới",
+      "started": "Đã bắt đầu cuộc trò chuyện mới",
+      "bigger": "Phóng to phần trò chuyện",
+      "smaller": "Thu nhỏ phần trò chuyện",
+      "collapse": "Gập phần trò chuyện",
+      "quickLetter": "Viết email tổng kết",
+      "quickTasks": "Liệt kê việc của tôi",
+      "quickDetails": "Viết ghi chú chi tiết hơn",
+      "thinking": "Đang suy nghĩ…",
+      "known": "Tôi biết cuộc trò chuyện đến {{time}}",
+      "failed": "Mô hình không trả lời. Câu hỏi của bạn vẫn được giữ.",
+      "copy": "Sao chép",
+      "copied": "Đã sao chép câu trả lời",
+      "insert": "Chèn vào ghi chú",
+      "inserted": "Đã thêm câu trả lời vào cuối ghi chú",
+      "undo": "Hoàn tác",
+      "wait": "Hãy đợi mô hình viết xong ghi chú",
+      "send": "Gửi",
+      "halt": "Dừng câu trả lời",
+      "voice": "Hỏi bằng giọng nói",
+      "recognizing": "Đang nhận dạng…",
+      "cancel": "Hủy",
+      "unheard": "Không nghe thấy gì. Hãy thử lại.",
+      "goesTo": "Câu hỏi, ghi chú và bản ghi lời sẽ được gửi đến {{provider}}.",
+      "staysHere": "Câu hỏi, ghi chú và bản ghi lời ở lại trên máy Mac này.",
+      "voiceCloud": "Giọng nói được mô hình đọc chính tả trên đám mây nhận dạng.",
+      "duringRecording": "Câu hỏi sẽ không vào bản ghi lời. Người khác sẽ nghe thấy bạn nếu micrô trong cuộc gọi đang bật."
+    }
   }
 }

@@ -1,0 +1,16 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "meeting-window",
+  "description": "The meeting window: events, dragging by its own title bar, and opening the cabinet",
+  "windows": ["meeting"],
+  "permissions": [
+    "core:default",
+    "core:window:allow-start-dragging",
+    "core:window:allow-close",
+    "core:window:allow-hide",
+    "core:window:allow-set-focus",
+    "clipboard-manager:allow-write-text",
+    "os:default",
+    "opener:default"
+  ]
+}

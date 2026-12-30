@@ -9,7 +9,7 @@
     "processingFile": "Processant el fitxer",
     "speakerLabel": "Parlant {{n}}",
     "diarizationPromptTitle": "Etiquetes de parlants",
-    "diarizationPromptBody": "Per indicar qui parla, Popizdim necessita un model de reconeixement de parlants ({{size}} MB). Es baixa una sola vegada i funciona en aquest Mac. El vols baixar ara?\n\nPots desactivar les etiquetes de parlants a Configuració → Avançat.",
+    "diarizationPromptBody": "Per indicar qui parla, Popizdim necessita un model de reconeixement de parlants ({{size}} MB). Es baixa una sola vegada i funciona en aquest ordinador. El vols baixar ara?\n\nPots desactivar les etiquetes de parlants a Configuració → Avançat.",
     "diarizationPromptDownload": "Baixa",
     "diarizationPromptSkip": "Sense etiquetes",
     "copyLastTranscript": "Copia l'última transcripció",
@@ -29,7 +29,8 @@
     "postProcessing": "Postprocessament",
     "history": "Historial",
     "debug": "Depuració",
-    "about": "Quant a"
+    "about": "Quant a",
+    "meetings": "Reunions"
   },
   "onboarding": {
     "subtitle": "Per començar, trieu un model de transcripció",
@@ -129,6 +130,11 @@
       "errors": {
         "checkFailed": "No s'han pogut comprovar els permisos. Torneu-ho a provar.",
         "requestFailed": "No s'ha pogut sol·licitar el permís. Torneu-ho a provar."
+      },
+      "systemAudio": {
+        "title": "So del Mac",
+        "description": "Per enregistrar els altres a les reunions. Pots ometre aquest pas.",
+        "denied": "No s'ha concedit l'accés. El pots activar més tard a Configuració del Sistema."
       }
     }
   },
@@ -403,8 +409,10 @@
         "title": "Motor de detecció d'activitat de veu",
         "description": "Trieu el detector utilitzat per filtrar els silencis. L'Earshot és experimental; torneu al Silero si es corta la parla o es conserva el soroll.",
         "options": {
+          "auto": "Automàtic",
           "silero": "Silero",
-          "earshot": "Earshot"
+          "earshot": "Earshot",
+          "gigaam": "GigaAM VAD"
         }
       },
       "fillerWordRemoval": {
@@ -413,14 +421,7 @@
       },
       "diarization": {
         "title": "Etiquetes de parlants als fitxers",
-        "description": "Quan transcrius una gravació des de la barra de menús, indica qui parla: «[00:01:23] Parlant 1: …». Funciona en aquest Mac; el model ({{size}} MB) es baixa una sola vegada.",
-        "ready": "Model de parlants baixat",
-        "missing": "Model de parlants no baixat",
-        "download": "Baixa",
-        "downloading": "S'està baixant… {{percent}}%",
-        "delete": "Elimina",
-        "unsupported": "Només disponible a macOS",
-        "failed": "No s'ha pogut baixar: {{error}}"
+        "description": "Quan transcrius una gravació des de la barra de menús, indica qui parla: «[00:01:23] Parlant 1: …». Funciona en aquest ordinador; el model es baixa una sola vegada."
       },
       "chineseScript": {
         "title": "Escriptura xinesa",
@@ -663,6 +664,124 @@
           "details": "La transcripció local de veu a text del Popizdim es basa en el transcribe.cpp i el ggml. Gràcies a la gran feina de Georgi Gerganov i dels col·laboradors."
         }
       }
+    },
+    "meetings": {
+      "tabs": {
+        "list": "Reunions",
+        "settings": "Configuració"
+      },
+      "list": {
+        "search": "Cerca en títols i text",
+        "searchLabel": "Cerca reunions",
+        "all": "Totes les reunions",
+        "untitled": "Reunió del {{when}}",
+        "underMinute": "menys d'un minut",
+        "live": "S'està enregistrant",
+        "edits": "Hi ha canvis nous",
+        "failed": "No s'ha pogut processar l'enregistrament",
+        "actions": "Accions: {{name}}",
+        "emptyTitle": "Encara no hi ha reunions",
+        "emptyText": "Fes clic a la icona de Popizdim a la barra de menús i tria «Record Meeting».",
+        "emptyOff": "Primer activa l'enregistrament de reunions a la configuració.",
+        "notFound": "No hi ha res per a «{{query}}».",
+        "emptyCategory": "Aquí no hi ha reunions.",
+        "showAll": "Mostra totes les reunions",
+        "filter": "Mostra: {{place}}"
+      },
+      "title": "Enregistrar reunions",
+      "description": "Enregistra el teu micròfon i el so del Mac. El botó d'enregistrar és al menú de la barra de menús.",
+      "recording": "Enregistrament",
+      "saveFailed": "No s'ha pogut desar l'ajust",
+      "shortcut": {
+        "title": "Drecera",
+        "description": "Inicia i acaba l'enregistrament d'una reunió.",
+        "set": "Defineix",
+        "clear": "Treu",
+        "press": "Prem les tecles…",
+        "hint": "Mantén Control, Option o Command i prem una tecla. Esc cancel·la.",
+        "needModifier": "Afegeix Control, Option o Command; si no, l'enregistrament començaria mentre escrius.",
+        "taken": "{{shortcut}} ja està en ús: «{{owner}}». Prem una altra combinació.",
+        "failed": "No s'ha pogut definir la drecera: {{error}}"
+      },
+      "microphone": {
+        "title": "Micròfon",
+        "description": "«Com a macOS» canvia juntament amb el sistema, per exemple als auriculars.",
+        "system": "Com a macOS"
+      },
+      "calls": {
+        "title": "Trucades",
+        "offer": "Ofereix enregistrar",
+        "offerNote": "Detecta l'inici de Zoom, Meet i altres apps.",
+        "auto": "Comença sense preguntar",
+        "autoNote": "L'enregistrament s'activa sol tan bon punt comença una trucada."
+      },
+      "files": {
+        "title": "Fitxers",
+        "folder": "Carpeta de reunions",
+        "folderNote": "Cada reunió té la seva carpeta: text, xat i àudio.",
+        "choose": "Tria",
+        "format": "Format",
+        "retention": "Conserva l'àudio",
+        "retentionDescription": "Després l'àudio s'elimina i el text es queda.",
+        "days7": "7 dies",
+        "days30": "30 dies",
+        "days90": "90 dies",
+        "never": "Sempre"
+      },
+      "speakers": {
+        "title": "Interlocutors",
+        "enable": "Separa els interlocutors",
+        "enableDescription": "El teu micròfon apareix com a «Jo»; els altres, com a «Interlocutor 1», «Interlocutor 2».",
+        "downloading": "Baixant: {{done}} de {{total}}",
+        "progress": "Baixada del model",
+        "cancel": "Cancel·la",
+        "delete": "Elimina",
+        "ready": "El model és en aquest ordinador i a punt per fer servir.",
+        "missing": "El model no és en aquest ordinador. Fins que no es baixi, el text es desa sense interlocutors.",
+        "failed": "La baixada ha fallat: {{error}}",
+        "retry": "Torna-ho a provar"
+      },
+      "summary": {
+        "title": "Resum",
+        "enable": "Escriu un resum",
+        "enableDescription": "Popizdim escriu notes tot sol després de cada enregistrament. La transcripció s'envia al proveïdor triat.",
+        "apiKeyDescription": "Compartida amb la secció «Postprocessament».",
+        "modelDescription": "La llista ve del proveïdor triat.",
+        "modelChoose": "Tria un model",
+        "modelNeedsKey": "Primer introdueix una clau d'API",
+        "modelLoading": "S'està carregant la llista…",
+        "modelNotFound": "El proveïdor no té aquest model.",
+        "modelFailed": "No s'ha pogut obtenir la llista: {{error}}",
+        "modelUse": "Fes servir «{{name}}»",
+        "prompt": "Instrucció del sistema"
+      },
+      "cabinet": {
+        "title": "Portal web",
+        "enable": "Envia al portal web",
+        "enableDescription": "Després de cada enregistrament, Popizdim pregunta si cal pujar-lo.",
+        "url": "Adreça del portal",
+        "key": "Clau secreta",
+        "keyPlaceholder": "Clau del portal",
+        "author": "El teu nom",
+        "authorDescription": "Es mostra al portal i als documents de Google Docs.",
+        "authorPlaceholder": "Nom",
+        "check": "Comprova",
+        "checkHint": "Comprova que l'adreça i la clau funcionen.",
+        "checking": "S'està comprovant la connexió…",
+        "ok": "El portal respon i la clau és vàlida.",
+        "failed": "No s'ha pogut connectar: {{error}}",
+        "fillFirst": "Primer omple l'adreça i la clau."
+      },
+      "google": {
+        "account": "Compte de Google",
+        "accountDescription": "Es crea un document nou per a cada reunió pujada.",
+        "connect": "Connecta",
+        "connecting": "S'espera l'inici de sessió al navegador…",
+        "disconnect": "Desconnecta",
+        "connected": "Connectat: {{email}}",
+        "unavailable": "Aquesta versió de Popizdim no inclou l'accés amb Google.",
+        "failed": "No ha funcionat: {{error}}"
+      }
     }
   },
   "footer": {
@@ -742,5 +861,196 @@
     "learnMore": "Com es resol",
     "recorderBlocked": "Ara no se'n poden enregistrar dreceres: l'entrada segura del macOS bloca els esdeveniments de tecla. Resol primer l'avís d'entrada segura.",
     "dismiss": "Descarta"
+  },
+  "meetingPopup": {
+    "close": "Tanca",
+    "downloads": "Baixades",
+    "actionFailed": "No ha funcionat: {{error}}",
+    "ask": {
+      "title": "Vols pujar la reunió al núvol?",
+      "both": "La transcripció anirà al portal web i a Google Docs.",
+      "cabinet": "La transcripció anirà al portal web.",
+      "google": "La transcripció anirà a Google Docs.",
+      "bothWithSummary": "La transcripció i el resum aniran al portal web i a Google Docs.",
+      "cabinetWithSummary": "La transcripció i el resum aniran al portal web.",
+      "googleWithSummary": "La transcripció i el resum aniran a Google Docs.",
+      "audioStays": "L'àudio es queda en aquest Mac.",
+      "keep": "Deixa-la al Mac",
+      "upload": "Puja"
+    },
+    "lost": {
+      "systemTitle": "No se sent els altres",
+      "systemText": "L'enregistrament continua, però només amb el teu micròfon. Popizdim intenta recuperar el so del Mac.",
+      "micTitle": "No se't sent",
+      "micText": "L'enregistrament continua, però només amb el so del Mac. Popizdim intenta recuperar el micròfon.",
+      "check": "Comprova l'accés",
+      "ok": "Entesos",
+      "granted": "L'accés està activat.",
+      "denied": "Sense accés. Activa'l per a Popizdim: Configuració del Sistema → Privacitat i seguretat."
+    },
+    "done": {
+      "title": "La transcripció està a punt",
+      "saved": "El fitxer és a la carpeta «{{folder}}».",
+      "savedAndUploaded": "El fitxer és a la carpeta «{{folder}}» i s'ha pujat al núvol.",
+      "reveal": "Mostra al Finder",
+      "open": "Obre"
+    },
+    "uploadFailed": {
+      "title": "La pujada ha fallat",
+      "text": "El fitxer està desat a la carpeta «{{folder}}». Popizdim ho tornarà a provar quan torni internet.",
+      "retry": "Torna-ho a provar ara"
+    },
+    "failed": {
+      "title": "Error en enregistrar la reunió",
+      "text": "Els detalls són al registre de Popizdim."
+    },
+    "call": {
+      "title": "Sembla que ha començat una reunió",
+      "app": "{{app}} està fent servir el micròfon",
+      "decline": "No enregistris",
+      "record": "Enregistra"
+    }
+  },
+  "meetingWindow": {
+    "label": "Finestra de la reunió",
+    "untitled": "Reunió nova",
+    "titleLabel": "Títol de la reunió",
+    "show": "Què cal mostrar",
+    "notes": "Notes",
+    "transcript": "Transcripció",
+    "stop": "Atura l'enregistrament",
+    "resume": "Continua l'enregistrament",
+    "otherRecording": "Primer atura l'enregistrament en curs",
+    "create": "Crea notes",
+    "update": "Actualitza les notes",
+    "processing": "S'està polint el text…",
+    "saved": "Desat",
+    "notesPlaceholder": "Escriu notes. «# » fa un títol i «- » una llista",
+    "writing": "S'estan escrivint les notes…",
+    "halt": "Atura",
+    "toEnd": "Ves a l'última frase",
+    "silent": "En aquest enregistrament no hi parla ningú.",
+    "processingFailed": "No s'ha pogut processar l'enregistrament. {{error}}",
+    "gone": "La reunió s'ha eliminat.",
+    "resumedAt": "L'enregistrament va continuar a les {{time}}",
+    "resumed": "L'enregistrament va continuar el {{when}}",
+    "me": "Jo",
+    "other": "L'altra persona",
+    "speaker": "Interlocutor {{number}}",
+    "rename": "Canvia el nom",
+    "speakerName": "Nom de l'interlocutor",
+    "renamed": "«{{before}}» ara és «{{after}}» a tota la reunió",
+    "restore": "Desfés",
+    "live": {
+      "listening": "Escoltant. El text apareixerà quan algú parli.",
+      "loading": "S'està preparant el reconeixement. L'enregistrament ja està en marxa.",
+      "noModel": "L'enregistrament està en marxa. Per veure el text de seguida cal el model GigaAM v4.",
+      "download": "Baixa el model",
+      "downloading": "S'està baixant: {{percent}}%",
+      "downloadFailed": "No s'ha pogut baixar el model.",
+      "modelReady": "El model GigaAM v4 s'ha baixat.",
+      "failed": "L'enregistrament està en marxa, però el text no es pot mostrar de seguida. Apareixerà quan l'aturis."
+    },
+    "failed": {
+      "title": "El model no ha respost",
+      "text": "La transcripció i tot el que ja està escrit s'han desat. Torna-ho a provar o tria un altre model.",
+      "retry": "Torna-ho a provar"
+    },
+    "key": {
+      "title": "Cal la clau API de {{provider}}",
+      "text": "Sense la clau, Popizdim no pot escriure notes. La transcripció i les teves notes ja estan desades en aquest Mac.",
+      "chat": "Afegeix-la a la configuració o tria un altre model.",
+      "open": "Obre la configuració"
+    },
+    "model": {
+      "label": "Model: {{name}}",
+      "choose": "Tria un model",
+      "text": "Escriu les notes i respon al xat.",
+      "find": "Cerca un model",
+      "none": "El proveïdor no ha enviat cap llista de models."
+    },
+    "cloud": {
+      "upload": "Puja al núvol",
+      "update": "Actualitza al núvol",
+      "busy": "S'està pujant…",
+      "done": "Pujada",
+      "open": "Obre al portal web",
+      "notUploaded": "No s'ha pujat. Puja al núvol",
+      "doneOpen": "Pujada. Obre al portal web",
+      "failed": "No s'ha pogut pujar. Torna-ho a provar",
+      "updateShort": "Actualitza",
+      "cabinet": "Portal",
+      "google": "Google Docs",
+      "copyLink": "Copia l'enllaç: {{name}}",
+      "linkCopied": "Enllaç copiat",
+      "linkNotCopied": "No s'ha pogut copiar l'enllaç",
+      "onlyYou": "De moment només s'obre per a vós",
+      "afterSignIn": "S'obre després d'iniciar sessió al portal web",
+      "copyGoogle": "Copia l'enllaç de Google Docs"
+    },
+    "menu": {
+      "label": "Accions de la reunió",
+      "again": "Reescriu les notes",
+      "markdown": "Copia com a Markdown",
+      "finder": "Mostra al Finder",
+      "delete": "Elimina la reunió",
+      "deleted": "La carpeta de la reunió és a la paperera",
+      "deletedCabinet": "La carpeta de la reunió és a la paperera. La còpia del portal web es queda",
+      "notesCopied": "Notes copiades",
+      "copyFailed": "No s'ha pogut copiar el text"
+    },
+    "place": {
+      "personal": "Personal",
+      "team": "Equip",
+      "label": "On es desa: {{place}}",
+      "find": "Cerca una categoria",
+      "missing": "Aquesta categoria no existeix.",
+      "add": "Categoria nova",
+      "name": "Nom",
+      "nameLabel": "Nom de la categoria",
+      "where": "On es crea",
+      "forTeam": "Per a les reunions de l'equip.",
+      "forYou": "Només la veieu vós.",
+      "create": "Crea",
+      "move": "Mou…",
+      "moved": "Ara la reunió és aquí: {{place}}",
+      "remove": "Elimina la categoria «{{name}}»",
+      "keep": "No l'eliminis",
+      "confirmRemove": "Sí, elimina «{{name}}»",
+      "removed": "Categoria «{{name}}» eliminada. Les seves reunions són a «{{place}}»"
+    },
+    "chat": {
+      "section": "Preguntes sobre la reunió",
+      "title": "Xat",
+      "log": "Xat sobre la reunió",
+      "ask": "Pregunta sobre la reunió",
+      "new": "Xat nou",
+      "started": "S'ha començat un xat nou",
+      "bigger": "Amplia el xat",
+      "smaller": "Redueix el xat",
+      "collapse": "Plega el xat",
+      "quickLetter": "Escriu un correu amb les conclusions",
+      "quickTasks": "Fes una llista de les meves tasques",
+      "quickDetails": "Fes les notes més detallades",
+      "thinking": "Estic pensant…",
+      "known": "Conec la conversa fins a {{time}}",
+      "failed": "El model no ha respost. La teva pregunta s'ha conservat.",
+      "copy": "Copia",
+      "copied": "Resposta copiada",
+      "insert": "Insereix a les notes",
+      "inserted": "Resposta afegida al final de les notes",
+      "undo": "Desfés",
+      "wait": "Espera que el model acabi les notes",
+      "send": "Envia",
+      "halt": "Atura la resposta",
+      "voice": "Pregunta amb la veu",
+      "recognizing": "S'està reconeixent…",
+      "cancel": "Cancel·la",
+      "unheard": "No s'ha sentit res. Torna-ho a provar.",
+      "goesTo": "La pregunta, les notes i la transcripció s'envien a {{provider}}.",
+      "staysHere": "La pregunta, les notes i la transcripció es queden en aquest Mac.",
+      "voiceCloud": "La teva veu la reconeix el model de dictat al núvol.",
+      "duringRecording": "La pregunta no entrarà a la transcripció. Els altres et sentiran si tens el micròfon activat a la trucada."
+    }
   }
 }

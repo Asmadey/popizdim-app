@@ -30,7 +30,8 @@ import { Sidebar, SidebarSection, SECTIONS_CONFIG } from "./components/Sidebar";
 import { WhatsNewGate } from "./components/whats-new";
 import { useSettings } from "./hooks/useSettings";
 import { useSettingsStore } from "./stores/settingsStore";
-import { commands } from "@/bindings";
+import { useMeetingStore } from "./stores/meetingStore";
+import { commands, events } from "@/bindings";
 import { getLanguageDirection, initializeRTL } from "@/lib/utils/rtl";
 
 type OnboardingStep = "welcome" | "accessibility" | "model" | "done";
@@ -142,6 +143,22 @@ function App() {
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, [settings?.debug_mode, updateSetting]);
+
+  // The tray and the meeting window can open a section here.
+  useEffect(() => {
+    const unlisten = events.showSection.listen(({ payload }) => {
+      const [section, tab] = payload.section.split("/");
+      if (section === "meetings")
+        useMeetingStore
+          .getState()
+          .setTab(tab === "settings" ? "settings" : "meetings");
+      if (section in SECTIONS_CONFIG)
+        setCurrentSection(section as SidebarSection);
+    });
+    return () => {
+      unlisten.then((fn) => fn());
+    };
+  }, []);
 
   // Listen for recording errors from the backend and show a toast
   useEffect(() => {

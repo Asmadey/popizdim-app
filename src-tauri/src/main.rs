@@ -30,6 +30,16 @@ fn main() {
         std::process::exit(popizdim_app_lib::engine_supervisor::run_worker());
     }
 
+    // The speaker model runs in a process of its own as well.
+    if popizdim_app_lib::is_speaker_worker_invocation() {
+        std::process::exit(popizdim_app_lib::run_speaker_worker());
+    }
+
+    // So does the transcript that is written while a meeting is recorded.
+    if popizdim_app_lib::is_live_worker_invocation() {
+        std::process::exit(popizdim_app_lib::run_live_worker());
+    }
+
     let cli_args = CliArgs::parse();
     popizdim_app_lib::run(cli_args)
 }

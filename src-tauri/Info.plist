@@ -3,6 +3,8 @@
 <plist version="1.0">
 <dict>
   <key>NSMicrophoneUsageDescription</key>
-  <string>Popizdim uses the microphone to transcribe your speech, on this Mac or with the cloud provider you choose.</string>
+  <string>Popizdim uses the microphone to transcribe your speech and the meetings you record, on this Mac or with the cloud provider you choose.</string>
+  <key>NSAudioCaptureUsageDescription</key>
+  <string>Popizdim records the sound of this Mac only while you record a meeting, to transcribe what the other participants say.</string>
 </dict>
 </plist>

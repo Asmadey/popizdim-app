@@ -10,6 +10,15 @@ default-run = "popizdim"
 [profile.dev]
 incremental = true # Compile your binary in smaller steps.
 
+# The echo filter follows the sound of a running meeting, which it can't keep up
+# with unoptimized.
+[profile.dev.package.meeting-capture]
+opt-level = 3
+[profile.dev.package.realfft]
+opt-level = 3
+[profile.dev.package.rustfft]
+opt-level = 3
+
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [lib]
@@ -75,6 +84,8 @@ env_filter = "0.1.0"
 tokio = { version = "1.43.0", features = ["rt", "macros", "sync", "time", "net"] }
 vad-rs = { git = "https://github.com/cjpais/vad-rs", default-features = false }
 earshot = "1.2.2"
+# GigaAM VAD. Pinned to the version transcribe-rs uses, so only one is linked.
+ort = "=2.0.0-rc.12"
 enigo = "0.6.1"
 rodio = { git = "https://github.com/cjpais/rodio.git" }
 reqwest = { version = "0.12", features = ["json", "stream", "gzip", "brotli", "deflate"] }
@@ -90,7 +101,7 @@ regex = "1"
 # ISO 639-1 codes in model metadata to whatlang's 639-3 codes.
 whatlang = "0.16"
 isolang = "2"
-chrono = "0.4"
+chrono = { version = "0.4", features = ["serde"] }
 rusqlite = { version = "0.37", features = ["bundled"] }
 tar = "0.4.44"
 flate2 = "1.0"
@@ -114,6 +125,12 @@ tauri-plugin-dialog = "2.6"
 hf-hub = { git = "https://github.com/cjpais/hf-hub", branch = "cancellable-downloads", features = [
   "tokio",
 ] }
+
+# Records the microphone and the Mac's sound for meetings; compiles everywhere,
+# works on macOS 14.2+ only.
+meeting-capture = { path = "crates/meeting-capture" }
+# Random ids and Google sign-in secrets. Already in the lockfile through tauri.
+getrandom = "0.3"
 
 [target.'cfg(unix)'.dependencies]
 signal-hook = "0.3"
@@ -183,13 +200,12 @@ objc2 = "0.6"
 objc2-foundation = "0.3"
 objc2-app-kit = "0.3"
 objc2-service-management = "0.3.2"
-# Speaker diarization for transcribed files (pyannote community-1 on CoreML).
-# No default features: the ONNX Runtime backend would pull a second `ort`
-# next to transcribe-rs's, and weights are downloaded by the app, not speakrs.
-speakrs = { version = "0.6", default-features = false, features = ["coreml"] }
 # Accessibility API calls for reading the selected text (speak selection).
 # Same version Tauri already pulls in.
 core-foundation = "0.10"
+# Keychain item with the Google sign-in. Already in the lockfile through
+# native-tls.
+security-framework = "3"
 
 [target.'cfg(target_os = "linux")'.dependencies]
 gtk-layer-shell = { version = "0.8", features = ["v0_6"] }

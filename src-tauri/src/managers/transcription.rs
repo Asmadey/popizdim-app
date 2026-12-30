@@ -248,6 +248,9 @@ pub struct TranscriptionManager {
     engine: EngineSupervisor,
     /// The loaded ONNX engine, if the current model is an ONNX one.
     onnx: Arc<Mutex<Option<OnnxEngine>>>,
+    /// One ONNX transcription at a time; the engine is out of `onnx` meanwhile.
+    onnx_turn: Arc<Mutex<()>>,
+    onnx_running: Arc<AtomicBool>,
     model_manager: Arc<ModelManager>,
     app_handle: AppHandle,
     current_model_id: Arc<Mutex<Option<String>>>,
@@ -295,6 +298,8 @@ impl TranscriptionManager {
         let manager = Self {
             engine: EngineSupervisor::new(!transcribe_gpu_disabled_for_host()),
             onnx: Arc::new(Mutex::new(None)),
+            onnx_turn: Arc::new(Mutex::new(())),
+            onnx_running: Arc::new(AtomicBool::new(false)),
             model_manager,
             app_handle: app_handle.clone(),
             current_model_id: Arc::new(Mutex::new(None)),
@@ -399,6 +404,7 @@ impl TranscriptionManager {
         // run or stream in progress never reads as "unloaded".
         self.engine.loaded().is_some()
             || self.lock_onnx().is_some()
+            || self.onnx_running.load(Ordering::Acquire)
             || self.cloud_provider().is_some()
     }
 
@@ -1362,6 +1368,19 @@ impl TranscriptionManager {
     }
 
     pub fn transcribe(&self, audio: Vec<f32>) -> Result<String> {
+        let text = self.transcribe_audio(audio, true)?;
+        self.maybe_unload_immediately("transcription");
+        Ok(text)
+    }
+
+    /// Transcribes a piece of a meeting while the user may be dictating: it
+    /// leaves the outcome of a dictation's cloud stream alone, and keeps the
+    /// model for the next piece (the caller unloads it at the end).
+    pub fn transcribe_in_background(&self, audio: Vec<f32>) -> Result<String> {
+        self.transcribe_audio(audio, false)
+    }
+
+    fn transcribe_audio(&self, audio: Vec<f32>, dictation: bool) -> Result<String> {
         #[cfg(debug_assertions)]
         if std::env::var("HANDY_FORCE_TRANSCRIPTION_FAILURE").is_ok() {
             return Err(anyhow::anyhow!(
@@ -1379,9 +1398,14 @@ impl TranscriptionManager {
 
         if audio.is_empty() {
             debug!("Empty audio vector");
-            self.maybe_unload_immediately("empty audio");
             return Ok(String::new());
         }
+
+        // The ONNX engine is taken out while it runs: a dictation during a
+        // meeting's transcription waits for its turn instead of finding no
+        // model.
+        let _onnx_turn = (self.engine.loaded().is_none() && self.cloud_provider().is_none())
+            .then(|| self.onnx_turn.lock().unwrap_or_else(|p| p.into_inner()));
 
         // Check if model is loaded, if not try to load it
         {
@@ -1427,12 +1451,16 @@ impl TranscriptionManager {
                 self.transcribe_cpp(info, audio, &settings, &validated_language, &active_model)?
             }
             (None, Some(provider)) => {
-                let previous = std::mem::take(
-                    &mut *self
-                        .last_cloud_stream
-                        .lock()
-                        .unwrap_or_else(|p| p.into_inner()),
-                );
+                let previous = if dictation {
+                    std::mem::take(
+                        &mut *self
+                            .last_cloud_stream
+                            .lock()
+                            .unwrap_or_else(|p| p.into_inner()),
+                    )
+                } else {
+                    CloudStreamOutcome::None
+                };
                 let stream_error = match previous {
                     CloudStreamOutcome::EmptyOk => {
                         debug!("Cloud stream already returned no speech; skipping batch upload");
@@ -1450,7 +1478,11 @@ impl TranscriptionManager {
                 )?
             }
             (None, None) => {
-                self.transcribe_onnx(&audio, &settings, &validated_language, &active_model)?
+                self.onnx_running.store(true, Ordering::Release);
+                let run =
+                    self.transcribe_onnx(&audio, &settings, &validated_language, &active_model);
+                self.onnx_running.store(false, Ordering::Release);
+                run?
             }
         };
 
@@ -1505,8 +1537,6 @@ impl TranscriptionManager {
                 crate::utils::redact_text(&final_result)
             );
         }
-
-        self.maybe_unload_immediately("transcription");
 
         Ok(final_result)
     }

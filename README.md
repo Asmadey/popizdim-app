@@ -33,7 +33,7 @@
   - **Parakeet** — отлично распознаёт **английский язык**, если он вам нужен;
   - **Whisper** и другие модели на выбор.
 - **Распознавание** Иконка в трее → «Распознать запись…». MP3, M4A, WAV, FLAC, MP4, MOV, MKV и др.
-- **Диаризация: кто что говорил** с метками `[00:01:23] Спикер 1: …`. Локально (pyannote community-1 на CoreML)
+- **Диаризация: кто что говорил** с метками `[00:01:23] Спикер 1: …`. Локально (Nemotron 3, 109 МБ)
 - **Словарь.** Выделите слово в любом приложении и выберите в меню **«Добавить в словарь»**
 - **Чтение вслух.** «Озвучить текст» в меню или по сочетанию клавиш; на вкладке TTS выбираются голос и скорость в MP3.
 - **Постобработка.** Текст расшифровки уходит в LLM. Пресеты: «Улучшение» (орфография, знаки препинания, слова-паразиты), «Профессионально», «Вежливо», «ASD-STE100» (упрощённый технический)
@@ -119,7 +119,7 @@
   - **MAI-Transcribe-2** (OpenRouter `microsoft/mai-transcribe-2`): phrase-by-phrase transcription at speech pauses. Only an OpenRouter key is needed.
   - **Open local models:** **GigaAM** (excellent for Russian) and **Parakeet** (excellent for English), plus Whisper and others. Fully offline.
 - **Text-to-speech:** select text in any app and press a shortcut; **MAI-Voice-2.1 / Flash** reads it aloud with streaming playback (long text is synthesized in chunks while the previous one plays).
-- **Transcribe Recording…** in the menu bar icon: any audio or video file, with local **speaker diarization** (pyannote on CoreML) and minute:second timestamps: `[00:01:23] Speaker 1: …`.
+- **Transcribe Recording…** in the menu bar icon: any audio or video file, with local **speaker diarization** (Nemotron 3, 109 MB) and minute:second timestamps: `[00:01:23] Speaker 1: …`.
 - **Dictionary** tab for your own terms, plus **Add to Dictionary** in the menu bar icon: select a word in any app, click it, and it is added.
 - **Post-processing** with a master switch (it runs on the regular dictation hotkey; an optional "Separate hotkey" switch gives it its own); providers include OpenAI, OpenRouter, Anthropic, Groq, Cerebras, **Ollama**, AWS Bedrock, Apple Intelligence and any OpenAI-compatible endpoint. Ready-made prompts: cleanup, professional, polite, ASD-STE100.
 - 60 languages with auto-detection, a "clean" style that drops fillers, and Azure → OpenRouter fallback.

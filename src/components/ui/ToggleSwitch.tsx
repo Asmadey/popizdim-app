@@ -8,7 +8,7 @@ interface ToggleSwitchProps {
   isUpdating?: boolean;
   label: string;
   description: string;
-  descriptionMode?: "inline" | "tooltip";
+  descriptionMode?: "inline" | "tooltip" | "note";
   grouped?: boolean;
   tooltipPosition?: "top" | "bottom";
 }
@@ -38,6 +38,7 @@ export const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
       >
         <input
           type="checkbox"
+          aria-label={label}
           value=""
           className="sr-only peer"
           checked={checked}

@@ -9,11 +9,11 @@ const RING_W = [2.1, 4.1]; // and thickens
 const RING_ALPHA = [0.56, 1];
 const DUTY = [0.47, 0.93]; // share of the circle covered by dashes
 const DASHES = 12;
-const SPIN_DEG_PER_S = 21;
+export const SPIN_DEG_PER_S = 21;
 const GLOW = 4.5;
 // Per-frame envelope: ~80 ms to light up, ~270 ms to fade (at 60 fps).
-const ATTACK = 0.35;
-const RELEASE = 0.12;
+export const ATTACK = 0.35;
+export const RELEASE = 0.12;
 // The visualizer's buckets sit around 0.2–0.5 for normal speech.
 const GAIN = 1.8;
 const VOICE_BUCKETS = 10;
@@ -28,6 +28,42 @@ const SPIN_TRACK_ALPHA = 0.18;
 const MODE_FADE = 0.15;
 
 const lerp = (a: number[], t: number) => a[0] + (a[1] - a[0]) * t;
+
+interface VoiceRing {
+  center: number;
+  /** Radians. */
+  angle: number;
+  level: number;
+  alpha: number;
+  /** Device pixels per unit; shadows ignore the canvas transform. */
+  scale: number;
+}
+
+/** The dashed ring; the record button of the meeting window draws it too. */
+export const drawVoiceRing = (
+  ctx: CanvasRenderingContext2D,
+  { center, angle, level: L, alpha, scale }: VoiceRing,
+): void => {
+  const r = lerp(RING_R, L);
+  const w = lerp(RING_W, L);
+  const duty = lerp(DUTY, L);
+  const glow = Math.max(0, (L - 0.15) / 0.85);
+  ctx.lineCap = "round";
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = w;
+  ctx.globalAlpha = lerp(RING_ALPHA, L) * alpha;
+  ctx.shadowColor = `rgba(255,255,255,${(glow * 0.55).toFixed(3)})`;
+  ctx.shadowBlur = glow > 0 ? GLOW * scale : 0;
+  const seg = (2 * Math.PI) / DASHES;
+  // Round caps add w/2 at each end; trim so the visible duty matches.
+  const len = Math.max(0.01, seg * duty - (L > 0.9 ? 0 : (w / r) * 0.6));
+  for (let i = 0; i < DASHES; i++) {
+    const s = angle + i * seg + (w / r) * 0.3;
+    ctx.beginPath();
+    ctx.arc(center, center, r, s, s + len);
+    ctx.stroke();
+  }
+};
 
 interface VoiceOrbProps {
   /** Latest raw `mic-level` buckets (0..1), written by the overlay. */
@@ -114,31 +150,19 @@ const VoiceOrb: React.FC<VoiceOrbProps> = ({
         return;
       }
       const voice = 1 - mode;
-      const r = lerp(RING_R, L);
-      const w = lerp(RING_W, L);
-      const duty = lerp(DUTY, L);
       const spin = reduceMotion ? 0 : ((now - start) / 1000) * SPIN_DEG_PER_S;
       const angle = ((10 + spin) * Math.PI) / 180;
 
       // Before capture starts the whole mark rests dimmed.
       const base = (readyRef.current || workingRef.current ? 1 : 0.45) * voice;
-      const glow = Math.max(0, (L - 0.15) / 0.85);
 
-      ctx.lineCap = "round";
-      ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = w;
-      ctx.globalAlpha = lerp(RING_ALPHA, L) * base;
-      ctx.shadowColor = `rgba(255,255,255,${(glow * 0.55).toFixed(3)})`;
-      ctx.shadowBlur = glow > 0 ? GLOW * dpr : 0;
-      const seg = (2 * Math.PI) / DASHES;
-      // Round caps add w/2 at each end; trim so the visible duty matches.
-      const len = Math.max(0.01, seg * duty - (L > 0.9 ? 0 : (w / r) * 0.6));
-      for (let i = 0; i < DASHES; i++) {
-        const s = angle + i * seg + (w / r) * 0.3;
-        ctx.beginPath();
-        ctx.arc(c, c, r, s, s + len);
-        ctx.stroke();
-      }
+      drawVoiceRing(ctx, {
+        center: c,
+        angle,
+        level: L,
+        alpha: base,
+        scale: dpr,
+      });
 
       ctx.shadowBlur = 0;
       ctx.globalAlpha = base;

@@ -332,9 +332,15 @@ pub enum OrtAcceleratorSetting {
 #[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, Type, Default)]
 #[serde(rename_all = "snake_case")]
 pub enum VadBackend {
+    /// The best detector for the selected model; see
+    /// [`AppSettings::effective_vad_backend`].
     #[default]
+    Auto,
     Silero,
     Earshot,
+    /// Runs over the finished recording; live streams fall back to Silero.
+    #[serde(rename = "gigaam")]
+    GigaAm,
 }
 
 #[derive(Clone, Serialize, Deserialize, Type)]
@@ -530,7 +536,7 @@ pub struct AppSettings {
     pub extra_recording_buffer_ms: u64,
     #[serde(default = "default_vad_enabled")]
     pub vad_enabled: bool,
-    /// Experimental detector implementation. Silero remains the stable default.
+    /// Which detector finds speech.
     #[serde(default)]
     pub vad_backend: VadBackend,
     /// Which recording overlay to show: None / Minimal / Live. Streaming mode is
@@ -541,6 +547,95 @@ pub struct AppSettings {
     /// Credentials and options for the MAI cloud providers (see `cloud`).
     #[serde(default)]
     pub cloud: CloudSettings,
+    /// Meeting recording (macOS 14.2+): the section's main switch.
+    #[serde(default)]
+    pub meeting_enabled: bool,
+    /// `None` follows the macOS default input.
+    #[serde(default)]
+    pub meeting_microphone: Option<String>,
+    /// Folder with a folder for every meeting; `None` is `~/Downloads/Встречи`.
+    #[serde(default)]
+    pub meeting_transcripts_dir: Option<String>,
+    /// Not used any more: the audio is in the meeting's own folder.
+    #[serde(default)]
+    pub meeting_audio_dir: Option<String>,
+    #[serde(default)]
+    pub meeting_format: MeetingFormat,
+    #[serde(default)]
+    pub meeting_audio_retention: MeetingAudioRetention,
+    #[serde(default = "default_meeting_diarization")]
+    pub meeting_diarization: bool,
+    #[serde(default)]
+    pub meeting_summary_enabled: bool,
+    /// One of `post_process_providers`; the API key is shared with them.
+    #[serde(default = "default_post_process_provider_id")]
+    pub meeting_summary_provider_id: String,
+    /// Provider id → model.
+    #[serde(default)]
+    pub meeting_summary_models: HashMap<String, String>,
+    #[serde(default = "default_meeting_summary_prompt")]
+    pub meeting_summary_prompt: String,
+    #[serde(default)]
+    pub meeting_cabinet_enabled: bool,
+    #[serde(default)]
+    pub meeting_cabinet_url: String,
+    #[serde(default)]
+    pub meeting_cabinet_key: SecretString,
+    /// Shown in the cabinet next to the meeting.
+    #[serde(default)]
+    pub meeting_author: String,
+    /// Offer to record when another app starts using the microphone.
+    #[serde(default = "default_meeting_offer_calls")]
+    pub meeting_offer_calls: bool,
+    /// Record such a call without asking.
+    #[serde(default)]
+    pub meeting_auto_start: bool,
+}
+
+/// File format of a meeting's transcript.
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, Type, Default)]
+#[serde(rename_all = "lowercase")]
+pub enum MeetingFormat {
+    #[default]
+    Md,
+    Txt,
+}
+
+/// How long the audio of a meeting is kept.
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, Type, Default)]
+#[serde(rename_all = "lowercase")]
+pub enum MeetingAudioRetention {
+    Days7,
+    #[default]
+    Days30,
+    Days90,
+    Never,
+}
+
+impl MeetingAudioRetention {
+    pub fn days(self) -> Option<u64> {
+        match self {
+            Self::Days7 => Some(7),
+            Self::Days30 => Some(30),
+            Self::Days90 => Some(90),
+            Self::Never => None,
+        }
+    }
+}
+
+/// A stored secret that never shows up in debug output.
+#[derive(Clone, Default, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(transparent)]
+pub struct SecretString(pub String);
+
+impl fmt::Debug for SecretString {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(if self.0.is_empty() {
+            "\"\""
+        } else {
+            "[REDACTED]"
+        })
+    }
 }
 
 /// MAI cloud provider settings. Empty credentials fall back to the
@@ -670,6 +765,11 @@ fn default_overlay_style() -> OverlayStyle {
     return OverlayStyle::Live;
 }
 
+/// GigaAM v4 was published together with GigaAM VAD and its cutting rules.
+pub fn is_gigaam_v4(model_id: &str) -> bool {
+    model_id.contains("gigaam-v4")
+}
+
 fn default_vad_enabled() -> bool {
     true
 }
@@ -680,6 +780,18 @@ fn default_filler_word_removal_enabled() -> bool {
 
 fn default_diarization_enabled() -> bool {
     true
+}
+
+fn default_meeting_offer_calls() -> bool {
+    true
+}
+
+fn default_meeting_diarization() -> bool {
+    true
+}
+
+fn default_meeting_summary_prompt() -> String {
+    "Составь саммари встречи. Сначала главное в двух предложениях. Затем разделы «Решения» и «Задачи»: у каждой задачи укажи, кто и к какому сроку её делает. Не добавляй того, чего не было в разговоре.".to_string()
 }
 
 fn default_chinese_script() -> ChineseScript {
@@ -1043,6 +1155,9 @@ fn ensure_post_process_defaults(settings: &mut AppSettings) -> bool {
     changed
 }
 
+/// Shortcut that starts and stops a meeting recording.
+pub const MEETING_BINDING_ID: &str = "meeting";
+
 pub const SETTINGS_STORE_PATH: &str = "settings_store.json";
 
 pub fn get_default_settings() -> AppSettings {
@@ -1115,6 +1230,18 @@ pub fn get_default_settings() -> AppSettings {
         },
     );
 
+    // No keys until the user picks some.
+    bindings.insert(
+        MEETING_BINDING_ID.to_string(),
+        ShortcutBinding {
+            id: MEETING_BINDING_ID.to_string(),
+            name: "Record Meeting".to_string(),
+            description: "Starts and stops recording a meeting.".to_string(),
+            default_binding: String::new(),
+            current_binding: String::new(),
+        },
+    );
+
     AppSettings {
         settings_schema_version: default_settings_schema_version(),
         bindings,
@@ -1182,6 +1309,23 @@ pub fn get_default_settings() -> AppSettings {
         vad_backend: VadBackend::default(),
         overlay_style: default_overlay_style(),
         cloud: CloudSettings::default(),
+        meeting_enabled: false,
+        meeting_microphone: None,
+        meeting_transcripts_dir: None,
+        meeting_audio_dir: None,
+        meeting_format: MeetingFormat::default(),
+        meeting_audio_retention: MeetingAudioRetention::default(),
+        meeting_diarization: default_meeting_diarization(),
+        meeting_summary_enabled: false,
+        meeting_summary_provider_id: default_post_process_provider_id(),
+        meeting_summary_models: HashMap::new(),
+        meeting_summary_prompt: default_meeting_summary_prompt(),
+        meeting_cabinet_enabled: false,
+        meeting_cabinet_url: String::new(),
+        meeting_cabinet_key: SecretString::default(),
+        meeting_author: String::new(),
+        meeting_offer_calls: default_meeting_offer_calls(),
+        meeting_auto_start: false,
     }
 }
 
@@ -1192,6 +1336,17 @@ impl Default for AppSettings {
 }
 
 impl AppSettings {
+    /// The detector to use with the selected model. `Auto` picks GigaAM VAD for
+    /// GigaAM v4, where it lost the fewest words (`scripts/vad_eval.py`), and
+    /// Silero for the rest.
+    pub fn effective_vad_backend(&self) -> VadBackend {
+        match self.vad_backend {
+            VadBackend::Auto if is_gigaam_v4(&self.selected_model) => VadBackend::GigaAm,
+            VadBackend::Auto => VadBackend::Silero,
+            chosen => chosen,
+        }
+    }
+
     /// The regular dictation shortcut also post-processes (the single flow).
     pub fn post_process_on_main_shortcut(&self) -> bool {
         self.post_process_enabled && !self.post_process_separate_hotkey
@@ -1200,6 +1355,22 @@ impl AppSettings {
     /// The dedicated post-processing shortcut exists only when asked for.
     pub fn post_process_hotkey_active(&self) -> bool {
         self.post_process_enabled && self.post_process_separate_hotkey
+    }
+
+    /// Whether the shortcut should be registered: its feature is on and it has
+    /// keys. The cancel shortcut is managed by the recording lifecycle.
+    pub fn binding_active(&self, id: &str) -> bool {
+        match id {
+            "transcribe_with_post_process" => self.post_process_hotkey_active(),
+            MEETING_BINDING_ID => {
+                self.meeting_enabled
+                    && self
+                        .bindings
+                        .get(id)
+                        .is_some_and(|b| !b.current_binding.trim().is_empty())
+            }
+            _ => true,
+        }
     }
 
     pub fn active_post_process_provider(&self) -> Option<&PostProcessProvider> {
@@ -1524,6 +1695,41 @@ mod tests {
     }
 
     #[test]
+    fn meeting_settings_default_and_survive_a_bad_value() {
+        let mut value = serde_json::to_value(get_default_settings()).unwrap();
+        let map = value.as_object_mut().unwrap();
+        map.retain(|key, _| !key.starts_with("meeting_"));
+        let mut settings: AppSettings = serde_json::from_value(value.clone()).unwrap();
+        assert!(!settings.meeting_enabled && settings.meeting_diarization);
+        assert_eq!(settings.meeting_audio_retention.days(), Some(30));
+        assert!(!settings.meeting_summary_prompt.is_empty());
+
+        // No keys and no feature: no shortcut.
+        assert!(!settings.binding_active(MEETING_BINDING_ID));
+        settings.meeting_enabled = true;
+        assert!(!settings.binding_active(MEETING_BINDING_ID));
+        settings
+            .bindings
+            .get_mut(MEETING_BINDING_ID)
+            .unwrap()
+            .current_binding = "f5".into();
+        assert!(settings.binding_active(MEETING_BINDING_ID));
+
+        value["meeting_cabinet_url"] = "https://a.example".into();
+        // Earlier versions let the user choose a speaker model.
+        for old in ["nemotron", "another"] {
+            value["meeting_speaker_model"] = old.into();
+            let loaded: AppSettings = serde_json::from_value(value.clone()).unwrap();
+            assert_eq!(loaded.meeting_cabinet_url, "https://a.example");
+        }
+
+        value["meeting_format"] = "from the future".into();
+        let salvaged = salvage_settings(&value);
+        assert_eq!(salvaged.meeting_cabinet_url, "https://a.example");
+        assert_eq!(salvaged.meeting_format, MeetingFormat::Md);
+    }
+
+    #[test]
     fn stores_without_the_separate_flag_use_the_single_flow() {
         let mut value = serde_json::to_value(get_default_settings()).unwrap();
         value
@@ -1776,7 +1982,8 @@ mod tests {
         assert!(settings.filler_word_removal_enabled);
         // Missing from older stores: speaker labels default to on.
         assert!(settings.diarization_enabled);
-        assert_eq!(settings.vad_backend, VadBackend::Silero);
+        assert_eq!(settings.vad_backend, VadBackend::Auto);
+        assert_eq!(settings.effective_vad_backend(), VadBackend::Silero);
 
         // The 0.1 integer device index is cleared once for transcribe.cpp 0.2.
         // Without an exact device, the retired generic GPU choice becomes Auto.
@@ -1793,6 +2000,18 @@ mod tests {
         // matching legacy mode rather than the new hold-or-toggle default.
         assert_eq!(settings.shortcut_activation, ShortcutActivation::Toggle);
         assert_eq!(settings.transcribe_gpu_device, None);
+    }
+
+    #[test]
+    fn auto_vad_backend_follows_the_model() {
+        let mut settings = get_default_settings();
+        settings.selected_model =
+            "handy-computer/gigaam-v4-e2e-rnnt-gguf/gigaam-v4-e2e-rnnt-Q8_0.gguf".to_string();
+        assert_eq!(settings.effective_vad_backend(), VadBackend::GigaAm);
+        settings.selected_model = "whisper-turbo".to_string();
+        assert_eq!(settings.effective_vad_backend(), VadBackend::Silero);
+        settings.vad_backend = VadBackend::Earshot;
+        assert_eq!(settings.effective_vad_backend(), VadBackend::Earshot);
     }
 
     #[test]

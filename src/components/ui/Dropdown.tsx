@@ -1,12 +1,24 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Check } from "lucide-react";
 
 export interface DropdownOption {
   value: string;
   label: string;
   description?: string;
   disabled?: boolean;
+  /** A green tick with this name, for something already on this computer. */
+  tick?: string;
 }
+
+const Tick: React.FC<{ name: string }> = ({ name }) => (
+  <Check
+    role="img"
+    aria-label={name}
+    className="h-4 w-4 shrink-0 text-[#006b4f] dark:text-[#59d499]"
+    strokeWidth={2.5}
+  />
+);
 
 interface DropdownProps {
   options: DropdownOption[];
@@ -17,6 +29,7 @@ interface DropdownProps {
   placeholder?: string;
   disabled?: boolean;
   onOpen?: () => void;
+  ariaLabel?: string;
 }
 
 export const Dropdown: React.FC<DropdownProps> = ({
@@ -28,10 +41,12 @@ export const Dropdown: React.FC<DropdownProps> = ({
   placeholder = "Select an option...",
   disabled = false,
   onOpen,
+  ariaLabel,
 }) => {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -53,6 +68,14 @@ export const Dropdown: React.FC<DropdownProps> = ({
   const handleSelect = (value: string) => {
     onSelect(value);
     setIsOpen(false);
+    buttonRef.current?.focus();
+  };
+
+  const handleKeyDown = (event: React.KeyboardEvent) => {
+    if (event.key !== "Escape" || !isOpen) return;
+    event.stopPropagation();
+    setIsOpen(false);
+    buttonRef.current?.focus();
   };
 
   const handleToggle = () => {
@@ -62,9 +85,24 @@ export const Dropdown: React.FC<DropdownProps> = ({
   };
 
   return (
-    <div className={`relative ${className}`} ref={dropdownRef}>
+    <div
+      className={`relative ${className}`}
+      ref={dropdownRef}
+      onKeyDown={handleKeyDown}
+    >
       <button
+        ref={buttonRef}
         type="button"
+        aria-expanded={isOpen}
+        aria-label={
+          ariaLabel &&
+          [
+            `${ariaLabel}: ${selectedOption?.label || placeholder}`,
+            selectedOption?.tick,
+          ]
+            .filter(Boolean)
+            .join(". ")
+        }
         className={`px-3 py-[6px] text-sm font-medium bg-[var(--field-bg)] shadow-[0_0_0_1px_var(--field-ring)] rounded-xl min-w-[200px] w-full text-start grid grid-cols-[1fr_auto] gap-2 items-center transition-all duration-150 ${
           disabled
             ? "opacity-50 cursor-not-allowed"
@@ -73,7 +111,12 @@ export const Dropdown: React.FC<DropdownProps> = ({
         onClick={handleToggle}
         disabled={disabled}
       >
-        <span className="truncate">{selectedOption?.label || placeholder}</span>
+        <span className="flex min-w-0 items-center gap-2">
+          <span className="truncate">
+            {selectedOption?.label || placeholder}
+          </span>
+          {selectedOption?.tick && <Tick name={selectedOption.tick} />}
+        </span>
         <svg
           className={`w-4 h-4 transition-transform duration-200 ${isOpen ? "transform rotate-180" : ""}`}
           fill="none"
@@ -112,13 +155,14 @@ export const Dropdown: React.FC<DropdownProps> = ({
                 disabled={option.disabled}
               >
                 <span
-                  className={`block whitespace-normal break-words ${
+                  className={`flex items-center justify-between gap-2 whitespace-normal break-words ${
                     option.description || selectedValue === option.value
                       ? "font-semibold"
                       : ""
                   }`}
                 >
-                  {option.label}
+                  <span className="min-w-0">{option.label}</span>
+                  {option.tick && <Tick name={option.tick} />}
                 </span>
                 {option.description && (
                   <span className="mt-0.5 block whitespace-normal text-xs font-normal leading-snug text-mid-gray">

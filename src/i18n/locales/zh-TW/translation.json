@@ -9,7 +9,7 @@
     "processingFile": "正在處理檔案",
     "speakerLabel": "說話者 {{n}}",
     "diarizationPromptTitle": "說話者標示",
-    "diarizationPromptBody": "若要標示誰在說話，Popizdim 需要說話者辨識模型（{{size}} MB）。只需下載一次，並在這台 Mac 上執行。現在下載嗎？\n\n可以在「設定」→「進階」中關閉說話者標示。",
+    "diarizationPromptBody": "若要標示誰在說話，Popizdim 需要說話者辨識模型（{{size}} MB）。只需下載一次，並在這台電腦上執行。現在下載嗎？\n\n可以在「設定」→「進階」中關閉說話者標示。",
     "diarizationPromptDownload": "下載",
     "diarizationPromptSkip": "不標示",
     "copyLastTranscript": "複製最新轉錄",
@@ -29,7 +29,8 @@
     "postProcessing": "後處理",
     "history": "歷史紀錄",
     "debug": "偵錯",
-    "about": "關於"
+    "about": "關於",
+    "meetings": "會議錄音"
   },
   "onboarding": {
     "subtitle": "首先，請選擇一種模型",
@@ -129,6 +130,11 @@
       "errors": {
         "checkFailed": "檢查權限失敗，請重試",
         "requestFailed": "請求權限失敗，請重試"
+      },
+      "systemAudio": {
+        "title": "Mac 聲音",
+        "description": "用於錄製會議中的其他人。可以略過此步驟。",
+        "denied": "未授予權限。你可以稍後在「系統設定」中開啟。"
       }
     }
   },
@@ -403,8 +409,10 @@
         "title": "語音活動偵測後端",
         "description": "選擇用於過濾靜音的偵測器。Earshot 為實驗性功能；若語音被截斷或雜訊被保留，請切換回 Silero。",
         "options": {
+          "auto": "自動",
           "silero": "Silero",
-          "earshot": "Earshot"
+          "earshot": "Earshot",
+          "gigaam": "GigaAM VAD"
         }
       },
       "fillerWordRemoval": {
@@ -413,14 +421,7 @@
       },
       "diarization": {
         "title": "檔案中的說話者標示",
-        "description": "從選單列轉寫錄音時，標示誰在說話：「[00:01:23] 說話者 1: …」。在這台 Mac 上執行；模型（{{size}} MB）只需下載一次。",
-        "ready": "說話者模型已下載",
-        "missing": "說話者模型尚未下載",
-        "download": "下載",
-        "downloading": "正在下載… {{percent}}%",
-        "delete": "刪除",
-        "unsupported": "僅適用於 macOS",
-        "failed": "下載失敗：{{error}}"
+        "description": "從選單列轉寫錄音時，標示誰在說話：「[00:01:23] 說話者 1: …」。在這台電腦上執行；模型只需下載一次。"
       },
       "chineseScript": {
         "title": "繁簡轉換",
@@ -663,6 +664,124 @@
         "label": "顯示新功能",
         "description": "Popizdim 更新後顯示版本資訊"
       }
+    },
+    "meetings": {
+      "tabs": {
+        "list": "會議",
+        "settings": "設定"
+      },
+      "list": {
+        "search": "搜尋標題和內文",
+        "searchLabel": "搜尋會議",
+        "all": "所有會議",
+        "untitled": "會議 {{when}}",
+        "underMinute": "不到一分鐘",
+        "live": "正在錄音",
+        "edits": "有新的修改",
+        "failed": "無法處理錄音",
+        "actions": "動作：{{name}}",
+        "emptyTitle": "還沒有會議",
+        "emptyText": "點選選單列中的 Popizdim 圖示，然後選擇「Record Meeting」。",
+        "emptyOff": "請先在設定中開啟會議錄音。",
+        "notFound": "找不到「{{query}}」。",
+        "emptyCategory": "這裡沒有會議。",
+        "showAll": "顯示所有會議",
+        "filter": "顯示：{{place}}"
+      },
+      "title": "會議錄音",
+      "description": "錄製你的麥克風和 Mac 的聲音。錄音按鈕在選單列的選單中。",
+      "recording": "錄音",
+      "saveFailed": "無法儲存設定",
+      "shortcut": {
+        "title": "快速鍵",
+        "description": "開始和結束會議錄音。",
+        "set": "設定",
+        "clear": "清除",
+        "press": "請按鍵…",
+        "hint": "按住 Control、Option 或 Command，再按一個鍵。Esc 取消。",
+        "needModifier": "請加上 Control、Option 或 Command，否則打字時就會開始錄音。",
+        "taken": "{{shortcut}} 已被使用：「{{owner}}」。請按其他組合。",
+        "failed": "無法設定快速鍵：{{error}}"
+      },
+      "microphone": {
+        "title": "麥克風",
+        "description": "「與 macOS 相同」會隨系統切換，例如切換到耳機。",
+        "system": "與 macOS 相同"
+      },
+      "calls": {
+        "title": "通話",
+        "offer": "提議錄音",
+        "offerNote": "偵測 Zoom、Meet 和其他 App 的啟動。",
+        "auto": "不詢問直接開始",
+        "autoNote": "通話一開始，錄音就會自動開啟。"
+      },
+      "files": {
+        "title": "檔案",
+        "folder": "會議檔案夾",
+        "folderNote": "每場會議都有自己的檔案夾：文字、對話和音訊。",
+        "choose": "選擇",
+        "format": "格式",
+        "retention": "保留音訊",
+        "retentionDescription": "之後音訊會被刪除，文字會保留。",
+        "days7": "7 天",
+        "days30": "30 天",
+        "days90": "90 天",
+        "never": "永遠"
+      },
+      "speakers": {
+        "title": "說話者",
+        "enable": "區分說話者",
+        "enableDescription": "你的麥克風標示為「我」，其他人標示為「說話者 1」、「說話者 2」。",
+        "downloading": "正在下載：{{done}} / {{total}}",
+        "progress": "模型下載",
+        "cancel": "取消",
+        "delete": "刪除",
+        "ready": "模型已在這台電腦上，可以使用。",
+        "missing": "模型不在這台電腦上。下載之前，文字不帶說話者儲存。",
+        "failed": "下載失敗：{{error}}",
+        "retry": "重試"
+      },
+      "summary": {
+        "title": "摘要",
+        "enable": "撰寫摘要",
+        "enableDescription": "每次錄音後，Popizdim 會自動撰寫筆記。逐字稿會傳送給所選供應商。",
+        "apiKeyDescription": "與「後處理」部分共用。",
+        "modelDescription": "列表來自所選供應商。",
+        "modelChoose": "選擇模型",
+        "modelNeedsKey": "請先輸入 API 金鑰",
+        "modelLoading": "正在載入列表…",
+        "modelNotFound": "該供應商沒有此模型。",
+        "modelFailed": "無法取得列表：{{error}}",
+        "modelUse": "使用「{{name}}」",
+        "prompt": "系統提示詞"
+      },
+      "cabinet": {
+        "title": "網頁空間",
+        "enable": "傳送到網頁空間",
+        "enableDescription": "每次錄音後，Popizdim 會詢問是否上傳。",
+        "url": "網頁空間網址",
+        "key": "密鑰",
+        "keyPlaceholder": "來自網頁空間的密鑰",
+        "author": "你的名字",
+        "authorDescription": "顯示在網頁空間和 Google Docs 文件中。",
+        "authorPlaceholder": "名字",
+        "check": "檢查",
+        "checkHint": "檢查網址和密鑰是否可用。",
+        "checking": "正在檢查連線…",
+        "ok": "網頁空間有回應，密鑰有效。",
+        "failed": "無法連線：{{error}}",
+        "fillFirst": "請先填寫網址和密鑰。"
+      },
+      "google": {
+        "account": "Google 帳號",
+        "accountDescription": "每次上傳會議都會建立一份新文件。",
+        "connect": "連接",
+        "connecting": "正在等待瀏覽器登入…",
+        "disconnect": "中斷連接",
+        "connected": "已連接 {{email}}",
+        "unavailable": "此版本的 Popizdim 不支援 Google 登入。",
+        "failed": "未成功：{{error}}"
+      }
     }
   },
   "footer": {
@@ -742,5 +861,196 @@
     "learnMore": "如何解決",
     "recorderBlocked": "目前無法錄製快捷鍵——macOS 的 Secure Input 正在阻擋按鍵事件。請先解決 Secure Input 警告。",
     "dismiss": "關閉"
+  },
+  "meetingPopup": {
+    "close": "關閉",
+    "downloads": "下載項目",
+    "actionFailed": "未成功：{{error}}",
+    "ask": {
+      "title": "要將會議上傳到雲端嗎？",
+      "both": "逐字稿將上傳到網頁空間和 Google Docs。",
+      "cabinet": "逐字稿將上傳到網頁空間。",
+      "google": "逐字稿將上傳到 Google Docs。",
+      "bothWithSummary": "逐字稿和摘要將上傳到網頁空間和 Google Docs。",
+      "cabinetWithSummary": "逐字稿和摘要將上傳到網頁空間。",
+      "googleWithSummary": "逐字稿和摘要將上傳到 Google Docs。",
+      "audioStays": "音訊會留在這台 Mac 上。",
+      "keep": "留在 Mac 上",
+      "upload": "上傳"
+    },
+    "lost": {
+      "systemTitle": "聽不到其他人",
+      "systemText": "錄音仍在繼續，但只錄製你的麥克風。Popizdim 正在嘗試恢復 Mac 的聲音。",
+      "micTitle": "聽不到你",
+      "micText": "錄音仍在繼續，但只錄製 Mac 的聲音。Popizdim 正在嘗試恢復麥克風。",
+      "check": "檢查權限",
+      "ok": "知道了",
+      "granted": "已有權限。",
+      "denied": "沒有權限。請為 Popizdim 開啟：系統設定 → 隱私權與安全性。"
+    },
+    "done": {
+      "title": "逐字稿已完成",
+      "saved": "檔案在「{{folder}}」檔案夾中。",
+      "savedAndUploaded": "檔案在「{{folder}}」檔案夾中，並已上傳到雲端。",
+      "reveal": "在 Finder 中顯示",
+      "open": "開啟"
+    },
+    "uploadFailed": {
+      "title": "上傳失敗",
+      "text": "檔案已儲存在「{{folder}}」檔案夾中。網路恢復後 Popizdim 會重試上傳。",
+      "retry": "立即重試"
+    },
+    "failed": {
+      "title": "會議錄音發生錯誤",
+      "text": "詳情請見 Popizdim 記錄檔。"
+    },
+    "call": {
+      "title": "會議似乎已開始",
+      "app": "{{app}} 正在使用麥克風",
+      "decline": "不錄製",
+      "record": "錄製"
+    }
+  },
+  "meetingWindow": {
+    "label": "會議視窗",
+    "untitled": "新會議",
+    "titleLabel": "會議標題",
+    "show": "顯示內容",
+    "notes": "筆記",
+    "transcript": "逐字稿",
+    "stop": "停止錄音",
+    "resume": "繼續錄音",
+    "otherRecording": "請先停止目前的錄音",
+    "create": "建立筆記",
+    "update": "更新筆記",
+    "processing": "正在修飾文字…",
+    "saved": "已儲存",
+    "notesPlaceholder": "撰寫筆記。「# 」為標題，「- 」為清單",
+    "writing": "正在撰寫筆記…",
+    "halt": "停止",
+    "toEnd": "跳到最新一句",
+    "silent": "這段錄音中沒有人說話。",
+    "processingFailed": "無法處理錄音。{{error}}",
+    "gone": "會議已刪除。",
+    "resumedAt": "錄音於 {{time}} 繼續",
+    "resumed": "錄音於 {{when}} 繼續",
+    "me": "我",
+    "other": "對方",
+    "speaker": "說話者 {{number}}",
+    "rename": "重新命名",
+    "speakerName": "說話者姓名",
+    "renamed": "整場會議中的「{{before}}」已改為「{{after}}」",
+    "restore": "還原",
+    "live": {
+      "listening": "正在聆聽。有人說話時會顯示文字。",
+      "loading": "正在準備語音辨識。錄音已經開始。",
+      "noModel": "正在錄音。若要立即看到文字，需要 GigaAM v4 模型。",
+      "download": "下載模型",
+      "downloading": "正在下載：{{percent}}%",
+      "downloadFailed": "無法下載模型。",
+      "modelReady": "GigaAM v4 模型已下載。",
+      "failed": "正在錄音，但無法立即顯示文字。停止後會顯示。"
+    },
+    "failed": {
+      "title": "模型沒有回應",
+      "text": "逐字稿和已寫好的內容都已儲存。請重試或選擇其他模型。",
+      "retry": "重試"
+    },
+    "key": {
+      "title": "需要 {{provider}} API 金鑰",
+      "text": "沒有金鑰，Popizdim 無法撰寫筆記。逐字稿和你的筆記已儲存在這台 Mac 上。",
+      "chat": "請在設定中加入，或選擇其他模型。",
+      "open": "打開設定"
+    },
+    "model": {
+      "label": "模型：{{name}}",
+      "choose": "選擇模型",
+      "text": "它負責撰寫筆記並在對話中回答。",
+      "find": "尋找模型",
+      "none": "供應商沒有傳回模型清單。"
+    },
+    "cloud": {
+      "upload": "上傳到雲端",
+      "update": "更新雲端版本",
+      "busy": "正在上傳…",
+      "done": "已上傳",
+      "open": "在網頁空間中打開",
+      "notUploaded": "尚未上傳。上傳到雲端",
+      "doneOpen": "已上傳。在網頁空間中打開",
+      "failed": "上傳失敗。重試",
+      "updateShort": "更新",
+      "cabinet": "網頁空間",
+      "google": "Google Docs",
+      "copyLink": "複製連結：{{name}}",
+      "linkCopied": "已複製連結",
+      "linkNotCopied": "無法複製連結",
+      "onlyYou": "目前只有您能打開",
+      "afterSignIn": "登入網頁空間後即可打開",
+      "copyGoogle": "複製 Google Docs 連結"
+    },
+    "menu": {
+      "label": "會議動作",
+      "again": "重寫筆記",
+      "markdown": "複製為 Markdown",
+      "finder": "在 Finder 中顯示",
+      "delete": "刪除會議",
+      "deleted": "會議檔案夾已移到垃圾桶",
+      "deletedCabinet": "會議檔案夾已移到垃圾桶。網頁空間中的副本仍保留",
+      "notesCopied": "已複製筆記",
+      "copyFailed": "無法複製文字"
+    },
+    "place": {
+      "personal": "個人",
+      "team": "團隊",
+      "label": "儲存位置：{{place}}",
+      "find": "尋找類別",
+      "missing": "沒有這個類別。",
+      "add": "新增類別",
+      "name": "名稱",
+      "nameLabel": "類別名稱",
+      "where": "建立位置",
+      "forTeam": "用於團隊會議。",
+      "forYou": "只有您看得到。",
+      "create": "建立",
+      "move": "移動…",
+      "moved": "會議現在位於：{{place}}",
+      "remove": "刪除類別「{{name}}」",
+      "keep": "不刪除",
+      "confirmRemove": "是，刪除「{{name}}」",
+      "removed": "已刪除類別「{{name}}」。其中的會議在「{{place}}」中"
+    },
+    "chat": {
+      "section": "關於會議的問題",
+      "title": "對話",
+      "log": "關於會議的對話",
+      "ask": "詢問這場會議",
+      "new": "新對話",
+      "started": "已開始新對話",
+      "bigger": "放大對話",
+      "smaller": "縮小對話",
+      "collapse": "收合對話",
+      "quickLetter": "寫一封總結郵件",
+      "quickTasks": "列出我的任務",
+      "quickDetails": "把筆記寫得更詳細",
+      "thinking": "正在思考…",
+      "known": "我了解到 {{time}} 為止的談話",
+      "failed": "模型沒有回應。你的問題已保留。",
+      "copy": "複製",
+      "copied": "已複製回答",
+      "insert": "插入筆記",
+      "inserted": "回答已加到筆記末尾",
+      "undo": "還原",
+      "wait": "請等模型寫完筆記",
+      "send": "傳送",
+      "halt": "停止回答",
+      "voice": "用語音提問",
+      "recognizing": "正在辨識…",
+      "cancel": "取消",
+      "unheard": "沒有聽到聲音。請重試。",
+      "goesTo": "問題、筆記和逐字稿會傳送給 {{provider}}。",
+      "staysHere": "問題、筆記和逐字稿會留在這台 Mac 上。",
+      "voiceCloud": "語音由雲端聽寫模型辨識。",
+      "duringRecording": "問題不會寫入逐字稿。如果通話中的麥克風開著，其他人會聽到你。"
+    }
   }
 }

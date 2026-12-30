@@ -1,0 +1,52 @@
+/* The window is borderless and transparent: only the panel is visible. */
+:root,
+body {
+  margin: 0;
+  overflow: hidden;
+  background: transparent;
+}
+
+/* Room for the shadow; as wide as the window the backend creates. */
+.meeting-popup-frame {
+  width: 360px;
+  padding: 6px 15px 20px;
+}
+
+/* Same page as the app window: opaque, with two soft glows. */
+.meeting-popup {
+  width: 330px;
+  padding: 16px;
+  border-radius: var(--radius-panel);
+  box-shadow:
+    0 0 0 0.5px color-mix(in srgb, var(--color-text) 20%, transparent),
+    0 5px 14px #00000033;
+  background:
+    radial-gradient(
+      75% 65% at 0 0,
+      color-mix(
+        in srgb,
+        var(--color-background-ui) var(--page-glow-a),
+        transparent
+      ),
+      transparent
+    ),
+    radial-gradient(
+      60% 55% at 100% 100%,
+      color-mix(in srgb, var(--color-brand) var(--page-glow-b), transparent),
+      transparent
+    ),
+    var(--color-background);
+}
+
+/* Equal buttons; a long label takes more room, and wraps below when both do. */
+.meeting-popup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+.meeting-popup-actions > button {
+  flex: 1 1 0;
+  min-width: max-content;
+  min-height: 32px;
+}

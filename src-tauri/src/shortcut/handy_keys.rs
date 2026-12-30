@@ -433,8 +433,8 @@ pub fn init_shortcuts(app: &AppHandle) -> Result<(), String> {
         if id == "cancel" {
             continue;
         }
-        // Skip the post-processing shortcut unless it is enabled and separate
-        if id == "transcribe_with_post_process" && !user_settings.post_process_hotkey_active() {
+        // Skip shortcuts whose feature is off or that have no keys
+        if !user_settings.binding_active(&id) {
             continue;
         }
 

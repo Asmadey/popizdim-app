@@ -10,7 +10,7 @@
     "processingFile": "Processing file",
     "speakerLabel": "Speaker {{n}}",
     "diarizationPromptTitle": "Speaker labels",
-    "diarizationPromptBody": "To label who is speaking, Popizdim needs a speaker recognition model ({{size}} MB). It is downloaded once and runs on this Mac. Download it now?\n\nSpeaker labels can be turned off in Settings → Advanced.",
+    "diarizationPromptBody": "To label who is speaking, Popizdim needs a speaker recognition model ({{size}} MB). It is downloaded once and runs on this computer. Download it now?\n\nSpeaker labels can be turned off in Settings → Advanced.",
     "diarizationPromptDownload": "Download",
     "diarizationPromptSkip": "Without labels",
     "copyLastTranscript": "Copy Last Transcript",
@@ -32,7 +32,8 @@
     "about": "About",
     "cloud": "Cloud",
     "dictionary": "Dictionary",
-    "tts": "TTS"
+    "tts": "TTS",
+    "meetings": "Meeting recording"
   },
   "onboarding": {
     "subtitle": "To get started, choose a transcription model",
@@ -149,6 +150,11 @@
       "errors": {
         "checkFailed": "Failed to check permissions. Please try again.",
         "requestFailed": "Failed to request permission. Please try again."
+      },
+      "systemAudio": {
+        "title": "Mac sound",
+        "description": "To record the other people in your meetings. You can skip this step.",
+        "denied": "Access was not granted. You can turn it on later in System Settings."
       }
     },
     "welcome": {
@@ -472,10 +478,12 @@
       },
       "vadBackend": {
         "title": "Voice Activity Backend",
-        "description": "Choose the detector used to filter silence. Earshot is experimental; switch back to Silero if speech is clipped or noise is retained.",
+        "description": "Choose the detector used to filter silence. Automatic uses GigaAM VAD with GigaAM v4 and Silero with other models. Silero and Earshot filter while you speak; GigaAM VAD filters the whole recording after you stop (streaming models use Silero instead). Switch back to Silero if speech is clipped or noise is retained.",
         "options": {
+          "auto": "Automatic",
           "silero": "Silero",
-          "earshot": "Earshot"
+          "earshot": "Earshot",
+          "gigaam": "GigaAM VAD"
         }
       },
       "fillerWordRemoval": {
@@ -484,14 +492,7 @@
       },
       "diarization": {
         "title": "Speaker Labels in Files",
-        "description": "When you transcribe a recording from the tray, label who is speaking: \"[00:01:23] Speaker 1: …\". Runs on this Mac; the model ({{size}} MB) is downloaded once.",
-        "ready": "Speaker model downloaded",
-        "missing": "Speaker model not downloaded",
-        "download": "Download",
-        "downloading": "Downloading… {{percent}}%",
-        "delete": "Delete",
-        "unsupported": "Available on macOS only",
-        "failed": "Download failed: {{error}}"
+        "description": "When you transcribe a recording from the tray, label who is speaking: \"[00:01:23] Speaker 1: …\". Runs on this computer; the model is downloaded once."
       },
       "chineseScript": {
         "title": "Chinese Script",
@@ -803,6 +804,124 @@
       "saveDirReset": "Use default",
       "saveDirPick": "Folder for spoken audio",
       "selectionNote": "The selection is read through the macOS Accessibility API; the clipboard is not touched. Native apps (Safari, Notes, TextEdit, Pages, Mail) work. In Chrome and Electron apps Popizdim switches on their accessibility mode on first use. Some apps, such as certain PDF viewers and terminals, don't expose their selection."
+    },
+    "meetings": {
+      "tabs": {
+        "list": "Meetings",
+        "settings": "Settings"
+      },
+      "list": {
+        "search": "Search titles and text",
+        "searchLabel": "Search meetings",
+        "all": "All meetings",
+        "untitled": "Meeting {{when}}",
+        "underMinute": "under a minute",
+        "live": "Recording",
+        "edits": "Has new edits",
+        "failed": "Couldn't process the recording",
+        "actions": "Actions: {{name}}",
+        "emptyTitle": "No meetings yet",
+        "emptyText": "Click the Popizdim icon in the menu bar and choose \"Record Meeting\".",
+        "emptyOff": "Turn on meeting recording in the settings first.",
+        "notFound": "Nothing found for \"{{query}}\".",
+        "emptyCategory": "No meetings here.",
+        "showAll": "Show all meetings",
+        "filter": "Show: {{place}}"
+      },
+      "title": "Meeting recording",
+      "description": "Records your microphone and the sound of your Mac. The record button is in the tray menu.",
+      "recording": "Recording",
+      "saveFailed": "Couldn't save the setting",
+      "shortcut": {
+        "title": "Shortcut",
+        "description": "Starts and stops a meeting recording.",
+        "set": "Set",
+        "clear": "Clear",
+        "press": "Press keys…",
+        "hint": "Hold Control, Option or Command and press a key. Esc cancels.",
+        "needModifier": "Add Control, Option or Command, otherwise the recording would start while you type.",
+        "taken": "{{shortcut}} is already taken: \"{{owner}}\". Press another combination.",
+        "failed": "Couldn't set the shortcut: {{error}}"
+      },
+      "microphone": {
+        "title": "Microphone",
+        "description": "\"Same as macOS\" switches together with the system, for example to your headphones.",
+        "system": "Same as macOS"
+      },
+      "calls": {
+        "title": "Calls",
+        "offer": "Offer to record",
+        "offerNote": "Watches for Zoom, Meet and other apps starting.",
+        "auto": "Start without asking",
+        "autoNote": "Recording turns on by itself as soon as a call starts."
+      },
+      "files": {
+        "title": "Files",
+        "folder": "Meetings folder",
+        "folderNote": "Each meeting gets its own folder: text, chat and audio.",
+        "choose": "Choose",
+        "format": "Format",
+        "retention": "Keep audio",
+        "retentionDescription": "After that the audio is deleted and the text stays.",
+        "days7": "7 days",
+        "days30": "30 days",
+        "days90": "90 days",
+        "never": "Forever"
+      },
+      "speakers": {
+        "title": "Speakers",
+        "enable": "Separate speakers",
+        "enableDescription": "Your microphone is labeled \"Me\", the others \"Speaker 1\", \"Speaker 2\".",
+        "downloading": "Downloading: {{done}} of {{total}}",
+        "progress": "Model download",
+        "cancel": "Cancel",
+        "delete": "Delete",
+        "ready": "The model is on this computer and ready to use.",
+        "missing": "The model is not on this computer. Until it is downloaded, the text is saved without speakers.",
+        "failed": "Download failed: {{error}}",
+        "retry": "Try again"
+      },
+      "summary": {
+        "title": "Summary",
+        "enable": "Write a summary",
+        "enableDescription": "Popizdim writes notes by itself after each recording. The transcript is sent to the selected provider.",
+        "apiKeyDescription": "Shared with the Post Process section.",
+        "modelDescription": "The list comes from the selected provider.",
+        "modelChoose": "Choose a model",
+        "modelNeedsKey": "Enter an API key first",
+        "modelLoading": "Loading the list…",
+        "modelNotFound": "The provider has no such model.",
+        "modelFailed": "Couldn't get the list: {{error}}",
+        "modelUse": "Use \"{{name}}\"",
+        "prompt": "System prompt"
+      },
+      "cabinet": {
+        "title": "Cabinet",
+        "enable": "Send to the cabinet",
+        "enableDescription": "After each recording Popizdim asks whether to upload it.",
+        "url": "Cabinet address",
+        "key": "Secret key",
+        "keyPlaceholder": "Key from the cabinet",
+        "author": "Your name",
+        "authorDescription": "Shown in the cabinet and in Google Docs documents.",
+        "authorPlaceholder": "Name",
+        "check": "Check",
+        "checkHint": "Check that the address and the key work.",
+        "checking": "Checking the connection…",
+        "ok": "The cabinet responds and the key works.",
+        "failed": "Couldn't connect: {{error}}",
+        "fillFirst": "Fill in the address and the key first."
+      },
+      "google": {
+        "account": "Google account",
+        "accountDescription": "A new document is created for each uploaded meeting.",
+        "connect": "Connect",
+        "connecting": "Waiting for the browser sign-in…",
+        "disconnect": "Disconnect",
+        "connected": "Connected as {{email}}",
+        "unavailable": "This build of Popizdim has no Google sign-in.",
+        "failed": "That didn't work: {{error}}"
+      }
     }
   },
   "footer": {
@@ -890,5 +1009,196 @@
     "learnMore": "How to fix",
     "recorderBlocked": "Can't record shortcuts right now — macOS Secure Input is blocking key events. Resolve the Secure Input warning first.",
     "dismiss": "Dismiss"
+  },
+  "meetingPopup": {
+    "close": "Close",
+    "downloads": "Downloads",
+    "actionFailed": "That didn't work: {{error}}",
+    "ask": {
+      "title": "Upload the meeting to the cloud?",
+      "both": "The transcript will go to the cabinet and Google Docs.",
+      "cabinet": "The transcript will go to the cabinet.",
+      "google": "The transcript will go to Google Docs.",
+      "bothWithSummary": "The transcript and summary will go to the cabinet and Google Docs.",
+      "cabinetWithSummary": "The transcript and summary will go to the cabinet.",
+      "googleWithSummary": "The transcript and summary will go to Google Docs.",
+      "audioStays": "The audio stays on this Mac.",
+      "keep": "Keep on this Mac",
+      "upload": "Upload"
+    },
+    "lost": {
+      "systemTitle": "Can't hear the others",
+      "systemText": "Recording continues, but only your microphone is being recorded. Popizdim is trying to get the Mac sound back.",
+      "micTitle": "Can't hear you",
+      "micText": "Recording continues, but only the Mac sound is being recorded. Popizdim is trying to get the microphone back.",
+      "check": "Check access",
+      "ok": "Got it",
+      "granted": "Access is on.",
+      "denied": "Access is off. Turn it on for Popizdim: System Settings → Privacy & Security."
+    },
+    "done": {
+      "title": "Transcript is ready",
+      "saved": "The file is in the \"{{folder}}\" folder.",
+      "savedAndUploaded": "The file is in the \"{{folder}}\" folder and has been uploaded to the cloud.",
+      "reveal": "Show in Finder",
+      "open": "Open"
+    },
+    "uploadFailed": {
+      "title": "Upload failed",
+      "text": "The file is saved in the \"{{folder}}\" folder. Popizdim will retry the upload when the internet is back.",
+      "retry": "Try again now"
+    },
+    "failed": {
+      "title": "Meeting recording error",
+      "text": "Details are in the Popizdim log."
+    },
+    "call": {
+      "title": "It looks like a meeting has started",
+      "app": "{{app}} is using the microphone",
+      "decline": "Don't record",
+      "record": "Record"
+    }
+  },
+  "meetingWindow": {
+    "label": "Meeting window",
+    "untitled": "New meeting",
+    "titleLabel": "Meeting title",
+    "show": "What to show",
+    "notes": "Notes",
+    "transcript": "Transcript",
+    "stop": "Stop recording",
+    "resume": "Continue recording",
+    "otherRecording": "Stop the current recording first",
+    "create": "Create notes",
+    "update": "Update notes",
+    "processing": "Refining the text…",
+    "saved": "Saved",
+    "notesPlaceholder": "Write notes. \"# \" makes a heading, \"- \" a list",
+    "writing": "Writing notes…",
+    "halt": "Stop",
+    "toEnd": "To the latest phrase",
+    "silent": "There is no speech in this recording.",
+    "processingFailed": "Couldn't process the recording. {{error}}",
+    "gone": "The meeting has been deleted.",
+    "resumedAt": "Recording continued at {{time}}",
+    "resumed": "Recording continued {{when}}",
+    "me": "Me",
+    "other": "Other person",
+    "speaker": "Speaker {{number}}",
+    "rename": "Rename",
+    "speakerName": "Speaker's name",
+    "renamed": "\"{{before}}\" is now \"{{after}}\" in the whole meeting",
+    "restore": "Undo",
+    "live": {
+      "listening": "Listening. The text appears when someone speaks.",
+      "loading": "Getting speech recognition ready. The recording is already on.",
+      "noModel": "The recording is on. To see the text right away you need the GigaAM v4 model.",
+      "download": "Download the model",
+      "downloading": "Downloading: {{percent}}%",
+      "downloadFailed": "Couldn't download the model.",
+      "modelReady": "The GigaAM v4 model is downloaded.",
+      "failed": "The recording is on, but the text can't be shown right away. It will appear after you stop."
+    },
+    "failed": {
+      "title": "The model didn't answer",
+      "text": "The transcript and everything written so far are saved. Try again or choose another model.",
+      "retry": "Try again"
+    },
+    "key": {
+      "title": "{{provider}} API key needed",
+      "text": "Popizdim can't write notes without it. The transcript and your own notes are already saved on this Mac.",
+      "chat": "Add it in the settings or choose another model.",
+      "open": "Open settings"
+    },
+    "model": {
+      "label": "Model: {{name}}",
+      "choose": "Choose a model",
+      "text": "It writes the notes and answers in the chat.",
+      "find": "Find a model",
+      "none": "The provider sent no list of models."
+    },
+    "cloud": {
+      "upload": "Upload to the cloud",
+      "update": "Update in the cloud",
+      "busy": "Uploading…",
+      "done": "Uploaded",
+      "open": "Open in the cabinet",
+      "notUploaded": "Not uploaded. Upload to the cloud",
+      "doneOpen": "Uploaded. Open in the cabinet",
+      "failed": "Upload failed. Try again",
+      "updateShort": "Update",
+      "cabinet": "Cabinet",
+      "google": "Google Docs",
+      "copyLink": "Copy link: {{name}}",
+      "linkCopied": "Link copied",
+      "linkNotCopied": "Couldn't copy the link",
+      "onlyYou": "For now it opens only for you",
+      "afterSignIn": "Opens after signing in to the cabinet",
+      "copyGoogle": "Copy the Google Docs link"
+    },
+    "menu": {
+      "label": "Meeting actions",
+      "again": "Rewrite notes",
+      "markdown": "Copy as Markdown",
+      "finder": "Show in Finder",
+      "delete": "Delete meeting",
+      "deleted": "The meeting's folder is in the Trash",
+      "deletedCabinet": "The meeting's folder is in the Trash. The copy in the cabinet stays",
+      "notesCopied": "Notes copied",
+      "copyFailed": "Couldn't copy the text"
+    },
+    "place": {
+      "personal": "Personal",
+      "team": "Team",
+      "label": "Where to keep it: {{place}}",
+      "find": "Find a category",
+      "missing": "No such category.",
+      "add": "New category",
+      "name": "Name",
+      "nameLabel": "Category name",
+      "where": "Where to create it",
+      "forTeam": "For the team's meetings.",
+      "forYou": "Only you can see it.",
+      "create": "Create",
+      "move": "Move…",
+      "moved": "The meeting is now here: {{place}}",
+      "remove": "Delete the category \"{{name}}\"",
+      "keep": "Don't delete",
+      "confirmRemove": "Yes, delete \"{{name}}\"",
+      "removed": "Category \"{{name}}\" deleted. Its meetings are in \"{{place}}\""
+    },
+    "chat": {
+      "section": "Questions about the meeting",
+      "title": "Chat",
+      "log": "Chat about the meeting",
+      "ask": "Ask about the meeting",
+      "new": "New chat",
+      "started": "New chat started",
+      "bigger": "Enlarge chat",
+      "smaller": "Shrink chat",
+      "collapse": "Collapse chat",
+      "quickLetter": "Write a follow-up email",
+      "quickTasks": "List my tasks",
+      "quickDetails": "Make the notes more detailed",
+      "thinking": "Thinking…",
+      "known": "I know the conversation up to {{time}}",
+      "failed": "The model didn't answer. Your question is kept.",
+      "copy": "Copy",
+      "copied": "Answer copied",
+      "insert": "Insert into notes",
+      "inserted": "Answer added at the end of the notes",
+      "undo": "Undo",
+      "wait": "Wait until the model finishes the notes",
+      "send": "Send",
+      "halt": "Stop the answer",
+      "voice": "Ask by voice",
+      "recognizing": "Recognizing…",
+      "cancel": "Cancel",
+      "unheard": "Nothing was heard. Try again.",
+      "goesTo": "The question, notes and transcript go to {{provider}}.",
+      "staysHere": "The question, notes and transcript stay on this Mac.",
+      "voiceCloud": "Your voice is recognized by the cloud dictation model.",
+      "duringRecording": "The question won't get into the transcript. The others will hear you if your microphone in the call is on."
+    }
   }
 }

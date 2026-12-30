@@ -9,7 +9,7 @@
     "processingFile": "Dosya işleniyor",
     "speakerLabel": "Konuşmacı {{n}}",
     "diarizationPromptTitle": "Konuşmacı etiketleri",
-    "diarizationPromptBody": "Kimin konuştuğunu belirtmek için Popizdim'in bir konuşmacı tanıma modeline ({{size}} MB) ihtiyacı var. Model bir kez indirilir ve bu Mac'te çalışır. Şimdi indirilsin mi?\n\nKonuşmacı etiketlerini Ayarlar → Gelişmiş bölümünden kapatabilirsiniz.",
+    "diarizationPromptBody": "Kimin konuştuğunu belirtmek için Popizdim'in bir konuşmacı tanıma modeline ({{size}} MB) ihtiyacı var. Model bir kez indirilir ve bu bilgisayarda çalışır. Şimdi indirilsin mi?\n\nKonuşmacı etiketlerini Ayarlar → Gelişmiş bölümünden kapatabilirsiniz.",
     "diarizationPromptDownload": "İndir",
     "diarizationPromptSkip": "Etiketsiz",
     "copyLastTranscript": "Son Transkripti Kopyala",
@@ -29,7 +29,8 @@
     "postProcessing": "Son İşlem",
     "history": "Geçmiş",
     "debug": "Hata Ayıklama",
-    "about": "Hakkında"
+    "about": "Hakkında",
+    "meetings": "Toplantılar"
   },
   "onboarding": {
     "subtitle": "Başlamak için bir transkripsiyon modeli seçin",
@@ -129,6 +130,11 @@
       "errors": {
         "checkFailed": "İzinler kontrol edilemedi. Lütfen tekrar deneyin.",
         "requestFailed": "İzin isteği başarısız oldu. Lütfen tekrar deneyin."
+      },
+      "systemAudio": {
+        "title": "Mac sesi",
+        "description": "Toplantılarda diğer kişileri kaydetmek için. Bu adımı atlayabilirsiniz.",
+        "denied": "Erişim verilmedi. Daha sonra Sistem Ayarları'ndan açabilirsiniz."
       }
     }
   },
@@ -403,8 +409,10 @@
         "title": "Ses Etkinliği Arka Ucu",
         "description": "Sessizliği filtrelemek için kullanılan algılayıcıyı seçin. Earshot deneyseldir; konuşma kesiliyorsa veya gürültü korunuyorsa Silero'ya geri dönün.",
         "options": {
+          "auto": "Otomatik",
           "silero": "Silero",
-          "earshot": "Earshot"
+          "earshot": "Earshot",
+          "gigaam": "GigaAM VAD"
         }
       },
       "fillerWordRemoval": {
@@ -413,14 +421,7 @@
       },
       "diarization": {
         "title": "Dosyalarda konuşmacı etiketleri",
-        "description": "Menü çubuğundan bir kaydı yazıya dökerken kimin konuştuğunu belirtir: \"[00:01:23] Konuşmacı 1: …\". Bu Mac'te çalışır; model ({{size}} MB) bir kez indirilir.",
-        "ready": "Konuşmacı modeli indirildi",
-        "missing": "Konuşmacı modeli indirilmedi",
-        "download": "İndir",
-        "downloading": "İndiriliyor… %{{percent}}",
-        "delete": "Sil",
-        "unsupported": "Yalnızca macOS'ta kullanılabilir",
-        "failed": "İndirme başarısız: {{error}}"
+        "description": "Menü çubuğundan bir kaydı yazıya dökerken kimin konuştuğunu belirtir: \"[00:01:23] Konuşmacı 1: …\". Bu bilgisayarda çalışır; model bir kez indirilir."
       },
       "chineseScript": {
         "title": "Çince yazı",
@@ -663,6 +664,124 @@
         "label": "Yenilikleri Göster",
         "description": "Popizdim güncellemelerinden sonra sürüm notlarını göster"
       }
+    },
+    "meetings": {
+      "tabs": {
+        "list": "Toplantılar",
+        "settings": "Ayarlar"
+      },
+      "list": {
+        "search": "Başlıklarda ve metinde ara",
+        "searchLabel": "Toplantılarda ara",
+        "all": "Tüm toplantılar",
+        "untitled": "Toplantı {{when}}",
+        "underMinute": "bir dakikadan az",
+        "live": "Kaydediliyor",
+        "edits": "Yeni düzenlemeler var",
+        "failed": "Kayıt işlenemedi",
+        "actions": "İşlemler: {{name}}",
+        "emptyTitle": "Henüz toplantı yok",
+        "emptyText": "Menü çubuğundaki Popizdim simgesine tıklayın ve “Record Meeting” seçeneğini belirleyin.",
+        "emptyOff": "Önce ayarlardan toplantı kaydını açın.",
+        "notFound": "“{{query}}” için sonuç yok.",
+        "emptyCategory": "Burada toplantı yok.",
+        "showAll": "Tüm toplantıları göster",
+        "filter": "Göster: {{place}}"
+      },
+      "title": "Toplantı kaydı",
+      "description": "Mikrofonunuzu ve Mac'in sesini kaydeder. Kayıt düğmesi menü çubuğundaki menüdedir.",
+      "recording": "Kayıt",
+      "saveFailed": "Ayar kaydedilemedi",
+      "shortcut": {
+        "title": "Kısayol",
+        "description": "Toplantı kaydını başlatır ve bitirir.",
+        "set": "Ayarla",
+        "clear": "Kaldır",
+        "press": "Tuşlara basın…",
+        "hint": "Control, Option veya Command'i basılı tutup bir tuşa basın. Esc iptal eder.",
+        "needModifier": "Control, Option veya Command ekleyin; yoksa kayıt siz yazarken başlar.",
+        "taken": "{{shortcut}} zaten kullanılıyor: “{{owner}}”. Başka bir kombinasyona basın.",
+        "failed": "Kısayol ayarlanamadı: {{error}}"
+      },
+      "microphone": {
+        "title": "Mikrofon",
+        "description": "“macOS'teki gibi” sistemle birlikte değişir, örneğin kulaklığınıza geçer.",
+        "system": "macOS'teki gibi"
+      },
+      "calls": {
+        "title": "Aramalar",
+        "offer": "Kayıt öner",
+        "offerNote": "Zoom, Meet ve diğer uygulamaların açılışını izler.",
+        "auto": "Sormadan başlat",
+        "autoNote": "Arama başlar başlamaz kayıt kendiliğinden açılır."
+      },
+      "files": {
+        "title": "Dosyalar",
+        "folder": "Toplantı klasörü",
+        "folderNote": "Her toplantının kendi klasörü olur: metin, sohbet ve ses.",
+        "choose": "Seç",
+        "format": "Biçim",
+        "retention": "Sesi sakla",
+        "retentionDescription": "Sonra ses silinir, metin kalır.",
+        "days7": "7 gün",
+        "days30": "30 gün",
+        "days90": "90 gün",
+        "never": "Her zaman"
+      },
+      "speakers": {
+        "title": "Konuşmacılar",
+        "enable": "Konuşmacılara göre ayır",
+        "enableDescription": "Mikrofonunuz “Ben”, diğerleri “Konuşmacı 1”, “Konuşmacı 2” olarak adlandırılır.",
+        "downloading": "İndiriliyor: {{done}} / {{total}}",
+        "progress": "Model indirme",
+        "cancel": "İptal",
+        "delete": "Sil",
+        "ready": "Model bu bilgisayarda ve kullanıma hazır.",
+        "missing": "Model bu bilgisayarda değil. İndirilene kadar metin konuşmacılar olmadan kaydedilir.",
+        "failed": "İndirilemedi: {{error}}",
+        "retry": "Yeniden dene"
+      },
+      "summary": {
+        "title": "Özet",
+        "enable": "Özet yaz",
+        "enableDescription": "Popizdim her kayıttan sonra notları kendisi yazar. Transkript seçilen sağlayıcıya gönderilir.",
+        "apiKeyDescription": "“Son İşlem” bölümüyle ortaktır.",
+        "modelDescription": "Liste seçilen sağlayıcıdan gelir.",
+        "modelChoose": "Model seçin",
+        "modelNeedsKey": "Önce API anahtarı girin",
+        "modelLoading": "Liste yükleniyor…",
+        "modelNotFound": "Sağlayıcıda böyle bir model yok.",
+        "modelFailed": "Liste alınamadı: {{error}}",
+        "modelUse": "“{{name}}” kullan",
+        "prompt": "Sistem istemi"
+      },
+      "cabinet": {
+        "title": "Web portalı",
+        "enable": "Web portalına gönder",
+        "enableDescription": "Her kayıttan sonra Popizdim yüklemek isteyip istemediğinizi sorar.",
+        "url": "Portal adresi",
+        "key": "Gizli anahtar",
+        "keyPlaceholder": "Portaldaki anahtar",
+        "author": "Adınız",
+        "authorDescription": "Portalda ve Google Docs belgelerinde gösterilir.",
+        "authorPlaceholder": "Ad",
+        "check": "Denetle",
+        "checkHint": "Adresin ve anahtarın çalıştığını denetleyin.",
+        "checking": "Bağlantı denetleniyor…",
+        "ok": "Portal yanıt veriyor, anahtar geçerli.",
+        "failed": "Bağlanılamadı: {{error}}",
+        "fillFirst": "Önce adresi ve anahtarı girin."
+      },
+      "google": {
+        "account": "Google hesabı",
+        "accountDescription": "Yüklenen her toplantı için yeni bir belge oluşturulur.",
+        "connect": "Bağlan",
+        "connecting": "Tarayıcıda oturum açılması bekleniyor…",
+        "disconnect": "Bağlantıyı kes",
+        "connected": "Bağlı: {{email}}",
+        "unavailable": "Bu Popizdim sürümünde Google ile oturum açma yok.",
+        "failed": "Olmadı: {{error}}"
+      }
     }
   },
   "footer": {
@@ -742,5 +861,196 @@
     "learnMore": "Bu nasıl düzeltilir",
     "recorderBlocked": "Şu anda kısayol kaydedilemiyor — macOS Secure Input tuş olaylarını engelliyor. Önce Secure Input uyarısını giderin.",
     "dismiss": "Kapat"
+  },
+  "meetingPopup": {
+    "close": "Kapat",
+    "downloads": "İndirilenler",
+    "actionFailed": "Olmadı: {{error}}",
+    "ask": {
+      "title": "Toplantı buluta yüklensin mi?",
+      "both": "Transkript web portalına ve Google Docs'a gidecek.",
+      "cabinet": "Transkript web portalına gidecek.",
+      "google": "Transkript Google Docs'a gidecek.",
+      "bothWithSummary": "Transkript ve özet web portalına ve Google Docs'a gidecek.",
+      "cabinetWithSummary": "Transkript ve özet web portalına gidecek.",
+      "googleWithSummary": "Transkript ve özet Google Docs'a gidecek.",
+      "audioStays": "Ses bu Mac'te kalır.",
+      "keep": "Bu Mac'te kalsın",
+      "upload": "Yükle"
+    },
+    "lost": {
+      "systemTitle": "Diğerleri duyulmuyor",
+      "systemText": "Kayıt sürüyor ama yalnızca mikrofonunuz kaydediliyor. Popizdim Mac'in sesini geri getirmeye çalışıyor.",
+      "micTitle": "Siz duyulmuyorsunuz",
+      "micText": "Kayıt sürüyor ama yalnızca Mac'in sesi kaydediliyor. Popizdim mikrofonu geri getirmeye çalışıyor.",
+      "check": "Erişimi denetle",
+      "ok": "Anladım",
+      "granted": "Erişim var.",
+      "denied": "Erişim yok. Popizdim için açın: Sistem Ayarları → Gizlilik ve Güvenlik."
+    },
+    "done": {
+      "title": "Transkript hazır",
+      "saved": "Dosya “{{folder}}” klasöründe.",
+      "savedAndUploaded": "Dosya “{{folder}}” klasöründe ve buluta yüklendi.",
+      "reveal": "Finder'da göster",
+      "open": "Aç"
+    },
+    "uploadFailed": {
+      "title": "Yüklenemedi",
+      "text": "Dosya “{{folder}}” klasörüne kaydedildi. İnternet gelince Popizdim yeniden deneyecek.",
+      "retry": "Şimdi dene"
+    },
+    "failed": {
+      "title": "Toplantı kaydı hatası",
+      "text": "Ayrıntılar Popizdim günlüğünde."
+    },
+    "call": {
+      "title": "Bir toplantı başlamış görünüyor",
+      "app": "{{app}} mikrofonu kullanıyor",
+      "decline": "Kaydetme",
+      "record": "Kaydet"
+    }
+  },
+  "meetingWindow": {
+    "label": "Toplantı penceresi",
+    "untitled": "Yeni toplantı",
+    "titleLabel": "Toplantı başlığı",
+    "show": "Ne gösterilsin",
+    "notes": "Notlar",
+    "transcript": "Transkript",
+    "stop": "Kaydı durdur",
+    "resume": "Kayda devam et",
+    "otherRecording": "Önce süren kaydı durdurun",
+    "create": "Not oluştur",
+    "update": "Notları güncelle",
+    "processing": "Metin netleştiriliyor…",
+    "saved": "Kaydedildi",
+    "notesPlaceholder": "Not yazın. “# ” başlık, “- ” liste yapar",
+    "writing": "Notlar yazılıyor…",
+    "halt": "Durdur",
+    "toEnd": "Son söze git",
+    "silent": "Bu kayıtta konuşma yok.",
+    "processingFailed": "Kayıt işlenemedi. {{error}}",
+    "gone": "Toplantı silindi.",
+    "resumedAt": "Kayda {{time}} saatinde devam edildi",
+    "resumed": "Kayda devam edildi: {{when}}",
+    "me": "Ben",
+    "other": "Karşı taraf",
+    "speaker": "Konuşmacı {{number}}",
+    "rename": "Yeniden adlandır",
+    "speakerName": "Konuşmacının adı",
+    "renamed": "“{{before}}” artık tüm toplantıda “{{after}}”",
+    "restore": "Geri al",
+    "live": {
+      "listening": "Dinleniyor. Biri konuşunca metin görünür.",
+      "loading": "Tanıma hazırlanıyor. Kayıt çoktan başladı.",
+      "noModel": "Kayıt sürüyor. Metni hemen görmek için GigaAM v4 modeli gerekir.",
+      "download": "Modeli indir",
+      "downloading": "İndiriliyor: %{{percent}}",
+      "downloadFailed": "Model indirilemedi.",
+      "modelReady": "GigaAM v4 modeli indirildi.",
+      "failed": "Kayıt sürüyor ama metin hemen gösterilemiyor. Durdurduktan sonra görünecek."
+    },
+    "failed": {
+      "title": "Model yanıt vermedi",
+      "text": "Transkript ve şimdiye kadar yazılan her şey kaydedildi. Yeniden deneyin veya başka bir model seçin.",
+      "retry": "Yeniden dene"
+    },
+    "key": {
+      "title": "{{provider}} API anahtarı gerekli",
+      "text": "O olmadan Popizdim not yazamaz. Transkript ve kendi notlarınız zaten bu Mac'te kayıtlı.",
+      "chat": "Ayarlardan ekleyin veya başka bir model seçin.",
+      "open": "Ayarları aç"
+    },
+    "model": {
+      "label": "Model: {{name}}",
+      "choose": "Model seçin",
+      "text": "Notları yazar ve sohbette yanıt verir.",
+      "find": "Model bul",
+      "none": "Sağlayıcı model listesi göndermedi."
+    },
+    "cloud": {
+      "upload": "Buluta yükle",
+      "update": "Bulutta güncelle",
+      "busy": "Yükleniyor…",
+      "done": "Yüklendi",
+      "open": "Web portalında aç",
+      "notUploaded": "Yüklenmedi. Buluta yükle",
+      "doneOpen": "Yüklendi. Web portalında aç",
+      "failed": "Yüklenemedi. Yeniden dene",
+      "updateShort": "Güncelle",
+      "cabinet": "Portal",
+      "google": "Google Docs",
+      "copyLink": "Bağlantıyı kopyala: {{name}}",
+      "linkCopied": "Bağlantı kopyalandı",
+      "linkNotCopied": "Bağlantı kopyalanamadı",
+      "onlyYou": "Şimdilik yalnızca sizde açılır",
+      "afterSignIn": "Web portalında oturum açınca açılır",
+      "copyGoogle": "Google Docs bağlantısını kopyala"
+    },
+    "menu": {
+      "label": "Toplantı işlemleri",
+      "again": "Notları yeniden yaz",
+      "markdown": "Markdown olarak kopyala",
+      "finder": "Finder'da göster",
+      "delete": "Toplantıyı sil",
+      "deleted": "Toplantının klasörü Çöp Sepeti'nde",
+      "deletedCabinet": "Toplantının klasörü Çöp Sepeti'nde. Web portalındaki kopya duruyor",
+      "notesCopied": "Notlar kopyalandı",
+      "copyFailed": "Metin kopyalanamadı"
+    },
+    "place": {
+      "personal": "Kişisel",
+      "team": "Ekip",
+      "label": "Saklanacağı yer: {{place}}",
+      "find": "Kategori bul",
+      "missing": "Böyle bir kategori yok.",
+      "add": "Yeni kategori",
+      "name": "Ad",
+      "nameLabel": "Kategori adı",
+      "where": "Nerede oluşturulsun",
+      "forTeam": "Ekibin toplantıları için.",
+      "forYou": "Yalnızca siz görürsünüz.",
+      "create": "Oluştur",
+      "move": "Taşı…",
+      "moved": "Toplantı artık burada: {{place}}",
+      "remove": "“{{name}}” kategorisini sil",
+      "keep": "Silme",
+      "confirmRemove": "Evet, “{{name}}” silinsin",
+      "removed": "“{{name}}” kategorisi silindi. Toplantıları “{{place}}” bölümünde"
+    },
+    "chat": {
+      "section": "Toplantıyla ilgili sorular",
+      "title": "Sohbet",
+      "log": "Toplantı hakkında sohbet",
+      "ask": "Toplantı hakkında sorun",
+      "new": "Yeni sohbet",
+      "started": "Yeni sohbet başlatıldı",
+      "bigger": "Sohbeti büyüt",
+      "smaller": "Sohbeti küçült",
+      "collapse": "Sohbeti daralt",
+      "quickLetter": "Sonuçları özetleyen bir e-posta yaz",
+      "quickTasks": "Görevlerimi listele",
+      "quickDetails": "Notları daha ayrıntılı yap",
+      "thinking": "Düşünüyorum…",
+      "known": "Konuşmayı {{time}} anına kadar biliyorum",
+      "failed": "Model yanıt vermedi. Sorunuz duruyor.",
+      "copy": "Kopyala",
+      "copied": "Yanıt kopyalandı",
+      "insert": "Notlara ekle",
+      "inserted": "Yanıt notların sonuna eklendi",
+      "undo": "Geri al",
+      "wait": "Modelin notları bitirmesini bekleyin",
+      "send": "Gönder",
+      "halt": "Yanıtı durdur",
+      "voice": "Sesle sor",
+      "recognizing": "Tanınıyor…",
+      "cancel": "İptal",
+      "unheard": "Hiçbir şey duyulmadı. Yeniden deneyin.",
+      "goesTo": "Soru, notlar ve transkript {{provider}} sağlayıcısına gider.",
+      "staysHere": "Soru, notlar ve transkript bu Mac'te kalır.",
+      "voiceCloud": "Sesinizi buluttaki dikte modeli tanır.",
+      "duringRecording": "Soru transkripte girmez. Aramada mikrofonunuz açıksa diğerleri sizi duyar."
+    }
   }
 }

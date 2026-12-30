@@ -16,28 +16,30 @@
 
 mod chunk;
 mod decode;
-pub mod diarize;
+pub(crate) mod download;
+#[cfg(test)]
+mod e2e;
 pub(crate) mod ffmpeg;
 mod focus;
-mod turns;
+pub(crate) mod turns;
 
 pub use decode::{decode_file, TARGET_SAMPLE_RATE};
 
-use crate::audio_toolkit::save_wav_file;
+use crate::audio_toolkit::{save_wav_file, vad::speech_chunks};
 use crate::managers::history::HistoryManager;
 use crate::managers::model::ModelManager;
 use crate::managers::transcription::TranscriptionManager;
-use crate::settings;
+use crate::meeting::speakers::{self, RunError};
+use crate::settings::{self, VadBackend};
 use crate::tray::{set_tray_progress, set_tray_state, TrayIconState, TrayProgress};
 use crate::tray_i18n::get_tray_translations;
 use decode::{decode_file_with, DecodeError};
-use diarize::DownloadError;
 use focus::FrontmostApp;
 use log::{error, info, warn};
 use std::ops::{ControlFlow, Range};
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, MutexGuard, TryLockError};
 use std::time::{Duration, Instant};
 use tauri::{AppHandle, Emitter, Manager};
 use tauri_plugin_dialog::{DialogExt, MessageDialogButtons};
@@ -49,14 +51,36 @@ static CANCEL_REQUESTED: AtomicBool = AtomicBool::new(false);
 /// A picked file is being processed.
 static BUSY: AtomicBool = AtomicBool::new(false);
 
+/// Held while a file or a meeting is being transcribed: they never run at the
+/// same time, the later one waits.
+static HEAVY_WORK: Mutex<()> = Mutex::new(());
+
+/// Waits until no file is being transcribed and keeps new ones waiting while
+/// the guard lives. For meetings.
+pub(crate) fn wait_for_turn() -> MutexGuard<'static, ()> {
+    HEAVY_WORK.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+/// Like [`wait_for_turn`], but gives up when the user cancels the file.
+fn wait_for_turn_or_cancel() -> Option<MutexGuard<'static, ()>> {
+    loop {
+        match HEAVY_WORK.try_lock() {
+            Ok(guard) => return Some(guard),
+            Err(TryLockError::Poisoned(e)) => return Some(e.into_inner()),
+            Err(TryLockError::WouldBlock) if cancelled() => return None,
+            Err(TryLockError::WouldBlock) => std::thread::sleep(Duration::from_millis(200)),
+        }
+    }
+}
+
 /// Shares of the overall progress; transcription takes the rest.
 const DECODE_SHARE: f32 = 0.10;
 const DIARIZE_SHARE: f32 = 0.15;
 const VAD_SHARE: f32 = 0.10;
 
-/// Assumed diarization speed (× real time) for the progress estimate; the
-/// prototype measured 72-134× on an M4.
-const DIARIZE_SPEED_ESTIMATE: f32 = 60.0;
+/// Assumed diarization speed (× real time) for the progress estimate: half an
+/// hour takes 10 s on an Apple GPU, 44 s on its CPU.
+const DIARIZE_SPEED_ESTIMATE: f32 = 150.0;
 
 /// Stops the file being processed, if any. Wired into the app-wide cancel
 /// (tray "Cancel", cancel shortcut).
@@ -78,13 +102,11 @@ const MEDIA_EXTENSIONS: &[&str] = &[
 ];
 
 /// Speaker labels for one file, decided before the picker opens.
+#[derive(Clone, Copy, PartialEq, Eq)]
 enum Speakers {
     Off,
-    /// Diarize with the weights in `dir`, downloading them first if needed.
-    Label {
-        dir: PathBuf,
-        download: bool,
-    },
+    /// Download the speaker model first if it is not there.
+    Label,
 }
 
 /// Opens the file picker; a picked file is processed on a background thread.
@@ -103,49 +125,31 @@ pub fn pick_and_start(app: &AppHandle) {
     let previous_app = FrontmostApp::capture();
     focus::activate_self();
 
-    let models_dir = if settings.diarization_enabled && diarize::SUPPORTED {
-        diarize::models_dir(app)
-            .map_err(|e| warn!("No place for the diarization model: {e:#}"))
-            .ok()
+    if !settings.diarization_enabled {
+        open_picker(app, previous_app, Speakers::Off);
+    } else if speakers::ready_path(app).is_some() {
+        open_picker(app, previous_app, Speakers::Label);
     } else {
-        None
-    };
-    match models_dir {
-        Some(dir) if !diarize::models_ready(&dir) => {
-            let size_mb = (diarize::total_size() as f64 / 1e6).round().to_string();
-            let app_handle = app.clone();
-            app.dialog()
-                .message(
-                    strings
-                        .diarization_prompt_body
-                        .replace("{{size}}", &size_mb),
-                )
-                .title(&strings.diarization_prompt_title)
-                .buttons(MessageDialogButtons::OkCancelCustom(
-                    strings.diarization_prompt_download.clone(),
-                    strings.diarization_prompt_skip.clone(),
-                ))
-                .show(move |download| {
-                    let speakers = if download {
-                        Speakers::Label {
-                            dir,
-                            download: true,
-                        }
-                    } else {
-                        Speakers::Off
-                    };
-                    open_picker(&app_handle, previous_app, speakers);
-                });
-        }
-        Some(dir) => open_picker(
-            app,
-            previous_app,
-            Speakers::Label {
-                dir,
-                download: false,
-            },
-        ),
-        None => open_picker(app, previous_app, Speakers::Off),
+        let app_handle = app.clone();
+        app.dialog()
+            .message(
+                strings
+                    .diarization_prompt_body
+                    .replace("{{size}}", &speakers::SIZE_MB.to_string()),
+            )
+            .title(&strings.diarization_prompt_title)
+            .buttons(MessageDialogButtons::OkCancelCustom(
+                strings.diarization_prompt_download.clone(),
+                strings.diarization_prompt_skip.clone(),
+            ))
+            .show(move |download| {
+                let speakers = if download {
+                    Speakers::Label
+                } else {
+                    Speakers::Off
+                };
+                open_picker(&app_handle, previous_app, speakers);
+            });
     }
 }
 
@@ -201,7 +205,11 @@ fn process_picked(app: &AppHandle, path: &Path, speakers: Speakers) {
     set_tray_progress(app, Some(TrayProgress::Indeterminate));
 
     let start = Instant::now();
-    let outcome = transcribe_file(app, path, speakers);
+    // A meeting being processed goes first.
+    let outcome = match wait_for_turn_or_cancel() {
+        Some(_turn) => transcribe_file(app, path, speakers),
+        None => Err(JobError::Cancelled),
+    };
 
     set_tray_progress(app, None);
     set_tray_state(app, TrayIconState::Idle);
@@ -266,24 +274,19 @@ fn transcribe_file(app: &AppHandle, path: &Path, speakers: Speakers) -> Result<(
 
     // The speaker model, when it still has to be downloaded, shows its own
     // 0-100% before the file's progress starts.
-    let speakers_dir = match speakers {
+    let speaker_model = match speakers {
         Speakers::Off => None,
-        Speakers::Label {
-            dir,
-            download: false,
-        } => Some(dir),
-        Speakers::Label {
-            dir,
-            download: true,
-        } => match diarize::download_models(app, &dir, &mut |f| reporter.report(Some(f))) {
-            Ok(()) => Some(dir),
-            Err(DownloadError::Cancelled) => return Err(JobError::Cancelled),
-            Err(e) => {
-                warn!("Diarization model download failed ({e}); no speaker labels");
-                None
-            }
-        },
+        Speakers::Label => speakers::ready_path(app).or_else(|| {
+            speakers::download(app, &mut |f| reporter.report(Some(f)))
+                .map_err(|e| warn!("Speaker model not downloaded ({e}); no speaker labels"))
+                .ok()
+                .and_then(|()| speakers::ready_path(app))
+        }),
     };
+    // Stopping the download in the settings only goes without labels.
+    if cancelled() {
+        return Err(JobError::Cancelled);
+    }
 
     let samples = decode_file_with(path, &mut |fraction| {
         reporter.report(fraction.map(|f| f * DECODE_SHARE))
@@ -293,8 +296,8 @@ fn transcribe_file(app: &AppHandle, path: &Path, speakers: Speakers) -> Result<(
     let max_len = (chunk::MAX_CHUNK_SECS * TARGET_SAMPLE_RATE as f32) as usize;
 
     let mut progress_start = DECODE_SHARE;
-    if let Some(dir) = speakers_dir {
-        match diarize_turns(&dir, &samples, &mut reporter, progress_start) {
+    if let Some(model) = speaker_model {
+        match diarize_turns(app, &model, &samples, &mut reporter, progress_start) {
             Ok(turns) if speaker_count(&turns) >= 2 => {
                 info!("{} speakers, {} turns", speaker_count(&turns), turns.len());
                 let label =
@@ -322,21 +325,9 @@ fn transcribe_file(app: &AppHandle, path: &Path, speakers: Speakers) -> Result<(
         progress_start += DIARIZE_SHARE;
     }
 
-    let chunks = match crate::managers::audio::create_vad_detector(settings.vad_backend, app) {
-        Ok(mut vad) => {
-            let flags = chunk::detect_speech(&samples, vad.as_mut(), &mut |f| {
-                reporter.report(Some(progress_start + f * VAD_SHARE))
-            })
-            .map_err(|e| JobError::Failed(format!("voice activity detection failed: {e:#}")))?
-            .ok_or(JobError::Cancelled)?;
-            let regions = chunk::speech_regions(&flags, vad.frame_samples(), samples.len());
-            chunk::pack_chunks(&regions, &samples, max_len)
-        }
-        Err(e) => {
-            warn!("VAD unavailable ({e:#}); splitting at quiet points instead");
-            chunk::split_without_vad(&samples, max_len)
-        }
-    };
+    let chunks = find_chunks(app, &settings, &samples, max_len, &mut |f| {
+        reporter.report(Some(progress_start + f * VAD_SHARE))
+    })?;
     progress_start += VAD_SHARE;
     let mut transcriber = ChunkTranscriber::new(&tm, &samples, &chunks, progress_start);
     info!(
@@ -360,11 +351,106 @@ fn transcribe_file(app: &AppHandle, path: &Path, speakers: Speakers) -> Result<(
     deliver(app, path, &samples, text)
 }
 
-/// Diarizes the whole file and cleans the segments up into turns. speakrs
-/// can't report progress or stop early, so the tray shows an estimate from
-/// the expected speed and a cancel takes effect when it returns.
+/// Stretches of speech in `samples`, each on its own even when it is short, for
+/// putting the two sides of a meeting in order. Speech detection is always on
+/// here: a meeting's microphone is silent most of the time.
+pub(crate) fn find_phrases(
+    app: &AppHandle,
+    settings: &settings::AppSettings,
+    samples: &[f32],
+) -> Result<Vec<Range<usize>>, String> {
+    use crate::managers::audio::{create_gigaam_vad, create_vad_detector};
+
+    let max_len = (chunk::MAX_CHUNK_SECS * TARGET_SAMPLE_RATE as f32) as usize;
+    let mut progress = |_: f32| ControlFlow::Continue(());
+    let backend = settings.effective_vad_backend();
+    if backend == VadBackend::GigaAm {
+        match create_gigaam_vad(app).and_then(|mut vad| vad.speech_probs(samples, &mut progress)) {
+            // Its groups are separated by real pauses already.
+            Ok(probs) => {
+                return Ok(speech_chunks(
+                    &probs.unwrap_or_default(),
+                    samples.len(),
+                    gigaam_chunk_secs(&settings.selected_model),
+                ))
+            }
+            Err(e) => warn!("GigaAM VAD failed ({e:#}); using the other detector"),
+        }
+    }
+    let mut vad = create_vad_detector(backend, app).map_err(|e| format!("{e:#}"))?;
+    let flags = chunk::detect_speech(samples, vad.as_mut(), &mut progress)
+        .map_err(|e| format!("voice activity detection failed: {e:#}"))?
+        .unwrap_or_default();
+    Ok(
+        chunk::speech_regions(&flags, vad.frame_samples(), samples.len())
+            .iter()
+            .flat_map(|region| chunk::pack_chunks(std::slice::from_ref(region), samples, max_len))
+            .collect(),
+    )
+}
+
+/// Picks what to transcribe with the detector chosen in the settings. With
+/// voice activity detection off, or without a working detector, the whole file
+/// is transcribed, cut at quiet points.
+fn find_chunks(
+    app: &AppHandle,
+    settings: &settings::AppSettings,
+    samples: &[f32],
+    max_len: usize,
+    progress: &mut dyn FnMut(f32) -> ControlFlow<()>,
+) -> Result<Vec<Range<usize>>, JobError> {
+    use crate::managers::audio::{create_gigaam_vad, create_vad_detector};
+
+    if !settings.vad_enabled {
+        return Ok(chunk::split_without_vad(samples, max_len));
+    }
+    let backend = settings.effective_vad_backend();
+    if backend == VadBackend::GigaAm {
+        let probs = create_gigaam_vad(app).and_then(|mut vad| vad.speech_probs(samples, progress));
+        return match probs {
+            Ok(Some(probs)) => Ok(speech_chunks(
+                &probs,
+                samples.len(),
+                gigaam_chunk_secs(&settings.selected_model),
+            )),
+            Ok(None) => Err(JobError::Cancelled),
+            Err(e) => {
+                warn!("GigaAM VAD failed ({e:#}); splitting at quiet points instead");
+                Ok(chunk::split_without_vad(samples, max_len))
+            }
+        };
+    }
+    match create_vad_detector(backend, app) {
+        Ok(mut vad) => {
+            let flags = chunk::detect_speech(samples, vad.as_mut(), progress)
+                .map_err(|e| JobError::Failed(format!("voice activity detection failed: {e:#}")))?
+                .ok_or(JobError::Cancelled)?;
+            let regions = chunk::speech_regions(&flags, vad.frame_samples(), samples.len());
+            Ok(chunk::pack_chunks(&regions, samples, max_len))
+        }
+        Err(e) => {
+            warn!("VAD unavailable ({e:#}); splitting at quiet points instead");
+            Ok(chunk::split_without_vad(samples, max_len))
+        }
+    }
+}
+
+/// GigaAM v4 is published with 30-second chunks; the other models keep the
+/// limit they were tuned with.
+fn gigaam_chunk_secs(model_id: &str) -> f64 {
+    if settings::is_gigaam_v4(model_id) {
+        30.0
+    } else {
+        f64::from(chunk::MAX_CHUNK_SECS)
+    }
+}
+
+/// Diarizes the whole file and cleans the segments up into turns. The model
+/// doesn't report progress, so the tray shows an estimate from the expected
+/// speed.
 fn diarize_turns(
-    dir: &Path,
+    app: &AppHandle,
+    model: &Path,
     samples: &[f32],
     reporter: &mut TrayReporter,
     progress_start: f32,
@@ -372,22 +458,14 @@ fn diarize_turns(
     let audio_secs = samples.len() as f32 / TARGET_SAMPLE_RATE as f32;
     let estimate = 1.0 + audio_secs / DIARIZE_SPEED_ESTIMATE;
     let started = Instant::now();
-    let outcome = std::thread::scope(|scope| {
-        let worker = scope.spawn(|| diarize::diarize(dir, samples));
-        while !worker.is_finished() {
-            let fraction = (started.elapsed().as_secs_f32() / estimate).min(0.95);
-            let _ = reporter.report(Some(progress_start + fraction * DIARIZE_SHARE));
-            std::thread::sleep(Duration::from_millis(200));
-        }
-        worker.join()
-    });
-    if cancelled() {
-        return Err(JobError::Cancelled);
-    }
-    let segments = outcome
-        .map_err(|_| JobError::Failed("diarization panicked".to_string()))?
-        .map_err(|e| JobError::Failed(format!("{e:#}")))?;
-    info!("Diarized {:.1} s in {:.1?}", audio_secs, started.elapsed());
+    let segments = speakers::diarize_samples(app, model, samples, &mut || {
+        let fraction = (started.elapsed().as_secs_f32() / estimate).min(0.95);
+        reporter.report(Some(progress_start + fraction * DIARIZE_SHARE))
+    })
+    .map_err(|e| match e {
+        RunError::Stopped => JobError::Cancelled,
+        RunError::Failed(reason) => JobError::Failed(reason),
+    })?;
     Ok(speaker_turns(&segments, samples.len()))
 }
 

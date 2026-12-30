@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Cog,
@@ -10,15 +10,18 @@ import {
   Cloud,
   BookText,
   Mic,
+  Users,
   Volume2,
 } from "lucide-react";
 import { AppWordmark } from "./icons/AppLogo";
 import ModelSelector from "./model-selector";
 import { useSettings } from "../hooks/useSettings";
+import { useMeetingStore } from "@/stores/meetingStore";
 import {
   GeneralSettings,
   AdvancedSettings,
   HistorySettings,
+  MeetingsSection,
   DebugSettings,
   AboutSettings,
   PostProcessingSettings,
@@ -57,6 +60,12 @@ export const SECTIONS_CONFIG = {
     icon: History,
     component: HistorySettings,
     enabled: () => true,
+  },
+  meetings: {
+    labelKey: "sidebar.meetings",
+    icon: Users,
+    component: MeetingsSection,
+    enabled: () => useMeetingStore.getState().supported === true,
   },
   models: {
     labelKey: "sidebar.models",
@@ -117,6 +126,7 @@ interface SidebarProps {
 const TILE_COLORS: Record<string, [string, string]> = {
   general: ["#5aa9ff", "#2563eb"],
   history: ["#ffb155", "#f97316"],
+  meetings: ["#ff8a7a", "#dc2626"],
   models: ["#b58bff", "#7c3aed"],
   cloud: ["#6fd3ff", "#0ea5e9"],
   tts: ["#5ee0a0", "#16a34a"],
@@ -133,6 +143,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
 }) => {
   const { t } = useTranslation();
   const { settings } = useSettings();
+  // Read by the meetings section's `enabled` above; subscribed to redraw.
+  const { loadSupported } = useMeetingStore();
+  useEffect(() => {
+    void loadSupported();
+  }, [loadSupported]);
 
   const availableSections = Object.entries(SECTIONS_CONFIG)
     .filter(([_, config]) => config.enabled(settings))

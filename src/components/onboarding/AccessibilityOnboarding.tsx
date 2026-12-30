@@ -13,9 +13,11 @@ import { useSettingsStore } from "@/stores/settingsStore";
 import OnboardingNav from "./OnboardingNav";
 import { ONBOARDING_STEP_COUNT } from "./WelcomeTour";
 import { useModelStore } from "@/stores/modelStore";
+import { useMeetingStore } from "@/stores/meetingStore";
 import {
   Keyboard,
   Languages,
+  AudioLines,
   Mic,
   Check,
   Loader2,
@@ -39,6 +41,9 @@ const MODEL_PRESETS = [
   { id: MODEL_RUSSIAN, flag: "🇷🇺", labelKey: "russian" },
   { id: MODEL_ENGLISH, flag: "🇺🇸", labelKey: "english" },
 ] as const;
+
+// How long an unanswered request for the sound of the Mac may hold this step.
+const SYSTEM_AUDIO_REQUEST_LIMIT_MS = 30_000;
 
 interface AccessibilityOnboardingProps {
   /** `modelSelected` is true when the model preset row was used. */
@@ -77,6 +82,9 @@ const AccessibilityOnboarding: React.FC<AccessibilityOnboardingProps> = ({
     accessibility: "checking",
     microphone: "checking",
   });
+  // Only meeting recording needs the sound of the Mac, so this one is optional
+  // and stays out of `permissionsGranted`.
+  const [systemAudio, setSystemAudio] = useState<PermissionStatus>("needed");
   const pollingRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const errorCountRef = useRef<number>(0);
@@ -86,6 +94,8 @@ const AccessibilityOnboarding: React.FC<AccessibilityOnboardingProps> = ({
   const isWindows = permissionPlatform === "windows";
   const showMicrophonePermission = isMacOS || isWindows;
   const showAccessibilityPermission = isMacOS;
+  const { supported: meetingsSupported, loadSupported } = useMeetingStore();
+  const showSystemAudioPermission = isMacOS && meetingsSupported === true;
 
   const permissionsGranted = isMacOS
     ? permissions.accessibility === "granted" &&
@@ -109,7 +119,12 @@ const AccessibilityOnboarding: React.FC<AccessibilityOnboardingProps> = ({
   const [modelReady, setModelReady] = useState(false);
   const selectingModelRef = useRef(false);
 
-  const allGranted = permissionsGranted && (!withModelChoice || modelReady);
+  // An open system question about the Mac's sound is waited for; an untouched
+  // or refused row holds nothing.
+  const allGranted =
+    permissionsGranted &&
+    (!withModelChoice || modelReady) &&
+    systemAudio !== "waiting";
 
   useEffect(() => {
     if (preview || !chosenModelId || selectingModelRef.current) return;
@@ -275,6 +290,22 @@ const AccessibilityOnboarding: React.FC<AccessibilityOnboardingProps> = ({
     checkInitial();
   }, [hasWindowsMicrophoneAccess, onComplete, preview, t]);
 
+  useEffect(() => {
+    void loadSupported();
+  }, [loadSupported]);
+
+  useEffect(() => {
+    if (preview || !showSystemAudioPermission) return;
+    commands
+      .getSystemAudioPermission()
+      .then((permission) => {
+        if (permission === "granted") setSystemAudio("granted");
+      })
+      .catch((error) =>
+        console.warn("Failed to check system audio permission:", error),
+      );
+  }, [preview, showSystemAudioPermission]);
+
   // Polling for permissions after user clicks a button
   const startPolling = useCallback(() => {
     if (pollingRef.current || permissionPlatform === null) return;
@@ -403,6 +434,27 @@ const AccessibilityOnboarding: React.FC<AccessibilityOnboardingProps> = ({
     }
   };
 
+  const handleGrantSystemAudio = async () => {
+    if (preview) return;
+
+    setSystemAudio("waiting");
+    const limit = setTimeout(
+      () => setSystemAudio((now) => (now === "waiting" ? "needed" : now)),
+      SYSTEM_AUDIO_REQUEST_LIMIT_MS,
+    );
+    try {
+      const granted = await commands.requestSystemAudioPermission();
+      setSystemAudio(granted ? "granted" : "needed");
+      if (!granted) toast.error(t("onboarding.permissions.systemAudio.denied"));
+    } catch (error) {
+      console.error("Failed to request system audio permission:", error);
+      setSystemAudio("needed");
+      toast.error(t("onboarding.permissions.errors.requestFailed"));
+    } finally {
+      clearTimeout(limit);
+    }
+  };
+
   const isChecking =
     permissionPlatform === null ||
     (isMacOS &&
@@ -445,6 +497,19 @@ const AccessibilityOnboarding: React.FC<AccessibilityOnboardingProps> = ({
       grantLabel: isWindows
         ? t("accessibility.openSettings")
         : t("onboarding.permissions.grant"),
+      grantedLabel: t("onboarding.permissions.granted"),
+      waitingLabel: t("onboarding.permissions.waiting"),
+    });
+  }
+  if (showSystemAudioPermission) {
+    rows.push({
+      id: "system-audio",
+      icon: AudioLines,
+      title: t("onboarding.permissions.systemAudio.title"),
+      description: t("onboarding.permissions.systemAudio.description"),
+      status: systemAudio,
+      onGrant: handleGrantSystemAudio,
+      grantLabel: t("onboarding.permissions.grant"),
       grantedLabel: t("onboarding.permissions.granted"),
       waitingLabel: t("onboarding.permissions.waiting"),
     });
@@ -530,15 +595,22 @@ const AccessibilityOnboarding: React.FC<AccessibilityOnboardingProps> = ({
           </h1>
         </div>
 
-        <div className="flex flex-col justify-center divide-y divide-text/10 pe-10 pb-20 ps-2">
-          {rows.map((row) => (
-            <PermissionRow key={row.id} {...row} />
-          ))}
+        {/* Four rows need the whole height, and may scroll in a small window */}
+        <div
+          className={`flex min-h-0 flex-col overflow-y-auto pe-10 ps-2 ${
+            rows.length > 3 ? "py-5" : "pb-20"
+          }`}
+        >
+          <div className="my-auto divide-y divide-text/10">
+            {rows.map((row) => (
+              <PermissionRow key={row.id} {...row} compact={rows.length > 3} />
+            ))}
+          </div>
         </div>
       </div>
 
       {onBack && (
-        <div className="absolute inset-x-0 bottom-0 p-5">
+        <div className="absolute start-0 bottom-0 p-5">
           <OnboardingNav
             total={ONBOARDING_STEP_COUNT}
             current={ONBOARDING_STEP_COUNT - 1}
@@ -579,6 +651,7 @@ interface PermissionRowProps {
   grantLabel?: string;
   grantedLabel?: string;
   waitingLabel?: string;
+  compact?: boolean;
 }
 
 const PermissionRow: React.FC<PermissionRowProps> = ({
@@ -592,11 +665,14 @@ const PermissionRow: React.FC<PermissionRowProps> = ({
   grantLabel,
   grantedLabel,
   waitingLabel,
+  compact = false,
 }) => {
   const image = PERMISSION_ICONS[id];
 
   return (
-    <div className="flex items-start gap-4 py-5 first:pt-0 last:pb-0">
+    <div
+      className={`flex items-start gap-4 first:pt-0 last:pb-0 ${compact ? "py-3.5" : "py-5"}`}
+    >
       {/* bg-background gives `lighten` something to blend the picture with,
           so the picture's own background disappears into the page */}
       <div className="flex h-[72px] w-[72px] shrink-0 items-center justify-center bg-background">
@@ -619,7 +695,7 @@ const PermissionRow: React.FC<PermissionRowProps> = ({
         <h3 className="font-medium leading-tight">{title}</h3>
         <p className="mt-1 text-sm leading-snug text-text/55">{description}</p>
 
-        <div className="mt-3">
+        <div className={compact ? "mt-2" : "mt-3"}>
           {control ? (
             control
           ) : status === "granted" ? (

@@ -691,10 +691,16 @@ fn start(app: &AppHandle, binding_id: &str, hotkey_string: &str) -> bool {
         warn!("No action in ACTION_MAP for '{binding_id}'");
         return false;
     };
+    // The microphone is taken by a spoken question; nothing of a dictation may
+    // begin, not even its overlay.
+    if crate::meeting::question::is_listening() {
+        debug!("Not starting '{binding_id}': a question to a meeting is being spoken");
+        return false;
+    }
     action.start(app, binding_id, hotkey_string);
     let recording = app
         .try_state::<Arc<AudioRecordingManager>>()
-        .is_some_and(|a| a.is_recording());
+        .is_some_and(|a| a.is_recording_for(binding_id));
     if !recording {
         debug!("Start for '{binding_id}' did not begin recording; staying idle");
     }

@@ -18,6 +18,10 @@ const MERGE_GAP_SECS: f64 = 1.0;
 /// neighbouring turn (if it is close) or are dropped.
 const MIN_TURN_SECS: f64 = 0.3;
 
+/// Somebody who speaks at least this long while another speaker goes on gets a
+/// turn of their own; a shorter "uh-huh" does not cut the other's sentence.
+const MIN_INTERJECTION_SECS: f64 = 1.0;
+
 /// Audio added before and after a turn, limited by the neighbouring turns.
 const PAD_SECS: f64 = 0.25;
 
@@ -46,19 +50,31 @@ fn to_samples(secs: f64) -> usize {
 pub fn speaker_turns(segments: &[SpeakerSegment], total_len: usize) -> Vec<Turn> {
     let merge_gap = to_samples(MERGE_GAP_SECS);
     let min_len = to_samples(MIN_TURN_SECS);
+    let min_interjection = to_samples(MIN_INTERJECTION_SECS);
     let pad = to_samples(PAD_SECS);
 
     let mut sorted: Vec<&SpeakerSegment> = segments.iter().collect();
     sorted.sort_by(|a, b| a.start_secs.total_cmp(&b.start_secs));
 
-    // Sample ranges, clipped to the audio and to the previous segment (the
-    // diarizer's exclusive segments don't overlap; this keeps it that way).
+    // Sample ranges without overlaps, clipped to the audio: every sample is
+    // transcribed once. Where speakers overlap, the one who started first
+    // keeps the floor, except for an interjection inside a longer segment.
     let mut ids: HashMap<&str, usize> = HashMap::new();
     let mut raw: Vec<Turn> = Vec::new();
     let mut cursor = 0;
     for seg in sorted {
-        let start = to_samples(seg.start_secs).max(cursor);
         let end = to_samples(seg.end_secs).min(total_len);
+        let interjection = raw.last().and_then(|outer| {
+            let start = to_samples(seg.start_secs).max(outer.range.start);
+            (end <= outer.range.end && end >= start + min_interjection).then_some(start..end)
+        });
+        if let Some(range) = interjection {
+            let next_id = ids.len();
+            let speaker = *ids.entry(seg.speaker.as_str()).or_insert(next_id);
+            split_last(&mut raw, Turn { range, speaker });
+            continue;
+        }
+        let start = to_samples(seg.start_secs).max(cursor);
         if end <= start {
             continue;
         }
@@ -120,6 +136,31 @@ pub fn speaker_turns(segments: &[SpeakerSegment], total_len: usize) -> Vec<Turn>
         turn.speaker = *renumber.entry(turn.speaker).or_insert(next_id);
     }
     turns
+}
+
+/// Puts `inner` into the last turn, which goes on after it.
+fn split_last(turns: &mut Vec<Turn>, inner: Turn) {
+    let Some(outer) = turns.pop() else {
+        return;
+    };
+    let before = outer.range.start..inner.range.start;
+    let after = inner.range.end..outer.range.end;
+    let speaker = outer.speaker;
+    for turn in [
+        Turn {
+            range: before,
+            speaker,
+        },
+        inner,
+        Turn {
+            range: after,
+            speaker,
+        },
+    ] {
+        if !turn.range.is_empty() {
+            turns.push(turn);
+        }
+    }
 }
 
 /// Merges neighbouring turns of one speaker separated by at most `gap`.
@@ -284,6 +325,36 @@ mod tests {
             summary(&turns),
             vec![(0.0, 3.0, 0), (3.0, 5.25, 1), (8.75, 10.0, 0)]
         );
+    }
+
+    #[test]
+    fn someone_speaking_inside_a_longer_segment_gets_a_turn() {
+        let segments = [
+            seg(0.0, 20.0, "A"),
+            seg(4.0, 4.6, "C"),   // "uh-huh": does not cut A
+            seg(5.0, 8.0, "B"),   // inside A
+            seg(7.0, 9.5, "C"),   // overlaps B inside A
+            seg(17.0, 20.0, "B"), // ends together with A
+        ];
+        let turns = speaker_turns(&segments, 20 * SR);
+        assert_eq!(
+            summary(&turns),
+            vec![
+                (0.0, 5.0, 0),
+                (5.0, 8.0, 1),
+                (8.0, 9.5, 2),
+                (9.5, 17.0, 0),
+                (17.0, 20.0, 1),
+            ]
+        );
+        // Nothing twice, nothing lost.
+        assert!(turns.windows(2).all(|w| w[0].range.end == w[1].range.start));
+    }
+
+    #[test]
+    fn segments_that_start_together_do_not_overlap() {
+        let turns = speaker_turns(&[seg(1.0, 9.0, "A"), seg(1.0, 4.0, "B")], 10 * SR);
+        assert_eq!(summary(&turns), vec![(0.75, 4.0, 0), (4.0, 9.25, 1)]);
     }
 
     #[test]

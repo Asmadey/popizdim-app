@@ -9,7 +9,7 @@
     "processingFile": "Memproses file",
     "speakerLabel": "Pembicara {{n}}",
     "diarizationPromptTitle": "Label pembicara",
-    "diarizationPromptBody": "Untuk menandai siapa yang berbicara, Popizdim memerlukan model pengenalan pembicara ({{size}} MB). Model diunduh sekali dan berjalan di Mac ini. Unduh sekarang?\n\nLabel pembicara dapat dimatikan di Pengaturan → Lanjutan.",
+    "diarizationPromptBody": "Untuk menandai siapa yang berbicara, Popizdim memerlukan model pengenalan pembicara ({{size}} MB). Model diunduh sekali dan berjalan di komputer ini. Unduh sekarang?\n\nLabel pembicara dapat dimatikan di Pengaturan → Lanjutan.",
     "diarizationPromptDownload": "Unduh",
     "diarizationPromptSkip": "Tanpa label",
     "copyLastTranscript": "Salin Transkripsi Terakhir",
@@ -29,7 +29,8 @@
     "postProcessing": "Pascaproses",
     "history": "Riwayat",
     "debug": "Debug",
-    "about": "Tentang"
+    "about": "Tentang",
+    "meetings": "Rapat"
   },
   "onboarding": {
     "subtitle": "Untuk memulai, pilih model transkripsi",
@@ -129,6 +130,11 @@
       "errors": {
         "checkFailed": "Gagal memeriksa izin. Silakan coba lagi.",
         "requestFailed": "Gagal meminta izin. Silakan coba lagi."
+      },
+      "systemAudio": {
+        "title": "Suara Mac",
+        "description": "Untuk merekam orang lain dalam rapat. Langkah ini boleh dilewati.",
+        "denied": "Akses tidak diberikan. Anda dapat mengaktifkannya nanti di Pengaturan Sistem."
       }
     }
   },
@@ -403,8 +409,10 @@
         "title": "Backend Deteksi Aktivitas Suara",
         "description": "Pilih detektor yang digunakan untuk menyaring keheningan. Earshot bersifat eksperimental; kembali ke Silero jika ucapan terpotong atau kebisingan tetap terekam.",
         "options": {
+          "auto": "Otomatis",
           "silero": "Silero",
-          "earshot": "Earshot"
+          "earshot": "Earshot",
+          "gigaam": "GigaAM VAD"
         }
       },
       "fillerWordRemoval": {
@@ -413,14 +421,7 @@
       },
       "diarization": {
         "title": "Label pembicara dalam file",
-        "description": "Saat mentranskripsikan rekaman dari bilah menu, menandai siapa yang berbicara: \"[00:01:23] Pembicara 1: …\". Berjalan di Mac ini; model ({{size}} MB) diunduh sekali.",
-        "ready": "Model pembicara sudah diunduh",
-        "missing": "Model pembicara belum diunduh",
-        "download": "Unduh",
-        "downloading": "Mengunduh… {{percent}}%",
-        "delete": "Hapus",
-        "unsupported": "Hanya tersedia di macOS",
-        "failed": "Gagal mengunduh: {{error}}"
+        "description": "Saat mentranskripsikan rekaman dari bilah menu, menandai siapa yang berbicara: \"[00:01:23] Pembicara 1: …\". Berjalan di komputer ini; model diunduh sekali."
       },
       "chineseScript": {
         "title": "Aksara Tionghoa",
@@ -663,6 +664,124 @@
           "details": "Fitur ucapan-ke-teks lokal Popizdim dibangun menggunakan transcribe.cpp dan ggml. Terima kasih kepada Georgi Gerganov dan para kontributor atas karya luar biasa mereka."
         }
       }
+    },
+    "meetings": {
+      "tabs": {
+        "list": "Rapat",
+        "settings": "Pengaturan"
+      },
+      "list": {
+        "search": "Cari di judul dan teks",
+        "searchLabel": "Cari rapat",
+        "all": "Semua rapat",
+        "untitled": "Rapat {{when}}",
+        "underMinute": "kurang dari semenit",
+        "live": "Sedang merekam",
+        "edits": "Ada suntingan baru",
+        "failed": "Rekaman tidak dapat diproses",
+        "actions": "Tindakan: {{name}}",
+        "emptyTitle": "Belum ada rapat",
+        "emptyText": "Klik ikon Popizdim di bilah menu, lalu pilih “Record Meeting”.",
+        "emptyOff": "Aktifkan dulu perekaman rapat di pengaturan.",
+        "notFound": "Tidak ada hasil untuk “{{query}}”.",
+        "emptyCategory": "Tidak ada rapat di sini.",
+        "showAll": "Tampilkan semua rapat",
+        "filter": "Tampilkan: {{place}}"
+      },
+      "title": "Rekam rapat",
+      "description": "Merekam mikrofon Anda dan suara Mac. Tombol rekam ada di menu bilah menu.",
+      "recording": "Perekaman",
+      "saveFailed": "Pengaturan tidak dapat disimpan",
+      "shortcut": {
+        "title": "Pintasan",
+        "description": "Memulai dan mengakhiri perekaman rapat.",
+        "set": "Atur",
+        "clear": "Hapus",
+        "press": "Tekan tombol…",
+        "hint": "Tahan Control, Option, atau Command lalu tekan satu tombol. Esc membatalkan.",
+        "needModifier": "Tambahkan Control, Option, atau Command, jika tidak perekaman akan mulai saat Anda mengetik.",
+        "taken": "{{shortcut}} sudah dipakai: “{{owner}}”. Tekan kombinasi lain.",
+        "failed": "Pintasan tidak dapat diatur: {{error}}"
+      },
+      "microphone": {
+        "title": "Mikrofon",
+        "description": "“Seperti di macOS” berganti bersama sistem, misalnya ke headphone.",
+        "system": "Seperti di macOS"
+      },
+      "calls": {
+        "title": "Panggilan",
+        "offer": "Tawarkan perekaman",
+        "offerNote": "Memantau saat Zoom, Meet, dan aplikasi lain dimulai.",
+        "auto": "Mulai tanpa bertanya",
+        "autoNote": "Perekaman menyala sendiri begitu panggilan dimulai."
+      },
+      "files": {
+        "title": "Berkas",
+        "folder": "Folder rapat",
+        "folderNote": "Setiap rapat punya foldernya sendiri: teks, obrolan, dan audio.",
+        "choose": "Pilih",
+        "format": "Format",
+        "retention": "Simpan audio",
+        "retentionDescription": "Setelah itu audio dihapus dan teks tetap ada.",
+        "days7": "7 hari",
+        "days30": "30 hari",
+        "days90": "90 hari",
+        "never": "Selalu"
+      },
+      "speakers": {
+        "title": "Pembicara",
+        "enable": "Pisahkan pembicara",
+        "enableDescription": "Mikrofon Anda diberi label “Saya”, yang lain “Pembicara 1”, “Pembicara 2”.",
+        "downloading": "Mengunduh: {{done}} dari {{total}}",
+        "progress": "Unduhan model",
+        "cancel": "Batal",
+        "delete": "Hapus",
+        "ready": "Model ada di komputer ini dan siap dipakai.",
+        "missing": "Model tidak ada di komputer ini. Sebelum diunduh, teks disimpan tanpa pembicara.",
+        "failed": "Gagal mengunduh: {{error}}",
+        "retry": "Coba lagi"
+      },
+      "summary": {
+        "title": "Ringkasan",
+        "enable": "Tulis ringkasan",
+        "enableDescription": "Popizdim menulis catatan sendiri setelah setiap rekaman. Transkrip dikirim ke penyedia yang dipilih.",
+        "apiKeyDescription": "Dipakai bersama bagian “Pascaproses”.",
+        "modelDescription": "Daftar berasal dari penyedia yang dipilih.",
+        "modelChoose": "Pilih model",
+        "modelNeedsKey": "Masukkan kunci API dahulu",
+        "modelLoading": "Memuat daftar…",
+        "modelNotFound": "Penyedia tidak memiliki model ini.",
+        "modelFailed": "Daftar tidak dapat diambil: {{error}}",
+        "modelUse": "Gunakan “{{name}}”",
+        "prompt": "Prompt sistem"
+      },
+      "cabinet": {
+        "title": "Portal web",
+        "enable": "Kirim ke portal web",
+        "enableDescription": "Setelah setiap rekaman, Popizdim bertanya apakah akan mengunggahnya.",
+        "url": "Alamat portal",
+        "key": "Kunci rahasia",
+        "keyPlaceholder": "Kunci dari portal",
+        "author": "Nama Anda",
+        "authorDescription": "Ditampilkan di portal dan di dokumen Google Docs.",
+        "authorPlaceholder": "Nama",
+        "check": "Periksa",
+        "checkHint": "Periksa apakah alamat dan kunci berfungsi.",
+        "checking": "Memeriksa koneksi…",
+        "ok": "Portal merespons dan kunci berfungsi.",
+        "failed": "Tidak dapat terhubung: {{error}}",
+        "fillFirst": "Isi alamat dan kunci dahulu."
+      },
+      "google": {
+        "account": "Akun Google",
+        "accountDescription": "Dokumen baru dibuat untuk setiap rapat yang diunggah.",
+        "connect": "Hubungkan",
+        "connecting": "Menunggu login di browser…",
+        "disconnect": "Putuskan",
+        "connected": "Terhubung sebagai {{email}}",
+        "unavailable": "Versi Popizdim ini tidak memiliki login Google.",
+        "failed": "Tidak berhasil: {{error}}"
+      }
     }
   },
   "footer": {
@@ -742,5 +861,196 @@
     "learnMore": "Cara memperbaiki",
     "recorderBlocked": "Pintasan tidak dapat direkam saat ini — macOS Secure Input memblokir peristiwa tombol. Selesaikan peringatan Secure Input terlebih dahulu.",
     "dismiss": "Tutup"
+  },
+  "meetingPopup": {
+    "close": "Tutup",
+    "downloads": "Unduhan",
+    "actionFailed": "Tidak berhasil: {{error}}",
+    "ask": {
+      "title": "Unggah rapat ke cloud?",
+      "both": "Transkrip akan masuk ke portal web dan Google Docs.",
+      "cabinet": "Transkrip akan masuk ke portal web.",
+      "google": "Transkrip akan masuk ke Google Docs.",
+      "bothWithSummary": "Transkrip dan ringkasan akan masuk ke portal web dan Google Docs.",
+      "cabinetWithSummary": "Transkrip dan ringkasan akan masuk ke portal web.",
+      "googleWithSummary": "Transkrip dan ringkasan akan masuk ke Google Docs.",
+      "audioStays": "Audio tetap di Mac ini.",
+      "keep": "Simpan di Mac ini",
+      "upload": "Unggah"
+    },
+    "lost": {
+      "systemTitle": "Yang lain tidak terdengar",
+      "systemText": "Perekaman berlanjut, tetapi hanya dari mikrofon Anda. Popizdim sedang mencoba memulihkan suara Mac.",
+      "micTitle": "Anda tidak terdengar",
+      "micText": "Perekaman berlanjut, tetapi hanya suara Mac. Popizdim sedang mencoba memulihkan mikrofon.",
+      "check": "Periksa akses",
+      "ok": "Mengerti",
+      "granted": "Akses aktif.",
+      "denied": "Tidak ada akses. Aktifkan untuk Popizdim: Pengaturan Sistem → Privasi & Keamanan."
+    },
+    "done": {
+      "title": "Transkrip siap",
+      "saved": "Berkas ada di folder “{{folder}}”.",
+      "savedAndUploaded": "Berkas ada di folder “{{folder}}” dan sudah diunggah ke cloud.",
+      "reveal": "Tampilkan di Finder",
+      "open": "Buka"
+    },
+    "uploadFailed": {
+      "title": "Gagal mengunggah",
+      "text": "Berkas tersimpan di folder “{{folder}}”. Popizdim akan mencoba lagi saat internet kembali.",
+      "retry": "Coba sekarang"
+    },
+    "failed": {
+      "title": "Kesalahan perekaman rapat",
+      "text": "Detailnya ada di log Popizdim."
+    },
+    "call": {
+      "title": "Sepertinya rapat sudah dimulai",
+      "app": "{{app}} menggunakan mikrofon",
+      "decline": "Jangan rekam",
+      "record": "Rekam"
+    }
+  },
+  "meetingWindow": {
+    "label": "Jendela rapat",
+    "untitled": "Rapat baru",
+    "titleLabel": "Judul rapat",
+    "show": "Yang ditampilkan",
+    "notes": "Catatan",
+    "transcript": "Transkrip",
+    "stop": "Hentikan perekaman",
+    "resume": "Lanjutkan perekaman",
+    "otherRecording": "Hentikan dulu perekaman yang sedang berjalan",
+    "create": "Buat catatan",
+    "update": "Perbarui catatan",
+    "processing": "Menyempurnakan teks…",
+    "saved": "Tersimpan",
+    "notesPlaceholder": "Tulis catatan. “# ” untuk judul, “- ” untuk daftar",
+    "writing": "Menulis catatan…",
+    "halt": "Hentikan",
+    "toEnd": "Ke ucapan terakhir",
+    "silent": "Tidak ada ucapan dalam rekaman ini.",
+    "processingFailed": "Rekaman tidak dapat diproses. {{error}}",
+    "gone": "Rapat telah dihapus.",
+    "resumedAt": "Perekaman dilanjutkan pukul {{time}}",
+    "resumed": "Perekaman dilanjutkan {{when}}",
+    "me": "Saya",
+    "other": "Lawan bicara",
+    "speaker": "Pembicara {{number}}",
+    "rename": "Ganti nama",
+    "speakerName": "Nama pembicara",
+    "renamed": "“{{before}}” kini menjadi “{{after}}” di seluruh rapat",
+    "restore": "Urungkan",
+    "live": {
+      "listening": "Mendengarkan. Teks muncul saat ada yang berbicara.",
+      "loading": "Menyiapkan pengenalan ucapan. Perekaman sudah berjalan.",
+      "noModel": "Perekaman berjalan. Untuk langsung melihat teks, diperlukan model GigaAM v4.",
+      "download": "Unduh model",
+      "downloading": "Mengunduh: {{percent}}%",
+      "downloadFailed": "Model tidak dapat diunduh.",
+      "modelReady": "Model GigaAM v4 sudah diunduh.",
+      "failed": "Perekaman berjalan, tetapi teks tidak bisa langsung ditampilkan. Teks muncul setelah Anda berhenti."
+    },
+    "failed": {
+      "title": "Model tidak menjawab",
+      "text": "Transkrip dan semua yang sudah ditulis tersimpan. Coba lagi atau pilih model lain.",
+      "retry": "Coba lagi"
+    },
+    "key": {
+      "title": "Perlu kunci API {{provider}}",
+      "text": "Tanpa kunci itu Popizdim tidak dapat menulis catatan. Transkrip dan catatan Anda sudah tersimpan di Mac ini.",
+      "chat": "Tambahkan di pengaturan atau pilih model lain.",
+      "open": "Buka pengaturan"
+    },
+    "model": {
+      "label": "Model: {{name}}",
+      "choose": "Pilih model",
+      "text": "Model ini menulis catatan dan menjawab di obrolan.",
+      "find": "Cari model",
+      "none": "Penyedia tidak mengirim daftar model."
+    },
+    "cloud": {
+      "upload": "Unggah ke cloud",
+      "update": "Perbarui di cloud",
+      "busy": "Mengunggah…",
+      "done": "Terunggah",
+      "open": "Buka di portal web",
+      "notUploaded": "Belum diunggah. Unggah ke cloud",
+      "doneOpen": "Terunggah. Buka di portal web",
+      "failed": "Gagal mengunggah. Coba lagi",
+      "updateShort": "Perbarui",
+      "cabinet": "Portal",
+      "google": "Google Docs",
+      "copyLink": "Salin tautan: {{name}}",
+      "linkCopied": "Tautan disalin",
+      "linkNotCopied": "Tautan tidak dapat disalin",
+      "onlyYou": "Untuk saat ini hanya terbuka bagi Anda",
+      "afterSignIn": "Terbuka setelah masuk ke portal web",
+      "copyGoogle": "Salin tautan Google Docs"
+    },
+    "menu": {
+      "label": "Tindakan rapat",
+      "again": "Tulis ulang catatan",
+      "markdown": "Salin sebagai Markdown",
+      "finder": "Tampilkan di Finder",
+      "delete": "Hapus rapat",
+      "deleted": "Folder rapat ada di Tong Sampah",
+      "deletedCabinet": "Folder rapat ada di Tong Sampah. Salinan di portal web tetap ada",
+      "notesCopied": "Catatan disalin",
+      "copyFailed": "Teks tidak dapat disalin"
+    },
+    "place": {
+      "personal": "Pribadi",
+      "team": "Tim",
+      "label": "Tempat menyimpan: {{place}}",
+      "find": "Cari kategori",
+      "missing": "Kategori itu tidak ada.",
+      "add": "Kategori baru",
+      "name": "Nama",
+      "nameLabel": "Nama kategori",
+      "where": "Tempat membuat",
+      "forTeam": "Untuk rapat tim.",
+      "forYou": "Hanya Anda yang melihatnya.",
+      "create": "Buat",
+      "move": "Pindahkan…",
+      "moved": "Rapat sekarang ada di sini: {{place}}",
+      "remove": "Hapus kategori “{{name}}”",
+      "keep": "Jangan hapus",
+      "confirmRemove": "Ya, hapus “{{name}}”",
+      "removed": "Kategori “{{name}}” dihapus. Rapatnya ada di “{{place}}”"
+    },
+    "chat": {
+      "section": "Pertanyaan tentang rapat",
+      "title": "Obrolan",
+      "log": "Obrolan tentang rapat",
+      "ask": "Tanyakan tentang rapat",
+      "new": "Obrolan baru",
+      "started": "Obrolan baru dimulai",
+      "bigger": "Perbesar obrolan",
+      "smaller": "Perkecil obrolan",
+      "collapse": "Ciutkan obrolan",
+      "quickLetter": "Tulis email hasil rapat",
+      "quickTasks": "Daftar tugas saya",
+      "quickDetails": "Buat catatan lebih rinci",
+      "thinking": "Berpikir…",
+      "known": "Saya tahu percakapan sampai {{time}}",
+      "failed": "Model tidak menjawab. Pertanyaan Anda tetap disimpan.",
+      "copy": "Salin",
+      "copied": "Jawaban disalin",
+      "insert": "Masukkan ke catatan",
+      "inserted": "Jawaban ditambahkan di akhir catatan",
+      "undo": "Urungkan",
+      "wait": "Tunggu sampai model selesai menulis catatan",
+      "send": "Kirim",
+      "halt": "Hentikan jawaban",
+      "voice": "Tanya dengan suara",
+      "recognizing": "Mengenali…",
+      "cancel": "Batal",
+      "unheard": "Tidak ada yang terdengar. Coba lagi.",
+      "goesTo": "Pertanyaan, catatan, dan transkrip dikirim ke {{provider}}.",
+      "staysHere": "Pertanyaan, catatan, dan transkrip tetap di Mac ini.",
+      "voiceCloud": "Suara dikenali oleh model dikte di cloud.",
+      "duringRecording": "Pertanyaan tidak masuk ke transkrip. Orang lain akan mendengar Anda jika mikrofon di panggilan menyala."
+    }
   }
 }

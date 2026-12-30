@@ -1,0 +1,20 @@
+[package]
+name = "meeting-capture"
+version = "0.1.0"
+edition = "2021"
+description = "Records the microphone and the system audio of a Mac as two aligned tracks"
+publish = false
+
+[dependencies]
+realfft = "3.5"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+block2 = "0.6"
+libc = "0.2"
+objc2 = "0.6"
+objc2-foundation = "0.3"
+objc2-core-audio = "0.3"
+objc2-core-audio-types = "0.3"
+objc2-core-foundation = "0.3"
+objc2-audio-toolbox = "0.3"
+rtrb = "0.4.0"

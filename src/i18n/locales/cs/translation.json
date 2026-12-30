@@ -9,7 +9,7 @@
     "processingFile": "Zpracování souboru",
     "speakerLabel": "Mluvčí {{n}}",
     "diarizationPromptTitle": "Označení mluvčích",
-    "diarizationPromptBody": "Aby mohl označit, kdo mluví, potřebuje Popizdim model pro rozpoznání mluvčích ({{size}} MB). Stáhne se jednou a běží na tomto Macu. Stáhnout ho teď?\n\nOznačení mluvčích lze vypnout v Nastavení → Pokročilé.",
+    "diarizationPromptBody": "Aby mohl označit, kdo mluví, potřebuje Popizdim model pro rozpoznání mluvčích ({{size}} MB). Stáhne se jednou a běží na tomto počítači. Stáhnout ho teď?\n\nOznačení mluvčích lze vypnout v Nastavení → Pokročilé.",
     "diarizationPromptDownload": "Stáhnout",
     "diarizationPromptSkip": "Bez označení",
     "copyLastTranscript": "Zkopírovat poslední přepis",
@@ -29,7 +29,8 @@
     "postProcessing": "Následné zpracování",
     "history": "Historie",
     "debug": "Ladění",
-    "about": "O aplikaci"
+    "about": "O aplikaci",
+    "meetings": "Schůzky"
   },
   "onboarding": {
     "subtitle": "Pro začátek vyberte model pro přepis",
@@ -129,6 +130,11 @@
       "errors": {
         "checkFailed": "Nepodařilo se zkontrolovat oprávnění. Zkuste to prosím znovu.",
         "requestFailed": "Nepodařilo se požádat o oprávnění. Zkuste to prosím znovu."
+      },
+      "systemAudio": {
+        "title": "Zvuk Macu",
+        "description": "K nahrávání ostatních na schůzkách. Tento krok můžete přeskočit.",
+        "denied": "Přístup nebyl udělen. Zapnout ho můžete později v Nastavení systému."
       }
     }
   },
@@ -403,8 +409,10 @@
         "title": "Backend detekce hlasu",
         "description": "Vyberte detektor používaný k filtrování ticha. Earshot je experimentální; pokud je řeč ořezávána nebo zůstává šum, přepněte zpět na Silero.",
         "options": {
+          "auto": "Automaticky",
           "silero": "Silero",
-          "earshot": "Earshot"
+          "earshot": "Earshot",
+          "gigaam": "GigaAM VAD"
         }
       },
       "fillerWordRemoval": {
@@ -413,14 +421,7 @@
       },
       "diarization": {
         "title": "Označení mluvčích v souborech",
-        "description": "Při přepisu nahrávky z řádku nabídek označí, kdo mluví: „[00:01:23] Mluvčí 1: …“. Běží na tomto Macu; model ({{size}} MB) se stáhne jednou.",
-        "ready": "Model mluvčích stažen",
-        "missing": "Model mluvčích není stažen",
-        "download": "Stáhnout",
-        "downloading": "Stahování… {{percent}} %",
-        "delete": "Smazat",
-        "unsupported": "Dostupné pouze v macOS",
-        "failed": "Stažení se nezdařilo: {{error}}"
+        "description": "Při přepisu nahrávky z řádku nabídek označí, kdo mluví: „[00:01:23] Mluvčí 1: …“. Běží na tomto počítači; model se stáhne jednou."
       },
       "chineseScript": {
         "title": "Čínské písmo",
@@ -663,6 +664,124 @@
         "label": "Zobrazovat novinky",
         "description": "Zobrazovat poznámky k vydání po aktualizacích Popizdim"
       }
+    },
+    "meetings": {
+      "tabs": {
+        "list": "Schůzky",
+        "settings": "Nastavení"
+      },
+      "list": {
+        "search": "Hledat v názvech a textu",
+        "searchLabel": "Hledat schůzky",
+        "all": "Všechny schůzky",
+        "untitled": "Schůzka {{when}}",
+        "underMinute": "méně než minuta",
+        "live": "Nahrává se",
+        "edits": "Jsou tu nové úpravy",
+        "failed": "Nahrávku se nepodařilo zpracovat",
+        "actions": "Akce: {{name}}",
+        "emptyTitle": "Zatím žádné schůzky",
+        "emptyText": "Klikněte na ikonu Popizdim v řádku nabídek a zvolte „Record Meeting“.",
+        "emptyOff": "Nejdřív v nastavení zapněte nahrávání schůzek.",
+        "notFound": "Pro „{{query}}“ nic není.",
+        "emptyCategory": "Žádné schůzky tu nejsou.",
+        "showAll": "Zobrazit všechny schůzky",
+        "filter": "Zobrazit: {{place}}"
+      },
+      "title": "Nahrávání schůzek",
+      "description": "Nahrává váš mikrofon a zvuk Macu. Tlačítko nahrávání je v nabídce na řádku nabídek.",
+      "recording": "Nahrávání",
+      "saveFailed": "Nastavení se nepodařilo uložit",
+      "shortcut": {
+        "title": "Zkratka",
+        "description": "Spustí a ukončí nahrávání schůzky.",
+        "set": "Nastavit",
+        "clear": "Odebrat",
+        "press": "Stiskněte klávesy…",
+        "hint": "Podržte Control, Option nebo Command a stiskněte klávesu. Esc ruší.",
+        "needModifier": "Přidejte Control, Option nebo Command, jinak by se nahrávání spouštělo při běžném psaní.",
+        "taken": "Zkratka {{shortcut}} je už obsazená: „{{owner}}“. Stiskněte jinou kombinaci.",
+        "failed": "Zkratku se nepodařilo nastavit: {{error}}"
+      },
+      "microphone": {
+        "title": "Mikrofon",
+        "description": "„Jako v macOS“ se přepíná spolu se systémem, například na sluchátka.",
+        "system": "Jako v macOS"
+      },
+      "calls": {
+        "title": "Hovory",
+        "offer": "Nabízet nahrávání",
+        "offerNote": "Sleduje spuštění Zoomu, Meetu a dalších aplikací.",
+        "auto": "Začínat bez ptaní",
+        "autoNote": "Nahrávání se zapne samo, jakmile začne hovor."
+      },
+      "files": {
+        "title": "Soubory",
+        "folder": "Složka schůzek",
+        "folderNote": "Každá schůzka má vlastní složku: text, chat a zvuk.",
+        "choose": "Vybrat",
+        "format": "Formát",
+        "retention": "Uchovávat zvuk",
+        "retentionDescription": "Potom se zvuk smaže a text zůstane.",
+        "days7": "7 dní",
+        "days30": "30 dní",
+        "days90": "90 dní",
+        "never": "Vždy"
+      },
+      "speakers": {
+        "title": "Mluvčí",
+        "enable": "Rozlišovat mluvčí",
+        "enableDescription": "Váš mikrofon se označuje „Já“, ostatní „Mluvčí 1“, „Mluvčí 2“.",
+        "downloading": "Stahování: {{done}} z {{total}}",
+        "progress": "Stahování modelu",
+        "cancel": "Zrušit",
+        "delete": "Smazat",
+        "ready": "Model je na tomto počítači a připravený k použití.",
+        "missing": "Model není na tomto počítači. Dokud se nestáhne, text se ukládá bez mluvčích.",
+        "failed": "Stažení se nezdařilo: {{error}}",
+        "retry": "Zkusit znovu"
+      },
+      "summary": {
+        "title": "Shrnutí",
+        "enable": "Psát shrnutí",
+        "enableDescription": "Popizdim po každé nahrávce sám napíše poznámky. Přepis se odešle vybranému poskytovateli.",
+        "apiKeyDescription": "Společný se sekcí „Následné zpracování“.",
+        "modelDescription": "Seznam pochází od vybraného poskytovatele.",
+        "modelChoose": "Vyberte model",
+        "modelNeedsKey": "Nejdřív zadejte klíč API",
+        "modelLoading": "Načítání seznamu…",
+        "modelNotFound": "Poskytovatel takový model nemá.",
+        "modelFailed": "Seznam se nepodařilo získat: {{error}}",
+        "modelUse": "Použít „{{name}}“",
+        "prompt": "Systémový prompt"
+      },
+      "cabinet": {
+        "title": "Webový portál",
+        "enable": "Odesílat do portálu",
+        "enableDescription": "Po každé nahrávce se Popizdim zeptá, zda ji nahrát.",
+        "url": "Adresa portálu",
+        "key": "Tajný klíč",
+        "keyPlaceholder": "Klíč z portálu",
+        "author": "Vaše jméno",
+        "authorDescription": "Zobrazuje se v portálu a v dokumentech Google Docs.",
+        "authorPlaceholder": "Jméno",
+        "check": "Ověřit",
+        "checkHint": "Ověřte, že adresa a klíč fungují.",
+        "checking": "Ověřování spojení…",
+        "ok": "Portál odpovídá a klíč platí.",
+        "failed": "Připojení se nezdařilo: {{error}}",
+        "fillFirst": "Nejdřív vyplňte adresu a klíč."
+      },
+      "google": {
+        "account": "Účet Google",
+        "accountDescription": "Pro každou nahranou schůzku se vytvoří nový dokument.",
+        "connect": "Připojit",
+        "connecting": "Čeká se na přihlášení v prohlížeči…",
+        "disconnect": "Odpojit",
+        "connected": "Připojeno: {{email}}",
+        "unavailable": "Tato verze Popizdim nemá přihlášení přes Google.",
+        "failed": "Nepodařilo se: {{error}}"
+      }
     }
   },
   "footer": {
@@ -742,5 +861,196 @@
     "learnMore": "Jak to vyřešit",
     "recorderBlocked": "Zkratky teď nelze nahrát — Secure Input v macOS blokuje události kláves. Nejprve vyřešte upozornění na Secure Input.",
     "dismiss": "Zavřít"
+  },
+  "meetingPopup": {
+    "close": "Zavřít",
+    "downloads": "Stahování",
+    "actionFailed": "Nepodařilo se: {{error}}",
+    "ask": {
+      "title": "Nahrát schůzku do cloudu?",
+      "both": "Přepis půjde do portálu a Google Docs.",
+      "cabinet": "Přepis půjde do portálu.",
+      "google": "Přepis půjde do Google Docs.",
+      "bothWithSummary": "Přepis a shrnutí půjdou do portálu a Google Docs.",
+      "cabinetWithSummary": "Přepis a shrnutí půjdou do portálu.",
+      "googleWithSummary": "Přepis a shrnutí půjdou do Google Docs.",
+      "audioStays": "Zvuk zůstane na tomto Macu.",
+      "keep": "Nechat na Macu",
+      "upload": "Nahrát"
+    },
+    "lost": {
+      "systemTitle": "Ostatní není slyšet",
+      "systemText": "Nahrávání pokračuje, ale jen z vašeho mikrofonu. Popizdim se snaží obnovit zvuk Macu.",
+      "micTitle": "Není vás slyšet",
+      "micText": "Nahrávání pokračuje, ale jen zvuk Macu. Popizdim se snaží obnovit mikrofon.",
+      "check": "Ověřit přístup",
+      "ok": "Rozumím",
+      "granted": "Přístup je povolen.",
+      "denied": "Přístup chybí. Zapněte ho pro Popizdim: Nastavení systému → Soukromí a zabezpečení."
+    },
+    "done": {
+      "title": "Přepis je hotový",
+      "saved": "Soubor je ve složce „{{folder}}“.",
+      "savedAndUploaded": "Soubor je ve složce „{{folder}}“ a byl nahrán do cloudu.",
+      "reveal": "Zobrazit ve Finderu",
+      "open": "Otevřít"
+    },
+    "uploadFailed": {
+      "title": "Nahrání se nezdařilo",
+      "text": "Soubor je uložený ve složce „{{folder}}“. Popizdim to zkusí znovu, až bude internet.",
+      "retry": "Zkusit hned"
+    },
+    "failed": {
+      "title": "Chyba nahrávání schůzky",
+      "text": "Podrobnosti jsou v protokolu Popizdim."
+    },
+    "call": {
+      "title": "Zdá se, že začala schůzka",
+      "app": "{{app}} používá mikrofon",
+      "decline": "Nenahrávat",
+      "record": "Nahrávat"
+    }
+  },
+  "meetingWindow": {
+    "label": "Okno schůzky",
+    "untitled": "Nová schůzka",
+    "titleLabel": "Název schůzky",
+    "show": "Co zobrazit",
+    "notes": "Poznámky",
+    "transcript": "Přepis",
+    "stop": "Zastavit nahrávání",
+    "resume": "Pokračovat v nahrávání",
+    "otherRecording": "Nejdřív zastavte probíhající nahrávání",
+    "create": "Vytvořit poznámky",
+    "update": "Aktualizovat poznámky",
+    "processing": "Zpřesňujeme text…",
+    "saved": "Uloženo",
+    "notesPlaceholder": "Pište poznámky. „# “ je nadpis, „- “ seznam",
+    "writing": "Píšu poznámky…",
+    "halt": "Zastavit",
+    "toEnd": "K poslední větě",
+    "silent": "V této nahrávce nikdo nemluví.",
+    "processingFailed": "Nahrávku se nepodařilo zpracovat. {{error}}",
+    "gone": "Schůzka byla smazána.",
+    "resumedAt": "Nahrávání pokračovalo v {{time}}",
+    "resumed": "Nahrávání pokračovalo {{when}}",
+    "me": "Já",
+    "other": "Druhá strana",
+    "speaker": "Mluvčí {{number}}",
+    "rename": "Přejmenovat",
+    "speakerName": "Jméno mluvčího",
+    "renamed": "„{{before}}“ je teď v celé schůzce „{{after}}“",
+    "restore": "Vrátit",
+    "live": {
+      "listening": "Posloucháme. Text se objeví, až někdo promluví.",
+      "loading": "Připravujeme rozpoznávání. Nahrávání už běží.",
+      "noModel": "Nahrávání běží. Abyste text viděli hned, potřebujete model GigaAM v4.",
+      "download": "Stáhnout model",
+      "downloading": "Stahování: {{percent}} %",
+      "downloadFailed": "Model se nepodařilo stáhnout.",
+      "modelReady": "Model GigaAM v4 je stažený.",
+      "failed": "Nahrávání běží, ale text nejde zobrazit hned. Objeví se po zastavení."
+    },
+    "failed": {
+      "title": "Model neodpověděl",
+      "text": "Přepis a vše, co je už napsané, jsou uložené. Zkuste to znovu nebo vyberte jiný model.",
+      "retry": "Zkusit znovu"
+    },
+    "key": {
+      "title": "Je potřeba klíč API {{provider}}",
+      "text": "Bez něj Popizdim poznámky nenapíše. Přepis i vaše poznámky už jsou uložené na tomto Macu.",
+      "chat": "Přidejte ho v nastavení nebo vyberte jiný model.",
+      "open": "Otevřít nastavení"
+    },
+    "model": {
+      "label": "Model: {{name}}",
+      "choose": "Vyberte model",
+      "text": "Píše poznámky a odpovídá v chatu.",
+      "find": "Najít model",
+      "none": "Poskytovatel neposlal seznam modelů."
+    },
+    "cloud": {
+      "upload": "Nahrát do cloudu",
+      "update": "Aktualizovat v cloudu",
+      "busy": "Nahrávání do cloudu…",
+      "done": "Nahráno",
+      "open": "Otevřít ve webovém portálu",
+      "notUploaded": "Není nahráno. Nahrát do cloudu",
+      "doneOpen": "Nahráno. Otevřít ve webovém portálu",
+      "failed": "Nahrání se nezdařilo. Zkusit znovu",
+      "updateShort": "Aktualizovat",
+      "cabinet": "Portál",
+      "google": "Google Docs",
+      "copyLink": "Kopírovat odkaz: {{name}}",
+      "linkCopied": "Odkaz zkopírován",
+      "linkNotCopied": "Odkaz se nepodařilo zkopírovat",
+      "onlyYou": "Zatím se otevře jen vám",
+      "afterSignIn": "Otevře se po přihlášení do webového portálu",
+      "copyGoogle": "Kopírovat odkaz na Google Docs"
+    },
+    "menu": {
+      "label": "Akce se schůzkou",
+      "again": "Přepsat poznámky",
+      "markdown": "Kopírovat jako Markdown",
+      "finder": "Zobrazit ve Finderu",
+      "delete": "Smazat schůzku",
+      "deleted": "Složka schůzky je v koši",
+      "deletedCabinet": "Složka schůzky je v koši. Kopie ve webovém portálu zůstala",
+      "notesCopied": "Poznámky zkopírovány",
+      "copyFailed": "Text se nepodařilo zkopírovat"
+    },
+    "place": {
+      "personal": "Osobní",
+      "team": "Tým",
+      "label": "Kde uchovávat: {{place}}",
+      "find": "Najít kategorii",
+      "missing": "Taková kategorie není.",
+      "add": "Nová kategorie",
+      "name": "Název",
+      "nameLabel": "Název kategorie",
+      "where": "Kde vytvořit",
+      "forTeam": "Pro schůzky týmu.",
+      "forYou": "Vidíte ji jen vy.",
+      "create": "Vytvořit",
+      "move": "Přesunout…",
+      "moved": "Schůzka je teď zde: {{place}}",
+      "remove": "Smazat kategorii „{{name}}“",
+      "keep": "Nemazat",
+      "confirmRemove": "Ano, smazat „{{name}}“",
+      "removed": "Kategorie „{{name}}“ smazána. Její schůzky jsou v sekci „{{place}}“"
+    },
+    "chat": {
+      "section": "Dotazy ke schůzce",
+      "title": "Chat",
+      "log": "Chat o schůzce",
+      "ask": "Zeptejte se na schůzku",
+      "new": "Nový chat",
+      "started": "Začal nový chat",
+      "bigger": "Zvětšit chat",
+      "smaller": "Zmenšit chat",
+      "collapse": "Sbalit chat",
+      "quickLetter": "Napiš e-mail se shrnutím",
+      "quickTasks": "Vypiš moje úkoly",
+      "quickDetails": "Rozepiš poznámky podrobněji",
+      "thinking": "Přemýšlím…",
+      "known": "Znám rozhovor do {{time}}",
+      "failed": "Model neodpověděl. Dotaz zůstal uložený.",
+      "copy": "Kopírovat",
+      "copied": "Odpověď zkopírována",
+      "insert": "Vložit do poznámek",
+      "inserted": "Odpověď vložena na konec poznámek",
+      "undo": "Vrátit",
+      "wait": "Počkejte, až model poznámky dopíše",
+      "send": "Odeslat",
+      "halt": "Zastavit odpověď",
+      "voice": "Zeptat se hlasem",
+      "recognizing": "Rozpoznávám…",
+      "cancel": "Zrušit",
+      "unheard": "Nic není slyšet. Zkuste to znovu.",
+      "goesTo": "Dotaz, poznámky a přepis se odešlou službě {{provider}}.",
+      "staysHere": "Dotaz, poznámky a přepis zůstanou na tomto Macu.",
+      "voiceCloud": "Hlas rozpoznává cloudový model pro diktování.",
+      "duringRecording": "Dotaz se do přepisu nedostane. Ostatní vás uslyší, pokud máte v hovoru zapnutý mikrofon."
+    }
   }
 }

@@ -23,6 +23,7 @@
 use crate::managers::history::{HistoryEntry, HistoryManager};
 use crate::managers::model::ModelManager;
 use crate::managers::transcription::TranscriptionManager;
+use crate::meeting::{strings::Lang, Dot};
 use crate::settings;
 use crate::tray_i18n::{get_tray_translations, TrayStrings};
 use log::{debug, error, info, trace, warn};
@@ -70,6 +71,31 @@ impl TrayProgress {
     }
 }
 
+/// What the tray shows about meeting recording.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct TrayMeeting {
+    /// The main switch; without it the tray says nothing about meetings.
+    pub enabled: bool,
+    pub recording: bool,
+    pub processing: bool,
+    pub can_upload_last: bool,
+    /// `(id, title)` of the last meetings, newest first.
+    pub recent: Vec<(String, String)>,
+    pub dot: Option<Dot>,
+    /// Length of the running recording.
+    pub minutes: Option<u32>,
+}
+
+/// The meeting lines of the menu.
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct MeetingMenu {
+    recording: bool,
+    processing: bool,
+    can_upload_last: bool,
+    recent: Vec<(String, String)>,
+    accelerator: Option<String>,
+}
+
 /// Everything the tray *menu* (and tooltip) depends on. When two snapshots
 /// compare equal the menu is not rebuilt.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -89,6 +115,8 @@ struct MenuInputs {
     /// `(id, name)` of the post-processing prompts, in settings order.
     post_process_prompts: Vec<(String, String)>,
     post_process_selected_prompt_id: Option<String>,
+    /// `None` while meeting recording is off.
+    meeting: Option<MeetingMenu>,
 }
 
 /// Complete description of what the tray should look like.
@@ -98,24 +126,46 @@ struct TrayDesired {
     menu: MenuInputs,
     /// Kept out of [`MenuInputs`] so progress ticks never rebuild the menu.
     progress: Option<TrayProgress>,
+    dot: Option<Dot>,
+    /// Length of the meeting being recorded, shown when there is no progress.
+    meeting_minutes: Option<u32>,
 }
+
+impl TrayDesired {
+    /// Text next to the icon.
+    fn title(&self) -> String {
+        match (self.progress, self.meeting_minutes) {
+            (Some(progress), _) => progress.label(),
+            (None, Some(minutes)) => format!("{}:{:02}", minutes / 60, minutes % 60),
+            (None, None) => String::new(),
+        }
+    }
+}
+
+/// An icon as displayed: the file and, for a coloured dot, whether the menu
+/// bar is dark.
+type ShownIcon = (&'static str, Option<(Dot, bool)>);
 
 struct TrayInner {
     /// Intent set by [`set_tray_state`].
     icon_state: TrayIconState,
     /// Intent set by [`set_tray_progress`].
     progress: Option<TrayProgress>,
+    /// Intent set by [`set_meeting`].
+    meeting: TrayMeeting,
     /// Latest computed snapshot, waiting to be (or just) applied.
     desired: Option<TrayDesired>,
     /// Icon the native tray currently shows. Only updated when `set_icon`
     /// succeeds, so a failed update is retried on the next sync.
-    applied_icon: Option<&'static str>,
+    applied_icon: Option<ShownIcon>,
     /// Inputs the native menu was last successfully built from. The tooltip
     /// is derived from the same inputs and set best-effort alongside the menu;
     /// it is not tracked separately.
     applied_menu: Option<MenuInputs>,
-    /// Progress the native title/tooltip currently show.
+    /// Progress the native tooltip currently shows.
     applied_progress: Option<TrayProgress>,
+    /// Text next to the icon.
+    applied_title: String,
     /// An apply is scheduled on the main thread.
     pending: bool,
     /// Decoded icons by resource path so the main thread never touches disk.
@@ -135,10 +185,12 @@ impl TrayState {
         Self(Mutex::new(TrayInner {
             icon_state: TrayIconState::Idle,
             progress: None,
+            meeting: TrayMeeting::default(),
             desired: None,
             applied_icon: None,
             applied_menu: None,
             applied_progress: None,
+            applied_title: String::new(),
             pending: false,
             icons: HashMap::new(),
             next_seq: 0,
@@ -261,6 +313,11 @@ pub fn set_tray_progress(app: &AppHandle, progress: Option<TrayProgress>) {
     sync_tray_with(app, |inner| inner.progress = progress);
 }
 
+/// Shows the state of meeting recording: dot, time and menu lines.
+pub fn set_meeting(app: &AppHandle, meeting: TrayMeeting) {
+    sync_tray_with(app, |inner| inner.meeting = meeting);
+}
+
 /// Re-syncs the tray after something other than the recording state changed
 /// (theme, Secure Input warning). The recording state itself is preserved.
 pub fn refresh_tray_icon(app: &AppHandle) {
@@ -291,11 +348,16 @@ fn sync_tray_with(app: &AppHandle, update: impl FnOnce(&mut TrayInner)) {
 
     // Record intent and claim a sequence number in one critical section, so
     // sequence order == the order in which state changes were requested.
-    let (seq, icon_state, progress) = {
+    let (seq, icon_state, progress, meeting) = {
         let mut inner = state.lock();
         update(&mut inner);
         inner.next_seq += 1;
-        (inner.next_seq, inner.icon_state, inner.progress)
+        (
+            inner.next_seq,
+            inner.icon_state,
+            inner.progress,
+            inner.meeting.clone(),
+        )
     };
 
     // Tray not built yet (early secure-input monitor callbacks). The intent
@@ -304,7 +366,7 @@ fn sync_tray_with(app: &AppHandle, update: impl FnOnce(&mut TrayInner)) {
         return;
     }
 
-    let desired = compute_desired(app, icon_state, progress);
+    let desired = compute_desired(app, icon_state, progress, meeting);
 
     // Decode the icon off the main thread, once per path, outside the lock.
     let needs_icon = !state.lock().icons.contains_key(desired.icon_path);
@@ -355,7 +417,9 @@ fn compute_desired(
     app: &AppHandle,
     icon_state: TrayIconState,
     progress: Option<TrayProgress>,
+    meeting: TrayMeeting,
 ) -> TrayDesired {
+    let (dot, meeting_minutes) = (meeting.dot, meeting.minutes);
     let settings = settings::get_settings(app);
     let theme = get_current_theme(app);
     let warning = crate::secure_input::tray_warning_active(app);
@@ -391,8 +455,20 @@ fn compute_desired(
                 .map(|p| (p.id.clone(), p.name.clone()))
                 .collect(),
             post_process_selected_prompt_id: settings.post_process_selected_prompt_id,
+            meeting: meeting.enabled.then(|| MeetingMenu {
+                recording: meeting.recording,
+                processing: meeting.processing,
+                can_upload_last: meeting.can_upload_last,
+                recent: meeting.recent,
+                accelerator: settings
+                    .bindings
+                    .get(settings::MEETING_BINDING_ID)
+                    .and_then(|b| binding_accelerator(&b.current_binding)),
+            }),
         },
         progress,
+        dot,
+        meeting_minutes,
     }
 }
 
@@ -468,21 +544,35 @@ fn apply_on_main(app: &AppHandle) {
     };
 
     let started = Instant::now();
-    let (desired, icon, icon_changed, menu_changed, progress_changed) = {
+    let menu_bar_dark = menu_bar_is_dark(app, &tray);
+    let (desired, icon, shown_icon, icon_changed, menu_changed, progress_changed, title_changed) = {
         let mut inner = state.lock();
         inner.pending = false;
         let Some(desired) = inner.desired.clone() else {
             return;
         };
-        let icon_changed = inner.applied_icon != Some(desired.icon_path);
+        let shown_icon: ShownIcon = (
+            desired.icon_path,
+            desired.dot.map(|dot| (dot, menu_bar_dark)),
+        );
+        let icon_changed = inner.applied_icon != Some(shown_icon);
         let menu_changed = inner.applied_menu.as_ref() != Some(&desired.menu);
         let progress_changed = inner.applied_progress != desired.progress;
-        if !icon_changed && !menu_changed && !progress_changed {
+        let title_changed = inner.applied_title != desired.title();
+        if !icon_changed && !menu_changed && !progress_changed && !title_changed {
             trace!("tray apply: nothing changed");
             return;
         }
         let icon = inner.icons.get(desired.icon_path).cloned();
-        (desired, icon, icon_changed, menu_changed, progress_changed)
+        (
+            desired,
+            icon,
+            shown_icon,
+            icon_changed,
+            menu_changed,
+            progress_changed,
+            title_changed,
+        )
     };
 
     // Each part is recorded as applied only if its native call succeeded, so a
@@ -491,10 +581,20 @@ fn apply_on_main(app: &AppHandle) {
     let mut icon_ok = false;
     if icon_changed {
         match icon {
-            Some(image) => match tray.set_icon_with_as_template(Some(image), true) {
-                Ok(()) => icon_ok = true,
-                Err(err) => error!("Failed to update tray icon '{}': {err}", desired.icon_path),
-            },
+            Some(image) => {
+                // macOS paints templates in one colour, so a coloured dot
+                // needs an ordinary image in the menu bar's own colour.
+                let (image, template) = match shown_icon.1 {
+                    Some((dot, dark)) => (with_dot(&image, dot, dark), false),
+                    None => (image, true),
+                };
+                match tray.set_icon_with_as_template(Some(image), template) {
+                    Ok(()) => icon_ok = true,
+                    Err(err) => {
+                        error!("Failed to update tray icon '{}': {err}", desired.icon_path)
+                    }
+                }
+            }
             None => error!("Tray icon '{}' is not loaded", desired.icon_path),
         }
     }
@@ -521,14 +621,10 @@ fn apply_on_main(app: &AppHandle) {
             error!("Failed to set tray tooltip: {err}");
         }
     }
-    if progress_changed {
+    if title_changed {
         // An empty title, not `None`: tray-icon's macOS backend ignores `None`
-        // and would leave the last percentage next to the icon.
-        let title = desired
-            .progress
-            .map(TrayProgress::label)
-            .unwrap_or_default();
-        if let Err(err) = tray.set_title(Some(title)) {
+        // and would leave the last text next to the icon.
+        if let Err(err) = tray.set_title(Some(desired.title())) {
             debug!("Failed to set tray title: {err}");
         }
     }
@@ -536,12 +632,13 @@ fn apply_on_main(app: &AppHandle) {
     {
         let mut inner = state.lock();
         if icon_ok {
-            inner.applied_icon = Some(desired.icon_path);
+            inner.applied_icon = Some(shown_icon);
         }
         if menu_ok {
             inner.applied_menu = Some(desired.menu.clone());
         }
         inner.applied_progress = desired.progress;
+        inner.applied_title = desired.title();
     }
 
     debug!(
@@ -555,6 +652,61 @@ fn apply_on_main(app: &AppHandle) {
         desired.menu.busy,
         started.elapsed()
     );
+}
+
+/// Whether the menu bar around the icon is dark. It follows the wallpaper, not
+/// only the system theme, so the status item itself is asked.
+#[cfg(target_os = "macos")]
+fn menu_bar_is_dark(_app: &AppHandle, tray: &TrayIcon) -> bool {
+    use objc2_app_kit::NSAppearanceCustomization;
+    tray.with_inner_tray_icon(|inner| {
+        let main_thread = objc2::MainThreadMarker::new()?;
+        let button = inner.ns_status_item()?.button(main_thread)?;
+        // NSAppearanceNameDarkAqua, …VibrantDark and the high-contrast ones.
+        let name = button.effectiveAppearance().name();
+        Some(name.to_string().contains("Dark"))
+    })
+    .ok()
+    .flatten()
+    .unwrap_or(true)
+}
+
+#[cfg(not(target_os = "macos"))]
+fn menu_bar_is_dark(app: &AppHandle, _tray: &TrayIcon) -> bool {
+    get_current_theme(app) != AppTheme::Light
+}
+
+/// The icon's shape in white or black with a coloured dot in its lower right
+/// corner, separated by a transparent ring.
+fn with_dot(icon: &Image<'_>, dot: Dot, dark: bool) -> Image<'static> {
+    let colour = match dot {
+        Dot::Recording => [0x30, 0xd1, 0x58],
+        Dot::Processing => [0xff, 0x9f, 0x0a],
+        Dot::Problem => [0xff, 0x45, 0x3a],
+    };
+    let ink = if dark { 0xff } else { 0x00 };
+    let (width, height) = (icon.width(), icon.height());
+    let side = width.min(height) as f32;
+    let radius = side * 0.2;
+    let gap = side * 0.07;
+    let (cx, cy) = (width as f32 - radius, height as f32 - radius);
+    let mut rgba = Vec::with_capacity(icon.rgba().len());
+    for (i, pixel) in icon.rgba().as_chunks::<4>().0.iter().enumerate() {
+        let x = (i as u32 % width) as f32 + 0.5;
+        let y = (i as u32 / width) as f32 + 0.5;
+        let distance = (x - cx).hypot(y - cy);
+        // Share of the pixel inside a circle, for smooth edges.
+        let inside = |r: f32| (r - distance + 0.5).clamp(0.0, 1.0);
+        let dot_share = inside(radius);
+        if dot_share > 0.0 {
+            rgba.extend_from_slice(&colour);
+            rgba.push((dot_share * 255.0).round() as u8);
+        } else {
+            rgba.extend_from_slice(&[ink; 3]);
+            rgba.push((f32::from(pixel[3]) * (1.0 - inside(radius + gap))).round() as u8);
+        }
+    }
+    Image::new_owned(rgba, width, height)
 }
 
 fn load_tray_icon(resolved_icon_path: tauri::Result<PathBuf>) -> tauri::Result<Image<'static>> {
@@ -768,6 +920,59 @@ fn build_menu(app: &AppHandle, inputs: &MenuInputs) -> tauri::Result<Menu<tauri:
         menu.remove(&check_updates_i)?;
     }
 
+    // Meetings come first, in both layouts.
+    if let Some(meeting) = &inputs.meeting {
+        let lang = Lang::of(&inputs.locale);
+        let mut at = 2;
+        let label = if meeting.recording {
+            lang.stop()
+        } else {
+            lang.start()
+        };
+        let toggle = MenuItem::with_id(app, "meeting", label, true, meeting.accelerator.as_deref())
+            .or_else(|_| MenuItem::with_id(app, "meeting", label, true, None::<&str>))?;
+        if meeting.recording {
+            let show = MenuItem::with_id(
+                app,
+                "meeting_window",
+                lang.show_window(),
+                true,
+                None::<&str>,
+            )?;
+            menu.insert(&show, at)?;
+            at += 1;
+        }
+        menu.insert(&toggle, at)?;
+        if meeting.processing {
+            at += 1;
+            menu.insert(
+                &MenuItem::with_id(
+                    app,
+                    "meeting_processing",
+                    lang.processing(),
+                    false,
+                    None::<&str>,
+                )?,
+                at,
+            )?;
+        }
+        if meeting.can_upload_last {
+            at += 1;
+            menu.insert(
+                &MenuItem::with_id(
+                    app,
+                    "meeting_upload",
+                    lang.upload_last(),
+                    true,
+                    None::<&str>,
+                )?,
+                at,
+            )?;
+        }
+        menu.insert(&build_recent_meetings_submenu(app, meeting, lang)?, at + 1)?;
+        menu.insert(&separator()?, at + 2)?;
+    }
+
     // Both layouts start with [version, separator, ...]; slot the warning in
     // right below the version line so it's the first actionable thing seen.
     if let Some(warning_item) = secure_input_warning {
@@ -776,6 +981,53 @@ fn build_menu(app: &AppHandle, inputs: &MenuInputs) -> tauri::Result<Menu<tauri:
     }
 
     Ok(menu)
+}
+
+/// "Recent meetings": the last ones, and the way to all of them.
+fn build_recent_meetings_submenu(
+    app: &AppHandle,
+    meeting: &MeetingMenu,
+    lang: Lang,
+) -> tauri::Result<Submenu<tauri::Wry>> {
+    let submenu = Submenu::with_id(app, "meeting_recent", lang.recent(), true)?;
+    for (id, title) in &meeting.recent {
+        submenu.append(&MenuItem::with_id(
+            app,
+            format!("meeting_open:{id}"),
+            menu_text(title),
+            true,
+            None::<&str>,
+        )?)?;
+    }
+    if meeting.recent.is_empty() {
+        submenu.append(&MenuItem::with_id(
+            app,
+            "meeting_none",
+            lang.no_meetings(),
+            false,
+            None::<&str>,
+        )?)?;
+    }
+    submenu.append(&PredefinedMenuItem::separator(app)?)?;
+    submenu.append(&MenuItem::with_id(
+        app,
+        "meeting_all",
+        lang.all_meetings(),
+        true,
+        None::<&str>,
+    )?)?;
+    Ok(submenu)
+}
+
+/// A title as a menu shows it: not too wide, and with its `&` (which marks an
+/// access key otherwise).
+fn menu_text(title: &str) -> String {
+    const MAX: usize = 48;
+    let mut text: String = title.chars().take(MAX).collect();
+    if title.chars().count() > MAX {
+        text.push('…');
+    }
+    text.replace('&', "&&")
 }
 
 /// The prompt the "Post-processing" dropdown shows as active: `None` when
@@ -903,9 +1155,12 @@ pub fn copy_last_transcript(app: &AppHandle) {
 mod tests {
     use super::{
         active_post_process_prompt, binding_accelerator, last_transcript_text, load_tray_icon,
-        tooltip_text, version_label, MenuInputs, TrayDesired, TrayIconState, TrayProgress,
+        tooltip_text, version_label, with_dot, MenuInputs, TrayDesired, TrayIconState,
+        TrayProgress,
     };
     use crate::managers::history::HistoryEntry;
+    use crate::meeting::Dot;
+    use tauri::image::Image;
 
     fn build_entry(transcription: &str, post_processed: Option<&str>) -> HistoryEntry {
         HistoryEntry {
@@ -934,7 +1189,43 @@ mod tests {
             post_process_enabled: false,
             post_process_prompts: vec![("polite".to_string(), "Polite".to_string())],
             post_process_selected_prompt_id: None,
+            meeting: None,
         }
+    }
+
+    #[test]
+    fn the_title_shows_hours_and_minutes_of_a_meeting() {
+        let mut desired = TrayDesired {
+            icon_path: "resources/tray_idle.png",
+            menu: inputs(false),
+            progress: None,
+            dot: Some(Dot::Recording),
+            meeting_minutes: Some(42),
+        };
+        assert_eq!(desired.title(), "0:42");
+        desired.meeting_minutes = Some(125);
+        assert_eq!(desired.title(), "2:05");
+        desired.progress = Some(TrayProgress::Percent(7));
+        assert_eq!(desired.title(), "7%");
+        desired.progress = None;
+        desired.meeting_minutes = None;
+        assert_eq!(desired.title(), "");
+    }
+
+    #[test]
+    fn the_dot_is_coloured_and_the_icon_follows_the_menu_bar() {
+        let icon = Image::new_owned([0, 0, 0, 255].repeat(44 * 44), 44, 44);
+        let pixel =
+            |image: &Image, x: usize, y: usize| image.rgba()[(y * 44 + x) * 4..][..4].to_vec();
+        let dark = with_dot(&icon, Dot::Problem, true);
+        assert_eq!(pixel(&dark, 2, 2), [255, 255, 255, 255]);
+        assert_eq!(pixel(&dark, 35, 35), [0xff, 0x45, 0x3a, 255]);
+        // The ring between them is empty.
+        assert_eq!(pixel(&dark, 35, 25)[3], 0);
+        assert_eq!(
+            pixel(&with_dot(&icon, Dot::Recording, false), 2, 2),
+            [0, 0, 0, 255]
+        );
     }
 
     #[test]
@@ -998,11 +1289,15 @@ mod tests {
             icon_path: "resources/tray_recording.png",
             menu: inputs(TrayIconState::Recording.is_busy()),
             progress: None,
+            dot: None,
+            meeting_minutes: None,
         };
         let transcribing = TrayDesired {
             icon_path: "resources/tray_transcribing.png",
             menu: inputs(TrayIconState::Transcribing.is_busy()),
             progress: None,
+            dot: None,
+            meeting_minutes: None,
         };
         assert_ne!(recording.icon_path, transcribing.icon_path);
         assert_eq!(recording.menu, transcribing.menu);
@@ -1050,6 +1345,13 @@ mod tests {
         assert_eq!(active_post_process_prompt(&menu), None);
         menu.post_process_selected_prompt_id = None;
         assert_eq!(active_post_process_prompt(&menu), None);
+    }
+
+    #[test]
+    fn long_titles_fit_into_the_menu() {
+        assert_eq!(super::menu_text("Цены & сроки"), "Цены && сроки");
+        let long = super::menu_text(&"щ".repeat(80));
+        assert!(long.ends_with('…') && long.chars().count() == 49);
     }
 
     #[test]

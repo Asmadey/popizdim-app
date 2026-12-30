@@ -5,7 +5,8 @@ interface SettingContainerProps {
   title: string;
   description: string;
   children: React.ReactNode;
-  descriptionMode?: "inline" | "tooltip";
+  /** "note" is a quiet line under the title that is always visible. */
+  descriptionMode?: "inline" | "tooltip" | "note";
   grouped?: boolean;
   layout?: "horizontal" | "stacked";
   disabled?: boolean;
@@ -182,7 +183,9 @@ export const SettingContainer: React.FC<SettingContainerProps> = ({
         <h3 className={`text-sm font-medium ${disabled ? "opacity-50" : ""}`}>
           {title}
         </h3>
-        <p className={`text-sm ${disabled ? "opacity-50" : ""}`}>
+        <p
+          className={`${descriptionMode === "note" ? "mt-px text-xs leading-[1.45] text-text/65" : "text-sm"} ${disabled ? "opacity-50" : ""}`}
+        >
           {description}
         </p>
       </div>

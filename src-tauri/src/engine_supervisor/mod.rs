@@ -27,6 +27,10 @@ mod protocol;
 mod supervisor;
 mod worker;
 
+#[cfg(not(test))]
+pub(crate) use supervisor::worker_exe;
+pub(crate) use worker::take_stdout_for_protocol;
+
 pub use protocol::{DeviceInfo, DeviceSelector, LoadedInfo};
 pub use supervisor::{
     EngineError, EngineSupervisor, Finalized, LoadSpec, StreamHandle, StreamProgress, Unloading,

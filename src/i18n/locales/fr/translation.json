@@ -9,7 +9,7 @@
     "processingFile": "Traitement du fichier",
     "speakerLabel": "Intervenant {{n}}",
     "diarizationPromptTitle": "Identification des intervenants",
-    "diarizationPromptBody": "Pour indiquer qui parle, Popizdim a besoin d'un modèle de reconnaissance des intervenants ({{size}} Mo). Il est téléchargé une seule fois et fonctionne sur ce Mac. Le télécharger maintenant ?\n\nVous pouvez désactiver l'identification des intervenants dans Réglages → Avancé.",
+    "diarizationPromptBody": "Pour indiquer qui parle, Popizdim a besoin d'un modèle de reconnaissance des intervenants ({{size}} Mo). Il est téléchargé une seule fois et fonctionne sur cet ordinateur. Le télécharger maintenant ?\n\nVous pouvez désactiver l'identification des intervenants dans Réglages → Avancé.",
     "diarizationPromptDownload": "Télécharger",
     "diarizationPromptSkip": "Sans identification",
     "copyLastTranscript": "Copier la dernière transcription",
@@ -29,7 +29,8 @@
     "postProcessing": "Post-traitement",
     "history": "Historique",
     "debug": "Débogage",
-    "about": "À propos"
+    "about": "À propos",
+    "meetings": "Réunions"
   },
   "onboarding": {
     "subtitle": "Pour commencer, choisissez un modèle de transcription",
@@ -129,6 +130,11 @@
       "errors": {
         "checkFailed": "Échec de la vérification des autorisations. Veuillez réessayer.",
         "requestFailed": "Échec de la demande d'autorisation. Veuillez réessayer."
+      },
+      "systemAudio": {
+        "title": "Son du Mac",
+        "description": "Pour enregistrer les autres participants des réunions. Vous pouvez passer cette étape.",
+        "denied": "Accès non accordé. Vous pourrez l'activer plus tard dans Réglages Système."
       }
     }
   },
@@ -403,8 +409,10 @@
         "title": "Backend de détection vocale",
         "description": "Choisissez le détecteur utilisé pour filtrer le silence. Earshot est expérimental ; revenez à Silero si la parole est coupée ou si le bruit est conservé.",
         "options": {
+          "auto": "Automatique",
           "silero": "Silero",
-          "earshot": "Earshot"
+          "earshot": "Earshot",
+          "gigaam": "GigaAM VAD"
         }
       },
       "fillerWordRemoval": {
@@ -413,14 +421,7 @@
       },
       "diarization": {
         "title": "Identification des intervenants dans les fichiers",
-        "description": "Lors de la transcription d'un enregistrement depuis la barre des menus, indique qui parle : « [00:01:23] Intervenant 1: … ». Fonctionne sur ce Mac ; le modèle ({{size}} Mo) est téléchargé une seule fois.",
-        "ready": "Modèle des intervenants téléchargé",
-        "missing": "Modèle des intervenants non téléchargé",
-        "download": "Télécharger",
-        "downloading": "Téléchargement… {{percent}} %",
-        "delete": "Supprimer",
-        "unsupported": "Disponible uniquement sur macOS",
-        "failed": "Échec du téléchargement : {{error}}"
+        "description": "Lors de la transcription d'un enregistrement depuis la barre des menus, indique qui parle : « [00:01:23] Intervenant 1: … ». Fonctionne sur cet ordinateur ; le modèle est téléchargé une seule fois."
       },
       "chineseScript": {
         "title": "Écriture chinoise",
@@ -663,6 +664,124 @@
         "label": "Afficher les nouveautés",
         "description": "Afficher les notes de version après les mises à jour de Popizdim"
       }
+    },
+    "meetings": {
+      "tabs": {
+        "list": "Réunions",
+        "settings": "Réglages"
+      },
+      "list": {
+        "search": "Rechercher dans les titres et le texte",
+        "searchLabel": "Rechercher des réunions",
+        "all": "Toutes les réunions",
+        "untitled": "Réunion du {{when}}",
+        "underMinute": "moins d'une minute",
+        "live": "Enregistrement en cours",
+        "edits": "Nouvelles modifications",
+        "failed": "Impossible de traiter l'enregistrement",
+        "actions": "Actions : {{name}}",
+        "emptyTitle": "Aucune réunion pour l'instant",
+        "emptyText": "Cliquez sur l'icône Popizdim dans la barre des menus et choisissez « Record Meeting ».",
+        "emptyOff": "Activez d'abord l'enregistrement des réunions dans les réglages.",
+        "notFound": "Aucun résultat pour « {{query}} ».",
+        "emptyCategory": "Aucune réunion ici.",
+        "showAll": "Afficher toutes les réunions",
+        "filter": "Afficher : {{place}}"
+      },
+      "title": "Enregistrer les réunions",
+      "description": "Enregistre votre micro et le son du Mac. Le bouton d'enregistrement est dans le menu de la barre des menus.",
+      "recording": "Enregistrement",
+      "saveFailed": "Impossible d'enregistrer le réglage",
+      "shortcut": {
+        "title": "Raccourci",
+        "description": "Démarre et termine l'enregistrement d'une réunion.",
+        "set": "Définir",
+        "clear": "Effacer",
+        "press": "Appuyez sur les touches…",
+        "hint": "Maintenez Control, Option ou Command et appuyez sur une touche. Esc annule.",
+        "needModifier": "Ajoutez Control, Option ou Command, sinon l'enregistrement démarrerait pendant la saisie.",
+        "taken": "{{shortcut}} est déjà pris : « {{owner}} ». Essayez une autre combinaison.",
+        "failed": "Impossible de définir le raccourci : {{error}}"
+      },
+      "microphone": {
+        "title": "Micro",
+        "description": "« Comme dans macOS » suit le système, par exemple vers vos écouteurs.",
+        "system": "Comme dans macOS"
+      },
+      "calls": {
+        "title": "Appels",
+        "offer": "Proposer d'enregistrer",
+        "offerNote": "Détecte le lancement de Zoom, Meet et d'autres apps.",
+        "auto": "Démarrer sans demander",
+        "autoNote": "L'enregistrement se lance tout seul dès qu'un appel commence."
+      },
+      "files": {
+        "title": "Fichiers",
+        "folder": "Dossier des réunions",
+        "folderNote": "Chaque réunion a son propre dossier : texte, chat et audio.",
+        "choose": "Choisir",
+        "format": "Format",
+        "retention": "Conserver l'audio",
+        "retentionDescription": "Ensuite, l'audio est supprimé et le texte reste.",
+        "days7": "7 jours",
+        "days30": "30 jours",
+        "days90": "90 jours",
+        "never": "Toujours"
+      },
+      "speakers": {
+        "title": "Intervenants",
+        "enable": "Séparer les intervenants",
+        "enableDescription": "Votre micro est noté « Moi », les autres « Intervenant 1 », « Intervenant 2 ».",
+        "downloading": "Téléchargement : {{done}} sur {{total}}",
+        "progress": "Téléchargement du modèle",
+        "cancel": "Annuler",
+        "delete": "Supprimer",
+        "ready": "Le modèle est sur cet ordinateur et prêt à l'emploi.",
+        "missing": "Le modèle n'est pas sur cet ordinateur. En attendant, le texte est enregistré sans intervenants.",
+        "failed": "Échec du téléchargement : {{error}}",
+        "retry": "Réessayer"
+      },
+      "summary": {
+        "title": "Résumé",
+        "enable": "Rédiger un résumé",
+        "enableDescription": "Popizdim rédige lui-même des notes après chaque enregistrement. La transcription est envoyée au fournisseur choisi.",
+        "apiKeyDescription": "Partagée avec la section « Post-traitement ».",
+        "modelDescription": "La liste vient du fournisseur choisi.",
+        "modelChoose": "Choisir un modèle",
+        "modelNeedsKey": "Saisissez d'abord une clé API",
+        "modelLoading": "Chargement de la liste…",
+        "modelNotFound": "Le fournisseur n'a pas ce modèle.",
+        "modelFailed": "Impossible d'obtenir la liste : {{error}}",
+        "modelUse": "Utiliser « {{name}} »",
+        "prompt": "Prompt système"
+      },
+      "cabinet": {
+        "title": "Espace web",
+        "enable": "Envoyer vers l'espace web",
+        "enableDescription": "Après chaque enregistrement, Popizdim demande s'il faut l'envoyer.",
+        "url": "Adresse de l'espace web",
+        "key": "Clé secrète",
+        "keyPlaceholder": "Clé de l'espace web",
+        "author": "Votre nom",
+        "authorDescription": "Affiché dans l'espace web et dans les documents Google Docs.",
+        "authorPlaceholder": "Nom",
+        "check": "Vérifier",
+        "checkHint": "Vérifiez que l'adresse et la clé fonctionnent.",
+        "checking": "Vérification de la connexion…",
+        "ok": "L'espace web répond et la clé est valide.",
+        "failed": "Connexion impossible : {{error}}",
+        "fillFirst": "Indiquez d'abord l'adresse et la clé."
+      },
+      "google": {
+        "account": "Compte Google",
+        "accountDescription": "Un nouveau document est créé pour chaque réunion envoyée.",
+        "connect": "Connecter",
+        "connecting": "En attente de connexion dans le navigateur…",
+        "disconnect": "Déconnecter",
+        "connected": "Connecté : {{email}}",
+        "unavailable": "Cette version de Popizdim ne propose pas la connexion Google.",
+        "failed": "Échec : {{error}}"
+      }
     }
   },
   "footer": {
@@ -742,5 +861,196 @@
     "learnMore": "Comment résoudre ce problème",
     "recorderBlocked": "Impossible d'enregistrer un raccourci pour le moment : Secure Input de macOS bloque les événements clavier. Résolvez d'abord l'avertissement Secure Input.",
     "dismiss": "Ignorer"
+  },
+  "meetingPopup": {
+    "close": "Fermer",
+    "downloads": "Téléchargements",
+    "actionFailed": "Échec : {{error}}",
+    "ask": {
+      "title": "Envoyer la réunion dans le cloud ?",
+      "both": "La transcription ira dans l'espace web et Google Docs.",
+      "cabinet": "La transcription ira dans l'espace web.",
+      "google": "La transcription ira dans Google Docs.",
+      "bothWithSummary": "La transcription et le résumé iront dans l'espace web et Google Docs.",
+      "cabinetWithSummary": "La transcription et le résumé iront dans l'espace web.",
+      "googleWithSummary": "La transcription et le résumé iront dans Google Docs.",
+      "audioStays": "L'audio reste sur ce Mac.",
+      "keep": "Garder sur ce Mac",
+      "upload": "Envoyer"
+    },
+    "lost": {
+      "systemTitle": "On n'entend pas les autres",
+      "systemText": "L'enregistrement continue, mais seulement avec votre micro. Popizdim essaie de rétablir le son du Mac.",
+      "micTitle": "On ne vous entend pas",
+      "micText": "L'enregistrement continue, mais seulement avec le son du Mac. Popizdim essaie de rétablir le micro.",
+      "check": "Vérifier l'accès",
+      "ok": "Compris",
+      "granted": "L'accès est accordé.",
+      "denied": "Accès refusé. Activez-le pour Popizdim : Réglages Système → Confidentialité et sécurité."
+    },
+    "done": {
+      "title": "La transcription est prête",
+      "saved": "Le fichier est dans le dossier « {{folder}} ».",
+      "savedAndUploaded": "Le fichier est dans le dossier « {{folder}} » et a été envoyé dans le cloud.",
+      "reveal": "Afficher dans le Finder",
+      "open": "Ouvrir"
+    },
+    "uploadFailed": {
+      "title": "Échec de l'envoi",
+      "text": "Le fichier est enregistré dans le dossier « {{folder}} ». Popizdim réessaiera au retour d'Internet.",
+      "retry": "Réessayer maintenant"
+    },
+    "failed": {
+      "title": "Erreur d'enregistrement de la réunion",
+      "text": "Les détails sont dans le journal de Popizdim."
+    },
+    "call": {
+      "title": "Une réunion semble avoir commencé",
+      "app": "{{app}} utilise le microphone",
+      "decline": "Ne pas enregistrer",
+      "record": "Enregistrer"
+    }
+  },
+  "meetingWindow": {
+    "label": "Fenêtre de la réunion",
+    "untitled": "Nouvelle réunion",
+    "titleLabel": "Titre de la réunion",
+    "show": "Que montrer",
+    "notes": "Notes",
+    "transcript": "Transcription",
+    "stop": "Arrêter l'enregistrement",
+    "resume": "Continuer l'enregistrement",
+    "otherRecording": "Arrêtez d'abord l'enregistrement en cours",
+    "create": "Créer les notes",
+    "update": "Mettre à jour les notes",
+    "processing": "Nous affinons le texte…",
+    "saved": "Enregistré",
+    "notesPlaceholder": "Prenez des notes. « # » pour un titre, « - » pour une liste",
+    "writing": "Rédaction des notes…",
+    "halt": "Arrêter",
+    "toEnd": "Aller à la dernière phrase",
+    "silent": "Il n'y a pas de parole dans cet enregistrement.",
+    "processingFailed": "Impossible de traiter l'enregistrement. {{error}}",
+    "gone": "La réunion a été supprimée.",
+    "resumedAt": "Enregistrement repris à {{time}}",
+    "resumed": "Enregistrement repris le {{when}}",
+    "me": "Moi",
+    "other": "Interlocuteur",
+    "speaker": "Intervenant {{number}}",
+    "rename": "Renommer",
+    "speakerName": "Nom de l'intervenant",
+    "renamed": "« {{before}} » s'appelle maintenant « {{after}} » dans toute la réunion",
+    "restore": "Annuler",
+    "live": {
+      "listening": "À l'écoute. Le texte apparaîtra dès que quelqu'un parlera.",
+      "loading": "Préparation de la reconnaissance. L'enregistrement a déjà commencé.",
+      "noModel": "L'enregistrement est en cours. Pour voir le texte tout de suite, il faut le modèle GigaAM v4.",
+      "download": "Télécharger le modèle",
+      "downloading": "Téléchargement : {{percent}} %",
+      "downloadFailed": "Impossible de télécharger le modèle.",
+      "modelReady": "Le modèle GigaAM v4 est téléchargé.",
+      "failed": "L'enregistrement est en cours, mais le texte ne peut pas s'afficher tout de suite. Il apparaîtra après l'arrêt."
+    },
+    "failed": {
+      "title": "Le modèle n'a pas répondu",
+      "text": "La transcription et tout ce qui est déjà écrit sont enregistrés. Réessayez ou choisissez un autre modèle.",
+      "retry": "Réessayer"
+    },
+    "key": {
+      "title": "Clé API {{provider}} requise",
+      "text": "Sans elle, Popizdim ne peut pas rédiger de notes. La transcription et vos notes sont déjà enregistrées sur ce Mac.",
+      "chat": "Ajoutez-la dans les réglages ou choisissez un autre modèle.",
+      "open": "Ouvrir les réglages"
+    },
+    "model": {
+      "label": "Modèle : {{name}}",
+      "choose": "Choisir un modèle",
+      "text": "Il rédige les notes et répond dans le chat.",
+      "find": "Rechercher un modèle",
+      "none": "Le fournisseur n'a pas envoyé de liste de modèles."
+    },
+    "cloud": {
+      "upload": "Envoyer dans le cloud",
+      "update": "Mettre à jour dans le cloud",
+      "busy": "Envoi…",
+      "done": "Envoyé",
+      "open": "Ouvrir dans l'espace web",
+      "notUploaded": "Pas envoyé. Envoyer dans le cloud",
+      "doneOpen": "Envoyé. Ouvrir dans l'espace web",
+      "failed": "Échec de l'envoi. Réessayer",
+      "updateShort": "Actualiser",
+      "cabinet": "Espace web",
+      "google": "Google Docs",
+      "copyLink": "Copier le lien : {{name}}",
+      "linkCopied": "Lien copié",
+      "linkNotCopied": "Impossible de copier le lien",
+      "onlyYou": "Ne s'ouvre que pour vous pour l'instant",
+      "afterSignIn": "S'ouvre après connexion à l'espace web",
+      "copyGoogle": "Copier le lien Google Docs"
+    },
+    "menu": {
+      "label": "Actions de la réunion",
+      "again": "Réécrire les notes",
+      "markdown": "Copier en Markdown",
+      "finder": "Afficher dans le Finder",
+      "delete": "Supprimer la réunion",
+      "deleted": "Le dossier de la réunion est dans la corbeille",
+      "deletedCabinet": "Le dossier de la réunion est dans la corbeille. La copie dans l'espace web reste",
+      "notesCopied": "Notes copiées",
+      "copyFailed": "Impossible de copier le texte"
+    },
+    "place": {
+      "personal": "Personnel",
+      "team": "Équipe",
+      "label": "Emplacement : {{place}}",
+      "find": "Rechercher une catégorie",
+      "missing": "Cette catégorie n'existe pas.",
+      "add": "Nouvelle catégorie",
+      "name": "Nom",
+      "nameLabel": "Nom de la catégorie",
+      "where": "Où la créer",
+      "forTeam": "Pour les réunions de l'équipe.",
+      "forYou": "Visible par vous seul.",
+      "create": "Créer",
+      "move": "Déplacer…",
+      "moved": "La réunion est maintenant ici : {{place}}",
+      "remove": "Supprimer la catégorie « {{name}} »",
+      "keep": "Ne pas supprimer",
+      "confirmRemove": "Oui, supprimer « {{name}} »",
+      "removed": "Catégorie « {{name}} » supprimée. Ses réunions sont dans « {{place}} »"
+    },
+    "chat": {
+      "section": "Questions sur la réunion",
+      "title": "Chat",
+      "log": "Chat sur la réunion",
+      "ask": "Posez une question sur la réunion",
+      "new": "Nouveau chat",
+      "started": "Nouveau chat commencé",
+      "bigger": "Agrandir le chat",
+      "smaller": "Réduire la taille du chat",
+      "collapse": "Replier le chat",
+      "quickLetter": "Écris un e-mail de compte rendu",
+      "quickTasks": "Liste mes tâches",
+      "quickDetails": "Détaille davantage les notes",
+      "thinking": "Réflexion…",
+      "known": "Je connais la conversation jusqu'à {{time}}",
+      "failed": "Le modèle n'a pas répondu. Votre question est conservée.",
+      "copy": "Copier",
+      "copied": "Réponse copiée",
+      "insert": "Insérer dans les notes",
+      "inserted": "Réponse ajoutée à la fin des notes",
+      "undo": "Annuler",
+      "wait": "Attendez que le modèle termine les notes",
+      "send": "Envoyer",
+      "halt": "Arrêter la réponse",
+      "voice": "Poser une question à voix haute",
+      "recognizing": "Reconnaissance…",
+      "cancel": "Annuler",
+      "unheard": "Rien n'a été entendu. Réessayez.",
+      "goesTo": "La question, les notes et la transcription sont envoyées à {{provider}}.",
+      "staysHere": "La question, les notes et la transcription restent sur ce Mac.",
+      "voiceCloud": "Votre voix est reconnue par le modèle de dictée dans le cloud.",
+      "duringRecording": "La question n'entrera pas dans la transcription. Les autres vous entendront si votre micro est activé dans l'appel."
+    }
   }
 }

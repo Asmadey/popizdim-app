@@ -16,6 +16,7 @@ mod helpers;
 mod input;
 mod llm_client;
 mod managers;
+mod meeting;
 mod memory;
 mod overlay;
 mod paste_tx;
@@ -344,8 +345,25 @@ fn initialize_core_logic(app_handle: &AppHandle) {
                 // Use centralized cancellation that handles all operations
                 cancel_current_operation(app);
             }
+            "meeting" => meeting::toggle(app),
+            "meeting_upload" => meeting::upload_last(app),
+            "meeting_window" => meeting::show_running(app),
+            "meeting_all" => {
+                show_main_window(app);
+                let event = meeting::types::ShowSection {
+                    section: "meetings".to_string(),
+                };
+                if let Err(e) = tauri_specta::Event::emit(&event, app) {
+                    log::warn!("The list of meetings not shown: {e}");
+                }
+            }
+            id if id.starts_with("meeting_open:") => {
+                meeting::show_meeting(app, id.trim_start_matches("meeting_open:"));
+            }
             "quit" => {
-                app.exit(0);
+                if meeting::quit::may_quit(app) {
+                    app.exit(0);
+                }
             }
             id if id.starts_with("model_select:") => {
                 let model_id = id.strip_prefix("model_select:").unwrap().to_string();
@@ -393,6 +411,29 @@ fn initialize_core_logic(app_handle: &AppHandle) {
 
     // Create the recording overlay window (hidden by default)
     utils::create_recording_overlay(app_handle);
+
+    meeting::speakers::clean_up(app_handle);
+
+    // Last: it processes interrupted recordings with the managers above
+    meeting::init(app_handle);
+}
+
+/// Whether this process was launched to run a speaker model for the app.
+pub fn is_speaker_worker_invocation() -> bool {
+    meeting::speakers::is_worker_invocation()
+}
+
+pub fn run_speaker_worker() -> i32 {
+    meeting::speakers::run_worker_process()
+}
+
+/// Whether this process was launched to follow a recording for the app.
+pub fn is_live_worker_invocation() -> bool {
+    meeting::is_live_worker()
+}
+
+pub fn run_live_worker() -> i32 {
+    meeting::run_live_worker()
 }
 
 #[tauri::command]
@@ -629,34 +670,9 @@ fn run_headless_transcription(app: &AppHandle, args: &CliArgs) -> i32 {
     0
 }
 
-#[cfg_attr(mobile, tauri::mobile_entry_point)]
-pub fn run(cli_args: CliArgs) {
-    // Avoid ggml-metal residency-set teardown assertions when a native engine
-    // outlives the Tauri shutdown sequence (#1902). This must happen before
-    // transcribe-cpp initializes its Metal device. Advanced users can restore
-    // upstream residency behavior with HANDY_METAL_RESIDENCY=1.
-    #[cfg(target_os = "macos")]
-    if std::env::var("HANDY_METAL_RESIDENCY").as_deref() == Ok("1") {
-        // ggml treats GGML_METAL_NO_RESIDENCY as presence-based, so remove an
-        // inherited value as well when explicitly opting back in.
-        std::env::remove_var("GGML_METAL_NO_RESIDENCY");
-    } else {
-        std::env::set_var("GGML_METAL_NO_RESIDENCY", "1");
-    }
-
-    // Pin glibc's dynamic mmap threshold before the first large allocation,
-    // so per-dictation transient buffers are returned to the OS on free
-    // instead of accumulating in malloc arenas (#1792). No-op off Linux/glibc.
-    memory::init_allocator();
-
-    // Detect portable mode before anything else
-    portable::init();
-
-    // Parse console logging directives from RUST_LOG, falling back to info-level logging
-    // when the variable is unset
-    let console_filter = build_console_filter();
-
-    let specta_builder = Builder::<tauri::Wry>::new()
+/// Every command and event the frontend can use.
+fn specta_builder() -> Builder<tauri::Wry> {
+    Builder::<tauri::Wry>::new()
         .commands(collect_commands![
             shortcut::change_binding,
             shortcut::reset_binding,
@@ -784,23 +800,123 @@ pub fn run(cli_args: CliArgs) {
             commands::cloud::get_tts_save_dir,
             commands::cloud::open_tts_save_dir,
             commands::diarization::change_diarization_enabled_setting,
-            commands::diarization::get_diarization_model_status,
-            commands::diarization::download_diarization_model,
-            commands::diarization::delete_diarization_model,
+            meeting::commands::update_meeting_settings,
+            meeting::commands::start_meeting,
+            meeting::commands::stop_meeting,
+            meeting::commands::get_meeting_status,
+            meeting::commands::answer_meeting_upload,
+            meeting::commands::upload_last_meeting,
+            meeting::commands::dismiss_meeting_problem,
+            meeting::commands::reveal_meeting_file,
+            meeting::commands::open_meeting_file,
+            meeting::commands::get_speaker_model,
+            meeting::commands::download_speaker_model,
+            meeting::commands::cancel_speaker_model_download,
+            meeting::commands::delete_speaker_model,
+            meeting::commands::get_system_audio_permission,
+            meeting::commands::request_system_audio_permission,
+            meeting::commands::check_cabinet,
+            meeting::commands::get_google_status,
+            meeting::commands::connect_google,
+            meeting::commands::disconnect_google,
+            meeting::commands::is_meeting_supported,
+            meeting::commands::list_meetings,
+            meeting::commands::get_meeting,
+            meeting::commands::open_meeting_window,
+            meeting::commands::current_window_meeting,
+            meeting::commands::resume_meeting,
+            meeting::commands::rename_meeting,
+            meeting::commands::set_meeting_place,
+            meeting::commands::rename_meeting_speaker,
+            meeting::commands::save_meeting_notes,
+            meeting::commands::delete_meeting,
+            meeting::commands::restore_meeting,
+            meeting::commands::reveal_meeting,
+            meeting::commands::upload_meeting,
+            meeting::commands::list_meeting_categories,
+            meeting::commands::add_meeting_category,
+            meeting::commands::delete_meeting_category,
+            meeting::commands::restore_meeting_category,
+            meeting::commands::write_meeting_notes,
+            meeting::commands::cancel_meeting_notes,
+            meeting::commands::ask_meeting,
+            meeting::commands::cancel_meeting_answer,
+            meeting::commands::set_meeting_chat,
+            meeting::commands::start_meeting_question,
+            meeting::commands::finish_meeting_question,
+            meeting::commands::cancel_meeting_question,
+            meeting::commands::accept_meeting_call,
+            meeting::commands::decline_meeting_call,
         ])
         .events(collect_events![
             managers::history::HistoryUpdatePayload,
             managers::transcription::StreamTextEvent,
             managers::transcription::StreamPhaseEvent,
-        ]);
+            meeting::types::MeetingStatus,
+            meeting::types::SpeakerModelProgress,
+            meeting::types::MeetingWindowShow,
+            meeting::types::MeetingsChanged,
+            meeting::types::MeetingLive,
+            meeting::types::MeetingLevel,
+            meeting::types::MeetingNotes,
+            meeting::types::MeetingAnswer,
+            meeting::types::MeetingQuestionLevel,
+            meeting::types::ShowSection,
+        ])
+}
 
-    #[cfg(debug_assertions)] // <- Only export on non-release builds
-    specta_builder
+#[cfg(debug_assertions)]
+fn export_bindings(builder: &Builder<tauri::Wry>, path: impl AsRef<std::path::Path>) {
+    builder
         .export(
             Typescript::default().bigint(BigIntExportBehavior::Number),
-            "../src/bindings.ts",
+            path,
         )
         .expect("Failed to export typescript bindings");
+}
+
+#[cfg(all(test, debug_assertions))]
+mod bindings_tests {
+    /// Regenerates `src/bindings.ts` without launching the app:
+    /// `cargo test --lib regenerate_bindings -- --ignored`.
+    #[test]
+    #[ignore = "writes src/bindings.ts"]
+    fn regenerate_bindings() {
+        super::export_bindings(&super::specta_builder(), "../src/bindings.ts");
+    }
+}
+
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run(cli_args: CliArgs) {
+    // Avoid ggml-metal residency-set teardown assertions when a native engine
+    // outlives the Tauri shutdown sequence (#1902). This must happen before
+    // transcribe-cpp initializes its Metal device. Advanced users can restore
+    // upstream residency behavior with HANDY_METAL_RESIDENCY=1.
+    #[cfg(target_os = "macos")]
+    if std::env::var("HANDY_METAL_RESIDENCY").as_deref() == Ok("1") {
+        // ggml treats GGML_METAL_NO_RESIDENCY as presence-based, so remove an
+        // inherited value as well when explicitly opting back in.
+        std::env::remove_var("GGML_METAL_NO_RESIDENCY");
+    } else {
+        std::env::set_var("GGML_METAL_NO_RESIDENCY", "1");
+    }
+
+    // Pin glibc's dynamic mmap threshold before the first large allocation,
+    // so per-dictation transient buffers are returned to the OS on free
+    // instead of accumulating in malloc arenas (#1792). No-op off Linux/glibc.
+    memory::init_allocator();
+
+    // Detect portable mode before anything else
+    portable::init();
+
+    // Parse console logging directives from RUST_LOG, falling back to info-level logging
+    // when the variable is unset
+    let console_filter = build_console_filter();
+
+    let specta_builder = specta_builder();
+
+    #[cfg(debug_assertions)] // <- Only export on non-release builds
+    export_bindings(&specta_builder, "../src/bindings.ts");
 
     let invoke_handler = specta_builder.invoke_handler();
 
@@ -1098,9 +1214,17 @@ pub fn run(cli_args: CliArgs) {
             tauri::WindowEvent::CloseRequested { api, .. } => {
                 api.prevent_close();
                 let _res = window.hide();
+                meeting::window::on_closed(window.app_handle(), window.label());
 
+                // The Dock icon belongs to every ordinary window.
                 #[cfg(target_os = "macos")]
-                {
+                if !["main", meeting::window::LABEL].iter().any(|label| {
+                    *label != window.label()
+                        && window
+                            .app_handle()
+                            .get_webview_window(label)
+                            .is_some_and(|other| other.is_visible().unwrap_or(false))
+                }) {
                     let settings = get_settings(window.app_handle());
                     let tray_visible =
                         settings.show_tray_icon && !window.app_handle().state::<CliArgs>().no_tray;
@@ -1115,6 +1239,9 @@ pub fn run(cli_args: CliArgs) {
                     }
                     // No tray: keep the dock icon visible so the user can reopen
                 }
+            }
+            tauri::WindowEvent::Resized(_) => {
+                meeting::popup::on_resized(window.app_handle(), window.label());
             }
             tauri::WindowEvent::ThemeChanged(theme) => {
                 log::info!("Theme changed to: {:?}", theme);

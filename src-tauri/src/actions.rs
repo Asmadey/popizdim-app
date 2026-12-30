@@ -70,7 +70,7 @@ fn strip_invisible_chars(s: &str) -> String {
 /// reasoning, and some local servers put the reasoning text into `content`
 /// instead of a separate field — without this the user would get the model's
 /// chain of thought pasted along with the cleaned transcription.
-fn strip_think_block(s: &str) -> &str {
+pub(crate) fn strip_think_block(s: &str) -> &str {
     if let Some(rest) = s.trim_start().strip_prefix("<think>") {
         if let Some(end) = rest.find("</think>") {
             return rest[end + "</think>".len()..].trim_start();
@@ -408,6 +408,7 @@ impl ShortcutAction for TranscribeAction {
             if let Err(e) = rm_clone.preload_vad() {
                 debug!("VAD pre-load failed: {}", e);
             }
+            rm_clone.preload_gigaam_vad();
         });
         let kickoff_elapsed = kickoff_started.elapsed();
 
@@ -872,6 +873,17 @@ impl ShortcutAction for TestAction {
     }
 }
 
+/// Starts or stops recording a meeting.
+struct MeetingAction;
+
+impl ShortcutAction for MeetingAction {
+    fn start(&self, app: &AppHandle, _binding_id: &str, _shortcut_str: &str) {
+        crate::meeting::toggle(app);
+    }
+
+    fn stop(&self, _app: &AppHandle, _binding_id: &str, _shortcut_str: &str) {}
+}
+
 // Static Action Map
 /// Reads the current selection aloud with MAI-Voice. Pressing the shortcut
 /// while speech is playing stops it.
@@ -982,6 +994,10 @@ pub static ACTION_MAP: Lazy<HashMap<String, Arc<dyn ShortcutAction>>> = Lazy::ne
     map.insert(
         "speak_selection".to_string(),
         Arc::new(SpeakSelectionAction::default()) as Arc<dyn ShortcutAction>,
+    );
+    map.insert(
+        crate::settings::MEETING_BINDING_ID.to_string(),
+        Arc::new(MeetingAction) as Arc<dyn ShortcutAction>,
     );
     map
 });

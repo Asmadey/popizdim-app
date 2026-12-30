@@ -9,7 +9,7 @@
     "processingFile": "Procesando archivo",
     "speakerLabel": "Hablante {{n}}",
     "diarizationPromptTitle": "Etiquetas de hablantes",
-    "diarizationPromptBody": "Para indicar quién habla, Popizdim necesita un modelo de reconocimiento de hablantes ({{size}} MB). Se descarga una sola vez y funciona en este Mac. ¿Descargarlo ahora?\n\nPuedes desactivar las etiquetas de hablantes en Ajustes → Avanzado.",
+    "diarizationPromptBody": "Para indicar quién habla, Popizdim necesita un modelo de reconocimiento de hablantes ({{size}} MB). Se descarga una sola vez y funciona en este ordenador. ¿Descargarlo ahora?\n\nPuedes desactivar las etiquetas de hablantes en Ajustes → Avanzado.",
     "diarizationPromptDownload": "Descargar",
     "diarizationPromptSkip": "Sin etiquetas",
     "copyLastTranscript": "Copiar la última transcripción",
@@ -29,7 +29,8 @@
     "postProcessing": "Post proceso",
     "history": "Historial",
     "debug": "Depuración",
-    "about": "Acerca de"
+    "about": "Acerca de",
+    "meetings": "Reuniones"
   },
   "onboarding": {
     "subtitle": "Para comenzar, elige un modelo de transcripción",
@@ -129,6 +130,11 @@
       "errors": {
         "checkFailed": "Error al verificar permisos. Por favor, inténtalo de nuevo.",
         "requestFailed": "Error al solicitar permiso. Por favor, inténtalo de nuevo."
+      },
+      "systemAudio": {
+        "title": "Sonido del Mac",
+        "description": "Para grabar a los demás en las reuniones. Puedes omitir este paso.",
+        "denied": "No se concedió el acceso. Puedes activarlo más tarde en Ajustes del Sistema."
       }
     }
   },
@@ -403,8 +409,10 @@
         "title": "Backend de detección de voz",
         "description": "Elige el detector usado para filtrar el silencio. Earshot es experimental; vuelve a Silero si la voz se recorta o se conserva el ruido.",
         "options": {
+          "auto": "Automático",
           "silero": "Silero",
-          "earshot": "Earshot"
+          "earshot": "Earshot",
+          "gigaam": "GigaAM VAD"
         }
       },
       "fillerWordRemoval": {
@@ -413,14 +421,7 @@
       },
       "diarization": {
         "title": "Etiquetas de hablantes en archivos",
-        "description": "Al transcribir una grabación desde la barra de menús, indica quién habla: «[00:01:23] Hablante 1: …». Funciona en este Mac; el modelo ({{size}} MB) se descarga una sola vez.",
-        "ready": "Modelo de hablantes descargado",
-        "missing": "Modelo de hablantes no descargado",
-        "download": "Descargar",
-        "downloading": "Descargando… {{percent}} %",
-        "delete": "Eliminar",
-        "unsupported": "Solo disponible en macOS",
-        "failed": "Error en la descarga: {{error}}"
+        "description": "Al transcribir una grabación desde la barra de menús, indica quién habla: «[00:01:23] Hablante 1: …». Funciona en este ordenador; el modelo se descarga una sola vez."
       },
       "chineseScript": {
         "title": "Escritura china",
@@ -663,6 +664,124 @@
         "label": "Mostrar novedades",
         "description": "Mostrar notas de la versión después de las actualizaciones de Popizdim"
       }
+    },
+    "meetings": {
+      "tabs": {
+        "list": "Reuniones",
+        "settings": "Ajustes"
+      },
+      "list": {
+        "search": "Buscar en títulos y texto",
+        "searchLabel": "Buscar reuniones",
+        "all": "Todas las reuniones",
+        "untitled": "Reunión del {{when}}",
+        "underMinute": "menos de un minuto",
+        "live": "Grabando",
+        "edits": "Hay cambios nuevos",
+        "failed": "No se pudo procesar la grabación",
+        "actions": "Acciones: {{name}}",
+        "emptyTitle": "Aún no hay reuniones",
+        "emptyText": "Haz clic en el icono de Popizdim en la barra de menús y elige «Record Meeting».",
+        "emptyOff": "Primero activa la grabación de reuniones en los ajustes.",
+        "notFound": "No hay resultados para «{{query}}».",
+        "emptyCategory": "Aquí no hay reuniones.",
+        "showAll": "Mostrar todas las reuniones",
+        "filter": "Mostrar: {{place}}"
+      },
+      "title": "Grabar reuniones",
+      "description": "Graba tu micrófono y el sonido del Mac. El botón de grabar está en el menú de la barra de menús.",
+      "recording": "Grabación",
+      "saveFailed": "No se pudo guardar el ajuste",
+      "shortcut": {
+        "title": "Atajo",
+        "description": "Inicia y termina la grabación de una reunión.",
+        "set": "Definir",
+        "clear": "Quitar",
+        "press": "Pulsa las teclas…",
+        "hint": "Mantén Control, Option o Command y pulsa una tecla. Esc cancela.",
+        "needModifier": "Añade Control, Option o Command; si no, la grabación empezaría mientras escribes.",
+        "taken": "{{shortcut}} ya está en uso: «{{owner}}». Pulsa otra combinación.",
+        "failed": "No se pudo definir el atajo: {{error}}"
+      },
+      "microphone": {
+        "title": "Micrófono",
+        "description": "«Como en macOS» cambia junto con el sistema, por ejemplo a tus auriculares.",
+        "system": "Como en macOS"
+      },
+      "calls": {
+        "title": "Llamadas",
+        "offer": "Ofrecer grabar",
+        "offerNote": "Detecta el inicio de Zoom, Meet y otras apps.",
+        "auto": "Empezar sin preguntar",
+        "autoNote": "La grabación se activa sola en cuanto empieza una llamada."
+      },
+      "files": {
+        "title": "Archivos",
+        "folder": "Carpeta de reuniones",
+        "folderNote": "Cada reunión tiene su propia carpeta: texto, chat y audio.",
+        "choose": "Elegir",
+        "format": "Formato",
+        "retention": "Conservar el audio",
+        "retentionDescription": "Después el audio se elimina y el texto se queda.",
+        "days7": "7 días",
+        "days30": "30 días",
+        "days90": "90 días",
+        "never": "Siempre"
+      },
+      "speakers": {
+        "title": "Hablantes",
+        "enable": "Separar por hablantes",
+        "enableDescription": "Tu micrófono aparece como «Yo»; los demás, como «Hablante 1», «Hablante 2».",
+        "downloading": "Descargando: {{done}} de {{total}}",
+        "progress": "Descarga del modelo",
+        "cancel": "Cancelar",
+        "delete": "Eliminar",
+        "ready": "El modelo está en este ordenador y listo para usar.",
+        "missing": "El modelo no está en este ordenador. Hasta que se descargue, el texto se guarda sin hablantes.",
+        "failed": "Error al descargar: {{error}}",
+        "retry": "Reintentar"
+      },
+      "summary": {
+        "title": "Resumen",
+        "enable": "Escribir un resumen",
+        "enableDescription": "Popizdim escribe notas por su cuenta tras cada grabación. La transcripción se envía al proveedor elegido.",
+        "apiKeyDescription": "Compartida con la sección «Post proceso».",
+        "modelDescription": "La lista viene del proveedor elegido.",
+        "modelChoose": "Elige un modelo",
+        "modelNeedsKey": "Introduce antes una clave de API",
+        "modelLoading": "Cargando la lista…",
+        "modelNotFound": "El proveedor no tiene ese modelo.",
+        "modelFailed": "No se pudo obtener la lista: {{error}}",
+        "modelUse": "Usar «{{name}}»",
+        "prompt": "Instrucción del sistema"
+      },
+      "cabinet": {
+        "title": "Portal web",
+        "enable": "Enviar al portal web",
+        "enableDescription": "Tras cada grabación, Popizdim pregunta si subirla.",
+        "url": "Dirección del portal",
+        "key": "Clave secreta",
+        "keyPlaceholder": "Clave del portal",
+        "author": "Tu nombre",
+        "authorDescription": "Se muestra en el portal y en los documentos de Google Docs.",
+        "authorPlaceholder": "Nombre",
+        "check": "Comprobar",
+        "checkHint": "Comprueba que la dirección y la clave funcionan.",
+        "checking": "Comprobando la conexión…",
+        "ok": "El portal responde y la clave es válida.",
+        "failed": "No se pudo conectar: {{error}}",
+        "fillFirst": "Rellena antes la dirección y la clave."
+      },
+      "google": {
+        "account": "Cuenta de Google",
+        "accountDescription": "Se crea un documento nuevo por cada reunión subida.",
+        "connect": "Conectar",
+        "connecting": "Esperando el acceso en el navegador…",
+        "disconnect": "Desconectar",
+        "connected": "Conectado: {{email}}",
+        "unavailable": "Esta versión de Popizdim no incluye el acceso con Google.",
+        "failed": "No se pudo: {{error}}"
+      }
     }
   },
   "footer": {
@@ -742,5 +861,196 @@
     "learnMore": "Cómo solucionarlo",
     "recorderBlocked": "Ahora mismo no se pueden grabar atajos: Secure Input de macOS está bloqueando los eventos de teclado. Resuelve primero el aviso de Secure Input.",
     "dismiss": "Descartar"
+  },
+  "meetingPopup": {
+    "close": "Cerrar",
+    "downloads": "Descargas",
+    "actionFailed": "No se pudo: {{error}}",
+    "ask": {
+      "title": "¿Subir la reunión a la nube?",
+      "both": "La transcripción irá al portal web y a Google Docs.",
+      "cabinet": "La transcripción irá al portal web.",
+      "google": "La transcripción irá a Google Docs.",
+      "bothWithSummary": "La transcripción y el resumen irán al portal web y a Google Docs.",
+      "cabinetWithSummary": "La transcripción y el resumen irán al portal web.",
+      "googleWithSummary": "La transcripción y el resumen irán a Google Docs.",
+      "audioStays": "El audio se queda en este Mac.",
+      "keep": "Dejar en este Mac",
+      "upload": "Subir"
+    },
+    "lost": {
+      "systemTitle": "No se oye a los demás",
+      "systemText": "La grabación continúa, pero solo con tu micrófono. Popizdim intenta recuperar el sonido del Mac.",
+      "micTitle": "No se te oye",
+      "micText": "La grabación continúa, pero solo con el sonido del Mac. Popizdim intenta recuperar el micrófono.",
+      "check": "Comprobar acceso",
+      "ok": "Entendido",
+      "granted": "El acceso está activado.",
+      "denied": "Sin acceso. Actívalo para Popizdim: Ajustes del Sistema → Privacidad y seguridad."
+    },
+    "done": {
+      "title": "La transcripción está lista",
+      "saved": "El archivo está en la carpeta «{{folder}}».",
+      "savedAndUploaded": "El archivo está en la carpeta «{{folder}}» y se ha subido a la nube.",
+      "reveal": "Mostrar en Finder",
+      "open": "Abrir"
+    },
+    "uploadFailed": {
+      "title": "No se pudo subir",
+      "text": "El archivo está guardado en la carpeta «{{folder}}». Popizdim volverá a intentarlo cuando vuelva internet.",
+      "retry": "Reintentar ahora"
+    },
+    "failed": {
+      "title": "Error al grabar la reunión",
+      "text": "Los detalles están en el registro de Popizdim."
+    },
+    "call": {
+      "title": "Parece que ha empezado una reunión",
+      "app": "{{app}} está usando el micrófono",
+      "decline": "No grabar",
+      "record": "Grabar"
+    }
+  },
+  "meetingWindow": {
+    "label": "Ventana de la reunión",
+    "untitled": "Nueva reunión",
+    "titleLabel": "Título de la reunión",
+    "show": "Qué mostrar",
+    "notes": "Notas",
+    "transcript": "Transcripción",
+    "stop": "Detener la grabación",
+    "resume": "Continuar la grabación",
+    "otherRecording": "Primero detén la grabación en curso",
+    "create": "Crear notas",
+    "update": "Actualizar notas",
+    "processing": "Afinando el texto…",
+    "saved": "Guardado",
+    "notesPlaceholder": "Escribe notas. «# » crea un título; «- », una lista",
+    "writing": "Escribiendo notas…",
+    "halt": "Detener",
+    "toEnd": "Ir a la última frase",
+    "silent": "En esta grabación no se habla.",
+    "processingFailed": "No se pudo procesar la grabación. {{error}}",
+    "gone": "La reunión se ha eliminado.",
+    "resumedAt": "La grabación continuó a las {{time}}",
+    "resumed": "La grabación continuó el {{when}}",
+    "me": "Yo",
+    "other": "Interlocutor",
+    "speaker": "Hablante {{number}}",
+    "rename": "Cambiar nombre",
+    "speakerName": "Nombre del hablante",
+    "renamed": "«{{before}}» ahora es «{{after}}» en toda la reunión",
+    "restore": "Deshacer",
+    "live": {
+      "listening": "Escuchando. El texto aparecerá cuando alguien hable.",
+      "loading": "Preparando el reconocimiento. La grabación ya está en marcha.",
+      "noModel": "La grabación está en marcha. Para ver el texto al momento necesitas el modelo GigaAM v4.",
+      "download": "Descargar el modelo",
+      "downloading": "Descargando: {{percent}} %",
+      "downloadFailed": "No se pudo descargar el modelo.",
+      "modelReady": "El modelo GigaAM v4 está descargado.",
+      "failed": "La grabación está en marcha, pero el texto no se puede mostrar al momento. Aparecerá cuando la detengas."
+    },
+    "failed": {
+      "title": "El modelo no respondió",
+      "text": "La transcripción y todo lo escrito hasta ahora están guardados. Inténtalo de nuevo o elige otro modelo.",
+      "retry": "Reintentar"
+    },
+    "key": {
+      "title": "Se necesita la clave API de {{provider}}",
+      "text": "Sin ella, Popizdim no puede escribir notas. La transcripción y tus notas ya están guardadas en este Mac.",
+      "chat": "Añádela en los ajustes o elige otro modelo.",
+      "open": "Abrir ajustes"
+    },
+    "model": {
+      "label": "Modelo: {{name}}",
+      "choose": "Elige un modelo",
+      "text": "Escribe las notas y responde en el chat.",
+      "find": "Buscar un modelo",
+      "none": "El proveedor no envió la lista de modelos."
+    },
+    "cloud": {
+      "upload": "Subir a la nube",
+      "update": "Actualizar en la nube",
+      "busy": "Subiendo…",
+      "done": "Subido",
+      "open": "Abrir en el portal web",
+      "notUploaded": "Sin subir. Subir a la nube",
+      "doneOpen": "Subido. Abrir en el portal web",
+      "failed": "No se pudo subir. Reintentar",
+      "updateShort": "Actualizar",
+      "cabinet": "Portal",
+      "google": "Google Docs",
+      "copyLink": "Copiar enlace: {{name}}",
+      "linkCopied": "Enlace copiado",
+      "linkNotCopied": "No se pudo copiar el enlace",
+      "onlyYou": "Por ahora solo se abre para ti",
+      "afterSignIn": "Se abre tras iniciar sesión en el portal web",
+      "copyGoogle": "Copiar el enlace de Google Docs"
+    },
+    "menu": {
+      "label": "Acciones de la reunión",
+      "again": "Reescribir las notas",
+      "markdown": "Copiar como Markdown",
+      "finder": "Mostrar en el Finder",
+      "delete": "Eliminar la reunión",
+      "deleted": "La carpeta de la reunión está en la Papelera",
+      "deletedCabinet": "La carpeta de la reunión está en la Papelera. La copia del portal web se queda",
+      "notesCopied": "Notas copiadas",
+      "copyFailed": "No se pudo copiar el texto"
+    },
+    "place": {
+      "personal": "Personal",
+      "team": "Equipo",
+      "label": "Dónde guardar: {{place}}",
+      "find": "Buscar una categoría",
+      "missing": "Esa categoría no existe.",
+      "add": "Nueva categoría",
+      "name": "Nombre",
+      "nameLabel": "Nombre de la categoría",
+      "where": "Dónde crearla",
+      "forTeam": "Para las reuniones del equipo.",
+      "forYou": "Solo la ves tú.",
+      "create": "Crear",
+      "move": "Mover…",
+      "moved": "La reunión ahora está aquí: {{place}}",
+      "remove": "Eliminar la categoría «{{name}}»",
+      "keep": "No eliminar",
+      "confirmRemove": "Sí, eliminar «{{name}}»",
+      "removed": "Categoría «{{name}}» eliminada. Sus reuniones están en «{{place}}»"
+    },
+    "chat": {
+      "section": "Preguntas sobre la reunión",
+      "title": "Chat",
+      "log": "Chat sobre la reunión",
+      "ask": "Pregunta sobre la reunión",
+      "new": "Nuevo chat",
+      "started": "Nuevo chat iniciado",
+      "bigger": "Ampliar el chat",
+      "smaller": "Reducir el chat",
+      "collapse": "Plegar el chat",
+      "quickLetter": "Escribe un correo con las conclusiones",
+      "quickTasks": "Enumera mis tareas",
+      "quickDetails": "Haz las notas más detalladas",
+      "thinking": "Pensando…",
+      "known": "Conozco la conversación hasta {{time}}",
+      "failed": "El modelo no respondió. Tu pregunta se ha guardado.",
+      "copy": "Copiar",
+      "copied": "Respuesta copiada",
+      "insert": "Insertar en las notas",
+      "inserted": "Respuesta añadida al final de las notas",
+      "undo": "Deshacer",
+      "wait": "Espera a que el modelo termine las notas",
+      "send": "Enviar",
+      "halt": "Detener la respuesta",
+      "voice": "Preguntar con la voz",
+      "recognizing": "Reconociendo…",
+      "cancel": "Cancelar",
+      "unheard": "No se oyó nada. Inténtalo de nuevo.",
+      "goesTo": "La pregunta, las notas y la transcripción se envían a {{provider}}.",
+      "staysHere": "La pregunta, las notas y la transcripción se quedan en este Mac.",
+      "voiceCloud": "Tu voz la reconoce el modelo de dictado en la nube.",
+      "duringRecording": "La pregunta no entrará en la transcripción. Los demás te oirán si tu micrófono está activado en la llamada."
+    }
   }
 }

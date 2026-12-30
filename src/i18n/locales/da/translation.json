@@ -9,7 +9,7 @@
     "processingFile": "Behandler fil",
     "speakerLabel": "Taler {{n}}",
     "diarizationPromptTitle": "Talermærkning",
-    "diarizationPromptBody": "For at markere, hvem der taler, skal Popizdim bruge en model til talergenkendelse ({{size}} MB). Den hentes én gang og kører på denne Mac. Vil du hente den nu?\n\nTalermærkning kan slås fra under Indstillinger → Avanceret.",
+    "diarizationPromptBody": "For at markere, hvem der taler, skal Popizdim bruge en model til talergenkendelse ({{size}} MB). Den hentes én gang og kører på denne computer. Vil du hente den nu?\n\nTalermærkning kan slås fra under Indstillinger → Avanceret.",
     "diarizationPromptDownload": "Hent",
     "diarizationPromptSkip": "Uden mærkning",
     "copyLastTranscript": "Kopiér seneste transskription",
@@ -29,7 +29,8 @@
     "postProcessing": "Efterbehandling",
     "history": "Historik",
     "debug": "Fejlfinding",
-    "about": "Om"
+    "about": "Om",
+    "meetings": "Møder"
   },
   "onboarding": {
     "subtitle": "For at komme i gang skal du vælge en transskriptionsmodel",
@@ -129,6 +130,11 @@
       "errors": {
         "checkFailed": "Kunne ikke tjekke tilladelser. Prøv igen.",
         "requestFailed": "Kunne ikke anmode om tilladelse. Prøv igen."
+      },
+      "systemAudio": {
+        "title": "Lyd fra Mac",
+        "description": "Til at optage de andre på møder. Du kan springe dette trin over.",
+        "denied": "Der blev ikke givet adgang. Du kan slå den til senere i Systemindstillinger."
       }
     }
   },
@@ -403,8 +409,10 @@
         "title": "Stemmedetektions-backend",
         "description": "Vælg den detektor, der bruges til at filtrere stilhed. Earshot er eksperimentel; skift tilbage til Silero, hvis tale klippes eller støj bevares.",
         "options": {
+          "auto": "Automatisk",
           "silero": "Silero",
-          "earshot": "Earshot"
+          "earshot": "Earshot",
+          "gigaam": "GigaAM VAD"
         }
       },
       "fillerWordRemoval": {
@@ -413,14 +421,7 @@
       },
       "diarization": {
         "title": "Talermærkning i filer",
-        "description": "Når du transskriberer en optagelse fra menulinjen, markeres det, hvem der taler: \"[00:01:23] Taler 1: …\". Kører på denne Mac; modellen ({{size}} MB) hentes én gang.",
-        "ready": "Talermodel hentet",
-        "missing": "Talermodel ikke hentet",
-        "download": "Hent",
-        "downloading": "Henter… {{percent}} %",
-        "delete": "Slet",
-        "unsupported": "Kun tilgængelig på macOS",
-        "failed": "Download mislykkedes: {{error}}"
+        "description": "Når du transskriberer en optagelse fra menulinjen, markeres det, hvem der taler: \"[00:01:23] Taler 1: …\". Kører på denne computer; modellen hentes én gang."
       },
       "chineseScript": {
         "title": "Kinesisk skrift",
@@ -663,6 +664,124 @@
           "details": "Popizdim lokale tale-til-tekst funktionalitet er bygget på transcribe.cpp og ggml. Tak for det fantastiske arbejde af Georgi Gerganov og bidragyderne."
         }
       }
+    },
+    "meetings": {
+      "tabs": {
+        "list": "Møder",
+        "settings": "Indstillinger"
+      },
+      "list": {
+        "search": "Søg i titler og tekst",
+        "searchLabel": "Søg efter møder",
+        "all": "Alle møder",
+        "untitled": "Møde {{when}}",
+        "underMinute": "under et minut",
+        "live": "Optager",
+        "edits": "Der er nye ændringer",
+        "failed": "Optagelsen kunne ikke behandles",
+        "actions": "Handlinger: {{name}}",
+        "emptyTitle": "Ingen møder endnu",
+        "emptyText": "Klik på Popizdim-symbolet i menulinjen, og vælg \"Record Meeting\".",
+        "emptyOff": "Slå først optagelse af møder til i indstillingerne.",
+        "notFound": "Intet fundet for \"{{query}}\".",
+        "emptyCategory": "Der er ingen møder her.",
+        "showAll": "Vis alle møder",
+        "filter": "Vis: {{place}}"
+      },
+      "title": "Optag møder",
+      "description": "Optager din mikrofon og lyden fra din Mac. Optageknappen er i menulinjens menu.",
+      "recording": "Optagelse",
+      "saveFailed": "Indstillingen kunne ikke gemmes",
+      "shortcut": {
+        "title": "Genvej",
+        "description": "Starter og afslutter optagelsen af et møde.",
+        "set": "Angiv",
+        "clear": "Fjern",
+        "press": "Tryk på taster…",
+        "hint": "Hold Control, Option eller Command nede, og tryk på en tast. Esc annullerer.",
+        "needModifier": "Tilføj Control, Option eller Command, ellers starter optagelsen, mens du skriver.",
+        "taken": "{{shortcut}} er allerede i brug: \"{{owner}}\". Tryk på en anden kombination.",
+        "failed": "Genvejen kunne ikke angives: {{error}}"
+      },
+      "microphone": {
+        "title": "Mikrofon",
+        "description": "\"Som i macOS\" skifter sammen med systemet, f.eks. til dine høretelefoner.",
+        "system": "Som i macOS"
+      },
+      "calls": {
+        "title": "Opkald",
+        "offer": "Tilbyd at optage",
+        "offerNote": "Holder øje med, når Zoom, Meet og andre apps starter.",
+        "auto": "Start uden at spørge",
+        "autoNote": "Optagelsen går i gang af sig selv, så snart et opkald starter."
+      },
+      "files": {
+        "title": "Filer",
+        "folder": "Mappe til møder",
+        "folderNote": "Hvert møde får sin egen mappe: tekst, chat og lyd.",
+        "choose": "Vælg",
+        "format": "Format",
+        "retention": "Behold lyden",
+        "retentionDescription": "Derefter slettes lyden, og teksten bliver.",
+        "days7": "7 dage",
+        "days30": "30 dage",
+        "days90": "90 dage",
+        "never": "Altid"
+      },
+      "speakers": {
+        "title": "Talere",
+        "enable": "Opdel efter talere",
+        "enableDescription": "Din mikrofon mærkes \"Mig\", de andre \"Taler 1\", \"Taler 2\".",
+        "downloading": "Henter: {{done}} af {{total}}",
+        "progress": "Hentning af model",
+        "cancel": "Annuller",
+        "delete": "Slet",
+        "ready": "Modellen er på denne computer og klar til brug.",
+        "missing": "Modellen er ikke på denne computer. Indtil den er hentet, gemmes teksten uden talere.",
+        "failed": "Hentning mislykkedes: {{error}}",
+        "retry": "Prøv igen"
+      },
+      "summary": {
+        "title": "Resumé",
+        "enable": "Skriv et resumé",
+        "enableDescription": "Popizdim skriver selv noter efter hver optagelse. Transskriptionen sendes til den valgte udbyder.",
+        "apiKeyDescription": "Deles med afsnittet \"Efterbehandling\".",
+        "modelDescription": "Listen kommer fra den valgte udbyder.",
+        "modelChoose": "Vælg en model",
+        "modelNeedsKey": "Angiv først en API-nøgle",
+        "modelLoading": "Indlæser listen…",
+        "modelNotFound": "Udbyderen har ikke sådan en model.",
+        "modelFailed": "Listen kunne ikke hentes: {{error}}",
+        "modelUse": "Brug \"{{name}}\"",
+        "prompt": "Systemprompt"
+      },
+      "cabinet": {
+        "title": "Webportal",
+        "enable": "Send til webportalen",
+        "enableDescription": "Efter hver optagelse spørger Popizdim, om den skal uploades.",
+        "url": "Portalens adresse",
+        "key": "Hemmelig nøgle",
+        "keyPlaceholder": "Nøgle fra portalen",
+        "author": "Dit navn",
+        "authorDescription": "Vises i portalen og i dokumenter i Google Docs.",
+        "authorPlaceholder": "Navn",
+        "check": "Tjek",
+        "checkHint": "Tjek, at adressen og nøglen virker.",
+        "checking": "Tjekker forbindelsen…",
+        "ok": "Portalen svarer, og nøglen virker.",
+        "failed": "Kunne ikke oprette forbindelse: {{error}}",
+        "fillFirst": "Udfyld først adressen og nøglen."
+      },
+      "google": {
+        "account": "Google-konto",
+        "accountDescription": "Der oprettes et nyt dokument for hvert uploadet møde.",
+        "connect": "Forbind",
+        "connecting": "Venter på login i browseren…",
+        "disconnect": "Afbryd",
+        "connected": "Forbundet som {{email}}",
+        "unavailable": "Denne version af Popizdim har ikke Google-login.",
+        "failed": "Det lykkedes ikke: {{error}}"
+      }
     }
   },
   "footer": {
@@ -742,5 +861,196 @@
     "learnMore": "Sådan løser du det",
     "recorderBlocked": "Genveje kan ikke optages lige nu — macOS Secure Input blokerer tastehændelser. Løs advarslen om Secure Input først.",
     "dismiss": "Afvis"
+  },
+  "meetingPopup": {
+    "close": "Luk",
+    "downloads": "Overførsler",
+    "actionFailed": "Det lykkedes ikke: {{error}}",
+    "ask": {
+      "title": "Upload mødet til skyen?",
+      "both": "Transskriptionen lægges i webportalen og Google Docs.",
+      "cabinet": "Transskriptionen lægges i webportalen.",
+      "google": "Transskriptionen lægges i Google Docs.",
+      "bothWithSummary": "Transskriptionen og resuméet lægges i webportalen og Google Docs.",
+      "cabinetWithSummary": "Transskriptionen og resuméet lægges i webportalen.",
+      "googleWithSummary": "Transskriptionen og resuméet lægges i Google Docs.",
+      "audioStays": "Lyden bliver på denne Mac.",
+      "keep": "Behold på Mac",
+      "upload": "Upload"
+    },
+    "lost": {
+      "systemTitle": "De andre kan ikke høres",
+      "systemText": "Optagelsen fortsætter, men kun med din mikrofon. Popizdim prøver at få lyden fra Mac tilbage.",
+      "micTitle": "Du kan ikke høres",
+      "micText": "Optagelsen fortsætter, men kun med lyden fra Mac. Popizdim prøver at få mikrofonen tilbage.",
+      "check": "Tjek adgang",
+      "ok": "Forstået",
+      "granted": "Der er adgang.",
+      "denied": "Ingen adgang. Slå den til for Popizdim: Systemindstillinger → Anonymitet & sikkerhed."
+    },
+    "done": {
+      "title": "Transskriptionen er klar",
+      "saved": "Filen ligger i mappen \"{{folder}}\".",
+      "savedAndUploaded": "Filen ligger i mappen \"{{folder}}\" og er uploadet til skyen.",
+      "reveal": "Vis i Finder",
+      "open": "Åbn"
+    },
+    "uploadFailed": {
+      "title": "Upload mislykkedes",
+      "text": "Filen er gemt i mappen \"{{folder}}\". Popizdim prøver igen, når der er internet.",
+      "retry": "Prøv igen nu"
+    },
+    "failed": {
+      "title": "Fejl ved mødeoptagelse",
+      "text": "Detaljer findes i Popizdims log."
+    },
+    "call": {
+      "title": "Det ser ud til, at et møde er begyndt",
+      "app": "{{app}} bruger mikrofonen",
+      "decline": "Optag ikke",
+      "record": "Optag"
+    }
+  },
+  "meetingWindow": {
+    "label": "Mødevindue",
+    "untitled": "Nyt møde",
+    "titleLabel": "Mødets titel",
+    "show": "Hvad der vises",
+    "notes": "Noter",
+    "transcript": "Transskription",
+    "stop": "Stop optagelsen",
+    "resume": "Fortsæt optagelsen",
+    "otherRecording": "Stop først den igangværende optagelse",
+    "create": "Opret noter",
+    "update": "Opdater noter",
+    "processing": "Finpudser teksten…",
+    "saved": "Gemt",
+    "notesPlaceholder": "Skriv noter. \"# \" giver en overskrift, \"- \" en liste",
+    "writing": "Skriver noter…",
+    "halt": "Stop",
+    "toEnd": "Til den seneste replik",
+    "silent": "Der er ingen tale i denne optagelse.",
+    "processingFailed": "Optagelsen kunne ikke behandles. {{error}}",
+    "gone": "Mødet er slettet.",
+    "resumedAt": "Optagelsen fortsatte kl. {{time}}",
+    "resumed": "Optagelsen fortsatte {{when}}",
+    "me": "Mig",
+    "other": "Samtalepartner",
+    "speaker": "Taler {{number}}",
+    "rename": "Omdøb",
+    "speakerName": "Talerens navn",
+    "renamed": "\"{{before}}\" hedder nu \"{{after}}\" i hele mødet",
+    "restore": "Fortryd",
+    "live": {
+      "listening": "Lytter. Teksten kommer, når nogen taler.",
+      "loading": "Gør talegenkendelsen klar. Optagelsen er allerede i gang.",
+      "noModel": "Optagelsen er i gang. For at se teksten med det samme skal du bruge modellen GigaAM v4.",
+      "download": "Hent modellen",
+      "downloading": "Henter: {{percent}} %",
+      "downloadFailed": "Modellen kunne ikke hentes.",
+      "modelReady": "Modellen GigaAM v4 er hentet.",
+      "failed": "Optagelsen er i gang, men teksten kan ikke vises med det samme. Den kommer, når du stopper."
+    },
+    "failed": {
+      "title": "Modellen svarede ikke",
+      "text": "Transskriptionen og alt, der allerede er skrevet, er gemt. Prøv igen, eller vælg en anden model.",
+      "retry": "Prøv igen"
+    },
+    "key": {
+      "title": "API-nøgle til {{provider}} mangler",
+      "text": "Uden den kan Popizdim ikke skrive noter. Transskriptionen og dine egne noter er allerede gemt på denne Mac.",
+      "chat": "Tilføj den i indstillingerne, eller vælg en anden model.",
+      "open": "Åbn indstillinger"
+    },
+    "model": {
+      "label": "Model: {{name}}",
+      "choose": "Vælg en model",
+      "text": "Den skriver noterne og svarer i chatten.",
+      "find": "Find en model",
+      "none": "Udbyderen sendte ingen liste over modeller."
+    },
+    "cloud": {
+      "upload": "Upload til skyen",
+      "update": "Opdater i skyen",
+      "busy": "Uploader…",
+      "done": "Uploadet",
+      "open": "Åbn i webportalen",
+      "notUploaded": "Ikke uploadet. Upload til skyen",
+      "doneOpen": "Uploadet. Åbn i webportalen",
+      "failed": "Upload mislykkedes. Prøv igen",
+      "updateShort": "Opdater",
+      "cabinet": "Portal",
+      "google": "Google Docs",
+      "copyLink": "Kopiér link: {{name}}",
+      "linkCopied": "Linket er kopieret",
+      "linkNotCopied": "Linket kunne ikke kopieres",
+      "onlyYou": "Åbnes indtil videre kun hos dig",
+      "afterSignIn": "Åbnes efter login på webportalen",
+      "copyGoogle": "Kopiér linket til Google Docs"
+    },
+    "menu": {
+      "label": "Handlinger for mødet",
+      "again": "Omskriv noter",
+      "markdown": "Kopiér som Markdown",
+      "finder": "Vis i Finder",
+      "delete": "Slet mødet",
+      "deleted": "Mødets mappe er i papirkurven",
+      "deletedCabinet": "Mødets mappe er i papirkurven. Kopien i webportalen bliver",
+      "notesCopied": "Noter kopieret",
+      "copyFailed": "Teksten kunne ikke kopieres"
+    },
+    "place": {
+      "personal": "Personligt",
+      "team": "Team",
+      "label": "Hvor det gemmes: {{place}}",
+      "find": "Find en kategori",
+      "missing": "Den kategori findes ikke.",
+      "add": "Ny kategori",
+      "name": "Navn",
+      "nameLabel": "Kategoriens navn",
+      "where": "Hvor den oprettes",
+      "forTeam": "Til teamets møder.",
+      "forYou": "Kun du kan se den.",
+      "create": "Opret",
+      "move": "Flyt…",
+      "moved": "Mødet er nu her: {{place}}",
+      "remove": "Slet kategorien \"{{name}}\"",
+      "keep": "Slet ikke",
+      "confirmRemove": "Ja, slet \"{{name}}\"",
+      "removed": "Kategorien \"{{name}}\" er slettet. Dens møder ligger i \"{{place}}\""
+    },
+    "chat": {
+      "section": "Spørgsmål om mødet",
+      "title": "Chat",
+      "log": "Chat om mødet",
+      "ask": "Spørg om mødet",
+      "new": "Ny chat",
+      "started": "Ny chat startet",
+      "bigger": "Gør chatten større",
+      "smaller": "Gør chatten mindre",
+      "collapse": "Fold chatten sammen",
+      "quickLetter": "Skriv en opfølgende mail",
+      "quickTasks": "List mine opgaver",
+      "quickDetails": "Gør noterne mere detaljerede",
+      "thinking": "Tænker…",
+      "known": "Jeg kender samtalen indtil {{time}}",
+      "failed": "Modellen svarede ikke. Dit spørgsmål er gemt.",
+      "copy": "Kopiér",
+      "copied": "Svaret er kopieret",
+      "insert": "Indsæt i noter",
+      "inserted": "Svaret er tilføjet sidst i noterne",
+      "undo": "Fortryd",
+      "wait": "Vent, til modellen er færdig med noterne",
+      "send": "Send",
+      "halt": "Stop svaret",
+      "voice": "Spørg med stemmen",
+      "recognizing": "Genkender…",
+      "cancel": "Annuller",
+      "unheard": "Der blev ikke hørt noget. Prøv igen.",
+      "goesTo": "Spørgsmålet, noterne og transskriptionen sendes til {{provider}}.",
+      "staysHere": "Spørgsmålet, noterne og transskriptionen bliver på denne Mac.",
+      "voiceCloud": "Din stemme genkendes af dikteringsmodellen i skyen.",
+      "duringRecording": "Spørgsmålet kommer ikke med i transskriptionen. De andre hører dig, hvis din mikrofon er slået til i opkaldet."
+    }
   }
 }

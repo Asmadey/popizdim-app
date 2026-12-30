@@ -9,7 +9,7 @@
     "processingFile": "Datei wird verarbeitet",
     "speakerLabel": "Sprecher {{n}}",
     "diarizationPromptTitle": "Sprecherkennzeichnung",
-    "diarizationPromptBody": "Um zu kennzeichnen, wer spricht, benötigt Popizdim ein Modell zur Sprechererkennung ({{size}} MB). Es wird einmalig heruntergeladen und läuft auf diesem Mac. Jetzt herunterladen?\n\nDie Sprecherkennzeichnung lässt sich unter Einstellungen → Erweitert ausschalten.",
+    "diarizationPromptBody": "Um zu kennzeichnen, wer spricht, benötigt Popizdim ein Modell zur Sprechererkennung ({{size}} MB). Es wird einmalig heruntergeladen und läuft auf diesem Computer. Jetzt herunterladen?\n\nDie Sprecherkennzeichnung lässt sich unter Einstellungen → Erweitert ausschalten.",
     "diarizationPromptDownload": "Herunterladen",
     "diarizationPromptSkip": "Ohne Kennzeichnung",
     "copyLastTranscript": "Letzte Transkription kopieren",
@@ -29,7 +29,8 @@
     "postProcessing": "Nachbearbeitung",
     "history": "Verlauf",
     "debug": "Debug",
-    "about": "Info"
+    "about": "Info",
+    "meetings": "Besprechungen"
   },
   "onboarding": {
     "subtitle": "Wähle ein Transkriptionsmodell, um loszulegen",
@@ -129,6 +130,11 @@
       "errors": {
         "checkFailed": "Berechtigungsprüfung fehlgeschlagen. Bitte erneut versuchen.",
         "requestFailed": "Berechtigungsanfrage fehlgeschlagen. Bitte erneut versuchen."
+      },
+      "systemAudio": {
+        "title": "Ton des Mac",
+        "description": "Um die anderen in Besprechungen aufzunehmen. Dieser Schritt kann übersprungen werden.",
+        "denied": "Zugriff nicht erteilt. Du kannst ihn später in den Systemeinstellungen einschalten."
       }
     }
   },
@@ -403,8 +409,10 @@
         "title": "VAD-Backend",
         "description": "Wählt den Detektor zum Herausfiltern von Stille. Earshot ist experimentell; wechseln Sie zurück zu Silero, wenn Sprache abgeschnitten oder Rauschen beibehalten wird.",
         "options": {
+          "auto": "Automatisch",
           "silero": "Silero",
-          "earshot": "Earshot"
+          "earshot": "Earshot",
+          "gigaam": "GigaAM VAD"
         }
       },
       "fillerWordRemoval": {
@@ -413,14 +421,7 @@
       },
       "diarization": {
         "title": "Sprecherkennzeichnung in Dateien",
-        "description": "Beim Transkribieren einer Aufnahme über die Menüleiste wird gekennzeichnet, wer spricht: „[00:01:23] Sprecher 1: …“. Läuft auf diesem Mac; das Modell ({{size}} MB) wird einmalig heruntergeladen.",
-        "ready": "Sprechermodell heruntergeladen",
-        "missing": "Sprechermodell nicht heruntergeladen",
-        "download": "Herunterladen",
-        "downloading": "Wird heruntergeladen… {{percent}} %",
-        "delete": "Löschen",
-        "unsupported": "Nur unter macOS verfügbar",
-        "failed": "Download fehlgeschlagen: {{error}}"
+        "description": "Beim Transkribieren einer Aufnahme über die Menüleiste wird gekennzeichnet, wer spricht: „[00:01:23] Sprecher 1: …“. Läuft auf diesem Computer; das Modell wird einmalig heruntergeladen."
       },
       "chineseScript": {
         "title": "Chinesische Schrift",
@@ -663,6 +664,124 @@
         "label": "Neuerungen anzeigen",
         "description": "Versionshinweise nach Popizdim-Updates anzeigen"
       }
+    },
+    "meetings": {
+      "tabs": {
+        "list": "Besprechungen",
+        "settings": "Einstellungen"
+      },
+      "list": {
+        "search": "Titel und Text durchsuchen",
+        "searchLabel": "Besprechungen durchsuchen",
+        "all": "Alle Besprechungen",
+        "untitled": "Besprechung {{when}}",
+        "underMinute": "unter einer Minute",
+        "live": "Aufnahme läuft",
+        "edits": "Neue Änderungen",
+        "failed": "Aufnahme konnte nicht verarbeitet werden",
+        "actions": "Aktionen: {{name}}",
+        "emptyTitle": "Noch keine Besprechungen",
+        "emptyText": "Klicke auf das Popizdim-Symbol in der Menüleiste und wähle „Record Meeting“.",
+        "emptyOff": "Schalte zuerst die Aufnahme von Besprechungen in den Einstellungen ein.",
+        "notFound": "Nichts gefunden für „{{query}}“.",
+        "emptyCategory": "Hier gibt es keine Besprechungen.",
+        "showAll": "Alle Besprechungen anzeigen",
+        "filter": "Anzeigen: {{place}}"
+      },
+      "title": "Besprechungen aufnehmen",
+      "description": "Nimmt dein Mikrofon und den Ton deines Mac auf. Die Aufnahmetaste ist im Menü der Menüleiste.",
+      "recording": "Aufnahme",
+      "saveFailed": "Einstellung konnte nicht gespeichert werden",
+      "shortcut": {
+        "title": "Tastenkürzel",
+        "description": "Startet und beendet die Aufnahme einer Besprechung.",
+        "set": "Festlegen",
+        "clear": "Entfernen",
+        "press": "Tasten drücken…",
+        "hint": "Halte Control, Option oder Command und drücke eine Taste. Esc bricht ab.",
+        "needModifier": "Nimm Control, Option oder Command dazu, sonst startet die Aufnahme beim normalen Tippen.",
+        "taken": "{{shortcut}} ist schon vergeben: „{{owner}}“. Drücke eine andere Kombination.",
+        "failed": "Tastenkürzel konnte nicht festgelegt werden: {{error}}"
+      },
+      "microphone": {
+        "title": "Mikrofon",
+        "description": "„Wie in macOS“ wechselt mit dem System mit, zum Beispiel auf deine Kopfhörer.",
+        "system": "Wie in macOS"
+      },
+      "calls": {
+        "title": "Anrufe",
+        "offer": "Aufnahme anbieten",
+        "offerNote": "Erkennt den Start von Zoom, Meet und anderen Apps.",
+        "auto": "Ohne Nachfrage starten",
+        "autoNote": "Die Aufnahme beginnt von selbst, sobald ein Anruf startet."
+      },
+      "files": {
+        "title": "Dateien",
+        "folder": "Ordner für Besprechungen",
+        "folderNote": "Jede Besprechung bekommt einen eigenen Ordner: Text, Chat und Audio.",
+        "choose": "Auswählen",
+        "format": "Format",
+        "retention": "Audio behalten",
+        "retentionDescription": "Danach wird das Audio gelöscht, der Text bleibt.",
+        "days7": "7 Tage",
+        "days30": "30 Tage",
+        "days90": "90 Tage",
+        "never": "Immer"
+      },
+      "speakers": {
+        "title": "Sprecher",
+        "enable": "Nach Sprechern trennen",
+        "enableDescription": "Dein Mikrofon wird als „Ich“ bezeichnet, die anderen als „Sprecher 1“, „Sprecher 2“.",
+        "downloading": "Laden: {{done}} von {{total}}",
+        "progress": "Modell wird geladen",
+        "cancel": "Abbrechen",
+        "delete": "Löschen",
+        "ready": "Das Modell ist auf diesem Computer und einsatzbereit.",
+        "missing": "Das Modell ist nicht auf diesem Computer. Bis es geladen ist, wird der Text ohne Sprecher gespeichert.",
+        "failed": "Laden fehlgeschlagen: {{error}}",
+        "retry": "Erneut versuchen"
+      },
+      "summary": {
+        "title": "Zusammenfassung",
+        "enable": "Zusammenfassung schreiben",
+        "enableDescription": "Popizdim schreibt nach jeder Aufnahme selbst Notizen. Das Transkript wird an den gewählten Anbieter gesendet.",
+        "apiKeyDescription": "Gilt auch für den Bereich „Nachbearbeitung“.",
+        "modelDescription": "Die Liste kommt vom gewählten Anbieter.",
+        "modelChoose": "Modell auswählen",
+        "modelNeedsKey": "Zuerst API-Schlüssel eingeben",
+        "modelLoading": "Liste wird geladen…",
+        "modelNotFound": "Dieses Modell gibt es beim Anbieter nicht.",
+        "modelFailed": "Liste konnte nicht geladen werden: {{error}}",
+        "modelUse": "„{{name}}“ verwenden",
+        "prompt": "Systemprompt"
+      },
+      "cabinet": {
+        "title": "Webportal",
+        "enable": "An das Webportal senden",
+        "enableDescription": "Nach jeder Aufnahme fragt Popizdim, ob sie hochgeladen werden soll.",
+        "url": "Adresse des Webportals",
+        "key": "Geheimer Schlüssel",
+        "keyPlaceholder": "Schlüssel aus dem Webportal",
+        "author": "Dein Name",
+        "authorDescription": "Wird im Webportal und in Google-Docs-Dokumenten angezeigt.",
+        "authorPlaceholder": "Name",
+        "check": "Prüfen",
+        "checkHint": "Prüfe, ob Adresse und Schlüssel stimmen.",
+        "checking": "Verbindung wird geprüft…",
+        "ok": "Das Webportal antwortet, der Schlüssel stimmt.",
+        "failed": "Verbindung fehlgeschlagen: {{error}}",
+        "fillFirst": "Trage zuerst Adresse und Schlüssel ein."
+      },
+      "google": {
+        "account": "Google-Konto",
+        "accountDescription": "Für jede hochgeladene Besprechung wird ein neues Dokument angelegt.",
+        "connect": "Verbinden",
+        "connecting": "Warten auf Anmeldung im Browser…",
+        "disconnect": "Trennen",
+        "connected": "Verbunden als {{email}}",
+        "unavailable": "Diese Popizdim-Version hat keine Google-Anmeldung.",
+        "failed": "Das hat nicht geklappt: {{error}}"
+      }
     }
   },
   "footer": {
@@ -742,5 +861,196 @@
     "learnMore": "So behebst du das",
     "recorderBlocked": "Tastenkürzel können gerade nicht aufgezeichnet werden — macOS Secure Input blockiert Tastenereignisse. Behebe zuerst die Secure-Input-Warnung.",
     "dismiss": "Ausblenden"
+  },
+  "meetingPopup": {
+    "close": "Schließen",
+    "downloads": "Downloads",
+    "actionFailed": "Das hat nicht geklappt: {{error}}",
+    "ask": {
+      "title": "Besprechung in die Cloud laden?",
+      "both": "Das Transkript kommt ins Webportal und in Google Docs.",
+      "cabinet": "Das Transkript kommt ins Webportal.",
+      "google": "Das Transkript kommt in Google Docs.",
+      "bothWithSummary": "Transkript und Zusammenfassung kommen ins Webportal und in Google Docs.",
+      "cabinetWithSummary": "Transkript und Zusammenfassung kommen ins Webportal.",
+      "googleWithSummary": "Transkript und Zusammenfassung kommen in Google Docs.",
+      "audioStays": "Das Audio bleibt auf diesem Mac.",
+      "keep": "Auf dem Mac behalten",
+      "upload": "Hochladen"
+    },
+    "lost": {
+      "systemTitle": "Die anderen sind nicht zu hören",
+      "systemText": "Die Aufnahme läuft weiter, aber nur mit deinem Mikrofon. Popizdim versucht, den Ton des Mac zurückzuholen.",
+      "micTitle": "Du bist nicht zu hören",
+      "micText": "Die Aufnahme läuft weiter, aber nur mit dem Ton des Mac. Popizdim versucht, das Mikrofon zurückzuholen.",
+      "check": "Zugriff prüfen",
+      "ok": "Verstanden",
+      "granted": "Zugriff ist vorhanden.",
+      "denied": "Kein Zugriff. Erlaube ihn für Popizdim: Systemeinstellungen → Datenschutz & Sicherheit."
+    },
+    "done": {
+      "title": "Transkript ist fertig",
+      "saved": "Die Datei liegt im Ordner „{{folder}}“.",
+      "savedAndUploaded": "Die Datei liegt im Ordner „{{folder}}“ und wurde in die Cloud geladen.",
+      "reveal": "Im Finder zeigen",
+      "open": "Öffnen"
+    },
+    "uploadFailed": {
+      "title": "Hochladen fehlgeschlagen",
+      "text": "Die Datei ist im Ordner „{{folder}}“ gespeichert. Popizdim versucht es erneut, sobald das Internet wieder da ist.",
+      "retry": "Jetzt erneut versuchen"
+    },
+    "failed": {
+      "title": "Fehler bei der Aufnahme",
+      "text": "Details stehen im Popizdim-Protokoll."
+    },
+    "call": {
+      "title": "Offenbar hat ein Meeting begonnen",
+      "app": "{{app}} verwendet das Mikrofon",
+      "decline": "Nicht aufnehmen",
+      "record": "Aufnehmen"
+    }
+  },
+  "meetingWindow": {
+    "label": "Besprechungsfenster",
+    "untitled": "Neue Besprechung",
+    "titleLabel": "Titel der Besprechung",
+    "show": "Was angezeigt wird",
+    "notes": "Notizen",
+    "transcript": "Transkript",
+    "stop": "Aufnahme beenden",
+    "resume": "Aufnahme fortsetzen",
+    "otherRecording": "Beende zuerst die laufende Aufnahme",
+    "create": "Notizen erstellen",
+    "update": "Notizen aktualisieren",
+    "processing": "Text wird verfeinert…",
+    "saved": "Gespeichert",
+    "notesPlaceholder": "Schreibe Notizen. „# “ ergibt eine Überschrift, „- “ eine Liste",
+    "writing": "Notizen werden geschrieben…",
+    "halt": "Stoppen",
+    "toEnd": "Zur letzten Äußerung",
+    "silent": "In dieser Aufnahme wird nicht gesprochen.",
+    "processingFailed": "Die Aufnahme konnte nicht verarbeitet werden. {{error}}",
+    "gone": "Die Besprechung wurde gelöscht.",
+    "resumedAt": "Aufnahme fortgesetzt um {{time}}",
+    "resumed": "Aufnahme fortgesetzt am {{when}}",
+    "me": "Ich",
+    "other": "Gesprächspartner",
+    "speaker": "Sprecher {{number}}",
+    "rename": "Umbenennen",
+    "speakerName": "Name des Sprechers",
+    "renamed": "„{{before}}“ heißt jetzt in der ganzen Besprechung „{{after}}“",
+    "restore": "Rückgängig",
+    "live": {
+      "listening": "Popizdim hört zu. Der Text erscheint, sobald jemand spricht.",
+      "loading": "Die Spracherkennung wird vorbereitet. Die Aufnahme läuft schon.",
+      "noModel": "Die Aufnahme läuft. Um den Text sofort zu sehen, brauchst du das Modell GigaAM v4.",
+      "download": "Modell herunterladen",
+      "downloading": "Wird heruntergeladen: {{percent}} %",
+      "downloadFailed": "Das Modell konnte nicht heruntergeladen werden.",
+      "modelReady": "Das Modell GigaAM v4 ist heruntergeladen.",
+      "failed": "Die Aufnahme läuft, aber der Text lässt sich nicht sofort anzeigen. Er erscheint nach dem Beenden."
+    },
+    "failed": {
+      "title": "Das Modell hat nicht geantwortet",
+      "text": "Das Transkript und alles bisher Geschriebene sind gespeichert. Versuche es noch einmal oder wähle ein anderes Modell.",
+      "retry": "Erneut versuchen"
+    },
+    "key": {
+      "title": "API-Schlüssel für {{provider}} nötig",
+      "text": "Ohne ihn kann Popizdim keine Notizen schreiben. Das Transkript und deine Notizen sind schon auf diesem Mac gespeichert.",
+      "chat": "Füge ihn in den Einstellungen hinzu oder wähle ein anderes Modell.",
+      "open": "Einstellungen öffnen"
+    },
+    "model": {
+      "label": "Modell: {{name}}",
+      "choose": "Modell auswählen",
+      "text": "Es schreibt die Notizen und antwortet im Chat.",
+      "find": "Modell suchen",
+      "none": "Der Anbieter hat keine Modellliste geschickt."
+    },
+    "cloud": {
+      "upload": "In die Cloud laden",
+      "update": "In der Cloud aktualisieren",
+      "busy": "Wird hochgeladen…",
+      "done": "Hochgeladen",
+      "open": "Im Webportal öffnen",
+      "notUploaded": "Nicht hochgeladen. In die Cloud laden",
+      "doneOpen": "Hochgeladen. Im Webportal öffnen",
+      "failed": "Hochladen fehlgeschlagen. Erneut versuchen",
+      "updateShort": "Aktualisieren",
+      "cabinet": "Portal",
+      "google": "Google Docs",
+      "copyLink": "Link kopieren: {{name}}",
+      "linkCopied": "Link kopiert",
+      "linkNotCopied": "Link konnte nicht kopiert werden",
+      "onlyYou": "Öffnet sich vorerst nur bei Ihnen",
+      "afterSignIn": "Öffnet sich nach der Anmeldung im Webportal",
+      "copyGoogle": "Link zu Google Docs kopieren"
+    },
+    "menu": {
+      "label": "Aktionen für die Besprechung",
+      "again": "Notizen neu schreiben",
+      "markdown": "Als Markdown kopieren",
+      "finder": "Im Finder zeigen",
+      "delete": "Besprechung löschen",
+      "deleted": "Der Ordner der Besprechung ist im Papierkorb",
+      "deletedCabinet": "Der Ordner der Besprechung ist im Papierkorb. Die Kopie im Webportal bleibt",
+      "notesCopied": "Notizen kopiert",
+      "copyFailed": "Text konnte nicht kopiert werden"
+    },
+    "place": {
+      "personal": "Persönlich",
+      "team": "Team",
+      "label": "Ablageort: {{place}}",
+      "find": "Kategorie suchen",
+      "missing": "Diese Kategorie gibt es nicht.",
+      "add": "Neue Kategorie",
+      "name": "Name",
+      "nameLabel": "Name der Kategorie",
+      "where": "Wo erstellen",
+      "forTeam": "Für Besprechungen des Teams.",
+      "forYou": "Nur für Sie sichtbar.",
+      "create": "Erstellen",
+      "move": "Verschieben…",
+      "moved": "Die Besprechung ist jetzt hier: {{place}}",
+      "remove": "Kategorie „{{name}}“ löschen",
+      "keep": "Nicht löschen",
+      "confirmRemove": "Ja, „{{name}}“ löschen",
+      "removed": "Kategorie „{{name}}“ gelöscht. Ihre Besprechungen sind jetzt unter „{{place}}“"
+    },
+    "chat": {
+      "section": "Fragen zur Besprechung",
+      "title": "Chat",
+      "log": "Chat zur Besprechung",
+      "ask": "Frage zur Besprechung stellen",
+      "new": "Neuer Chat",
+      "started": "Neuer Chat begonnen",
+      "bigger": "Chat vergrößern",
+      "smaller": "Chat verkleinern",
+      "collapse": "Chat einklappen",
+      "quickLetter": "Schreibe eine E-Mail mit den Ergebnissen",
+      "quickTasks": "Liste meine Aufgaben auf",
+      "quickDetails": "Mach die Notizen ausführlicher",
+      "thinking": "Denke nach…",
+      "known": "Ich kenne das Gespräch bis {{time}}",
+      "failed": "Das Modell hat nicht geantwortet. Deine Frage bleibt erhalten.",
+      "copy": "Kopieren",
+      "copied": "Antwort kopiert",
+      "insert": "In Notizen einfügen",
+      "inserted": "Antwort am Ende der Notizen eingefügt",
+      "undo": "Rückgängig",
+      "wait": "Warte, bis das Modell die Notizen fertig geschrieben hat",
+      "send": "Senden",
+      "halt": "Antwort stoppen",
+      "voice": "Per Sprache fragen",
+      "recognizing": "Wird erkannt…",
+      "cancel": "Abbrechen",
+      "unheard": "Nichts zu hören. Versuche es noch einmal.",
+      "goesTo": "Frage, Notizen und Transkript gehen an {{provider}}.",
+      "staysHere": "Frage, Notizen und Transkript bleiben auf diesem Mac.",
+      "voiceCloud": "Deine Sprache wird vom Cloud-Diktiermodell erkannt.",
+      "duringRecording": "Die Frage kommt nicht ins Transkript. Die anderen hören dich, wenn dein Mikrofon im Anruf eingeschaltet ist."
+    }
   }
 }

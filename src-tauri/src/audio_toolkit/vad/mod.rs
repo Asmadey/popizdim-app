@@ -72,10 +72,14 @@ pub struct VadTailReport {
 }
 
 mod earshot;
+#[cfg(test)]
+mod eval;
+mod gigaam;
 mod silero;
 mod smoothed;
 
 pub use earshot::EarshotVad;
+pub use gigaam::{speech_chunks, GigaAmVad};
 pub use silero::SileroVad;
 pub use smoothed::SmoothedVad;
 

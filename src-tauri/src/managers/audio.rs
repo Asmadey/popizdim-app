@@ -4,7 +4,7 @@ use crate::audio_toolkit::{
         frames_for_duration_ms, EarshotVad, SmoothedVad, VAD_OFFLINE_HANGOVER_MS, VAD_ONSET_MS,
         VAD_PREFILL_MS, VAD_STREAMING_HANGOVER_MS,
     },
-    AudioRecorder, SileroVad, VadPolicy, VoiceActivityDetector,
+    AudioRecorder, GigaAmVad, SileroVad, VadPolicy, VoiceActivityDetector,
 };
 use crate::helpers::clamshell;
 use crate::managers::transcription::StreamRouter;
@@ -17,8 +17,8 @@ use std::time::{Duration, Instant};
 use tauri::{Emitter, Manager};
 
 const STREAM_IDLE_TIMEOUT: Duration = Duration::from_secs(30);
-const SILERO_VAD_THRESHOLD: f32 = 0.3;
-const EARSHOT_VAD_THRESHOLD: f32 = 0.5;
+pub(crate) const SILERO_VAD_THRESHOLD: f32 = 0.3;
+pub(crate) const EARSHOT_VAD_THRESHOLD: f32 = 0.5;
 
 fn set_mute(mute: bool) {
     // Expected behavior:
@@ -277,14 +277,28 @@ struct MicrophoneResolution {
 
 /* ──────────────────────────────────────────────────────────────── */
 
-/// The voice activity detector for `backend`, with the recorder's thresholds.
-/// Also used to split picked files into chunks at pauses.
+/// The GigaAM detector, which judges a finished recording or file.
+pub(crate) fn create_gigaam_vad(app_handle: &tauri::AppHandle) -> Result<GigaAmVad, anyhow::Error> {
+    let path = app_handle
+        .path()
+        .resolve(
+            "resources/models/gigaam_vad.onnx",
+            tauri::path::BaseDirectory::Resource,
+        )
+        .map_err(|e| anyhow::anyhow!("Failed to resolve GigaAM VAD path: {e}"))?;
+    GigaAmVad::new(&path)
+}
+
+/// The frame-by-frame voice activity detector for `backend`, with the
+/// recorder's thresholds. Also used to split picked files into chunks at
+/// pauses. GigaAM can't judge single frames, so where a live decision is needed
+/// (streaming models) Silero stands in for it.
 pub(crate) fn create_vad_detector(
     backend: VadBackend,
     app_handle: &tauri::AppHandle,
 ) -> Result<Box<dyn VoiceActivityDetector>, anyhow::Error> {
     Ok(match backend {
-        VadBackend::Silero => {
+        VadBackend::Auto | VadBackend::Silero | VadBackend::GigaAm => {
             let vad_path = app_handle
                 .path()
                 .resolve(
@@ -347,6 +361,9 @@ fn create_audio_recorder(
         .with_level_callback({
             let app_handle = app_handle.clone();
             move |levels| {
+                if crate::meeting::question::take_level(&app_handle, &levels) {
+                    return;
+                }
                 utils::emit_levels(&app_handle, &levels);
             }
         })
@@ -400,6 +417,12 @@ pub struct AudioRecordingManager {
     /// the main/webview thread when a worker holds `state` across a slow
     /// CoreAudio open/close.
     recording_active: Arc<AtomicBool>,
+    /// Loaded once GigaAM VAD is first needed.
+    gigaam_vad: Arc<Mutex<Option<GigaAmVad>>>,
+    /// The current recording captures everything and GigaAM VAD removes the
+    /// pauses after stop. Decided at start, so changing the setting meanwhile
+    /// can't leave a raw recording unfiltered or filter one twice.
+    filter_after_stop: Arc<AtomicBool>,
     /// Invalidates asynchronous first-sample UI/chime work when a recording is
     /// stopped or cancelled. This prevents a slow device from producing a late
     /// "ready" indication for a session the user already ended.
@@ -440,6 +463,8 @@ impl AudioRecordingManager {
             cancel_generation: Arc::new(AtomicU64::new(0)),
             stream_router,
             recording_active: Arc::new(AtomicBool::new(false)),
+            gigaam_vad: Arc::new(Mutex::new(None)),
+            filter_after_stop: Arc::new(AtomicBool::new(false)),
             capture_generation: Arc::new(AtomicU64::new(0)),
             cached_device: Arc::new(Mutex::new(None)),
         };
@@ -641,6 +666,51 @@ impl AudioRecordingManager {
             )?);
         }
         Ok(())
+    }
+
+    /// Loads GigaAM VAD if it is the selected detector, so the first stop
+    /// doesn't wait for it.
+    pub fn preload_gigaam_vad(&self) {
+        let settings = get_settings(&self.app_handle);
+        if !settings.vad_enabled || settings.effective_vad_backend() != VadBackend::GigaAm {
+            return;
+        }
+        if let Err(e) = self.with_gigaam_vad(|_| Ok(())) {
+            warn!("GigaAM VAD pre-load failed: {e:#}");
+        }
+    }
+
+    fn with_gigaam_vad<T>(
+        &self,
+        run: impl FnOnce(&mut GigaAmVad) -> Result<T, anyhow::Error>,
+    ) -> Result<T, anyhow::Error> {
+        let mut slot = self.gigaam_vad.lock().unwrap_or_else(|e| e.into_inner());
+        let vad = match &mut *slot {
+            Some(vad) => vad,
+            empty => empty.insert(create_gigaam_vad(&self.app_handle)?),
+        };
+        run(vad)
+    }
+
+    /// Removes the pauses from a raw recording. If the detector fails, returns
+    /// the whole recording: silence costs less than lost words.
+    fn filter_recording(&self, samples: Vec<f32>) -> Vec<f32> {
+        let started = Instant::now();
+        match self.with_gigaam_vad(|vad| vad.keep_speech(&samples)) {
+            Ok(speech) => {
+                debug!(
+                    "GigaAM VAD kept {:.2}s of {:.2}s in {:?}",
+                    speech.len() as f32 / WHISPER_SAMPLE_RATE as f32,
+                    samples.len() as f32 / WHISPER_SAMPLE_RATE as f32,
+                    started.elapsed()
+                );
+                speech
+            }
+            Err(e) => {
+                error!("GigaAM VAD failed, keeping the whole recording: {e:#}");
+                samples
+            }
+        }
     }
 
     pub fn start_microphone_stream(&self) -> Result<(), anyhow::Error> {
@@ -845,9 +915,18 @@ impl AudioRecordingManager {
             }
 
             if let Some(rec) = self.recorder.lock().unwrap().as_ref() {
-                match rec.start(vad_policy) {
+                let filter_after_stop = vad_policy == VadPolicy::Offline
+                    && get_settings(&self.app_handle).effective_vad_backend() == VadBackend::GigaAm;
+                let capture_policy = if filter_after_stop {
+                    VadPolicy::Disabled
+                } else {
+                    vad_policy
+                };
+                match rec.start(capture_policy) {
                     Ok(receiver) => {
                         let generation = self.capture_generation.fetch_add(1, Ordering::AcqRel) + 1;
+                        self.filter_after_stop
+                            .store(filter_after_stop, Ordering::Release);
                         *self.is_recording.lock().unwrap() = true;
                         self.set_state(
                             &mut state,
@@ -998,6 +1077,8 @@ impl AudioRecordingManager {
                 binding_id: ref active,
             } if active == binding_id => {
                 self.set_state(&mut state, RecordingState::Stopping);
+                // Read before going idle: the next recording may overwrite it.
+                let filter_after_stop = self.filter_after_stop.load(Ordering::Acquire);
                 drop(state);
 
                 // Optionally keep recording for a bit longer to capture trailing audio.
@@ -1052,6 +1133,16 @@ impl AudioRecordingManager {
                     return None;
                 }
 
+                let samples = if filter_after_stop {
+                    self.filter_recording(samples)
+                } else {
+                    samples
+                };
+                if self.was_cancelled_since(cancel_generation) {
+                    debug!("Recording cancelled while removing pauses");
+                    return None;
+                }
+
                 // Pad if very short
                 let s_len = samples.len();
                 // debug!("Got {} samples", s_len);
@@ -1073,6 +1164,22 @@ impl AudioRecordingManager {
         // across a slow CoreAudio open/close → main-thread deadlock / UI
         // freeze).
         self.recording_active.load(Ordering::SeqCst)
+    }
+
+    /// Ends the recording of this binding at once and throws it away. Leaves a
+    /// recording of another one alone, unlike [`Self::cancel_recording`].
+    pub fn discard_recording(&self, binding_id: &str) {
+        // A generation that is over makes the stop a cancelled one.
+        drop(self.stop_recording(binding_id, self.cancel_generation().wrapping_sub(1)));
+    }
+
+    /// Whether this binding, and not another one, is recording. Takes the
+    /// `state` lock, so it is not for the main thread.
+    pub fn is_recording_for(&self, binding_id: &str) -> bool {
+        matches!(
+            &*self.state.lock().unwrap(),
+            RecordingState::Recording { binding_id: active } if active == binding_id
+        )
     }
 
     /// Cancel any ongoing recording without returning audio samples

@@ -1004,28 +1004,445 @@ async changeDiarizationEnabledSetting(enabled: boolean) : Promise<Result<null, s
     else return { status: "error", error: e  as any };
 }
 },
-async getDiarizationModelStatus() : Promise<Result<DiarizationModelStatus, string>> {
+async updateMeetingSettings(patch: MeetingSettingsPatch) : Promise<Result<null, string>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("get_diarization_model_status") };
+    return { status: "ok", data: await TAURI_INVOKE("update_meeting_settings", { patch }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async startMeeting() : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("start_meeting") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async stopMeeting() : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("stop_meeting") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async getMeetingStatus() : Promise<MeetingStatus> {
+    return await TAURI_INVOKE("get_meeting_status");
+},
+/**
+ * `false` (also when the window is closed) keeps the meeting on this Mac.
+ */
+async answerMeetingUpload(upload: boolean) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("answer_meeting_upload", { upload }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
 }
 },
 /**
- * Downloads the weights; progress arrives as `diarization-model-progress`.
+ * Uploads the last meeting that is not in the cloud yet; also "try again".
  */
-async downloadDiarizationModel() : Promise<Result<null, string>> {
+async uploadLastMeeting() : Promise<Result<null, string>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("download_diarization_model") };
+    return { status: "ok", data: await TAURI_INVOKE("upload_last_meeting") };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
 }
 },
-async deleteDiarizationModel() : Promise<Result<null, string>> {
+/**
+ * Closes the window, whatever it shows.
+ */
+async dismissMeetingProblem() : Promise<Result<null, string>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("delete_diarization_model") };
+    return { status: "ok", data: await TAURI_INVOKE("dismiss_meeting_problem") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Shows the transcript in Finder and closes the window.
+ */
+async revealMeetingFile() : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("reveal_meeting_file") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Opens the transcript and closes the window.
+ */
+async openMeetingFile() : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("open_meeting_file") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async getSpeakerModel() : Promise<SpeakerModel> {
+    return await TAURI_INVOKE("get_speaker_model");
+},
+/**
+ * Resolves when the download ends; progress comes as `speaker-model-progress`.
+ */
+async downloadSpeakerModel() : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("download_speaker_model") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async cancelSpeakerModelDownload() : Promise<void> {
+    await TAURI_INVOKE("cancel_speaker_model_download");
+},
+async deleteSpeakerModel() : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("delete_speaker_model") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async getSystemAudioPermission() : Promise<SystemAudioPermission> {
+    return await TAURI_INVOKE("get_system_audio_permission");
+},
+/**
+ * Shows the macOS prompt if it was not answered yet.
+ */
+async requestSystemAudioPermission() : Promise<boolean> {
+    return await TAURI_INVOKE("request_system_audio_permission");
+},
+/**
+ * Checks the saved address and key of the cabinet.
+ */
+async checkCabinet() : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("check_cabinet") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async getGoogleStatus() : Promise<GoogleStatus> {
+    return await TAURI_INVOKE("get_google_status");
+},
+/**
+ * Opens the browser and resolves when the user has signed in (or gave up).
+ */
+async connectGoogle() : Promise<Result<GoogleStatus, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("connect_google") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async disconnectGoogle() : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("disconnect_google") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Whether this Mac can record meetings; the section is hidden otherwise.
+ */
+async isMeetingSupported() : Promise<boolean> {
+    return await TAURI_INVOKE("is_meeting_supported");
+},
+/**
+ * Meetings on this Mac, newest first. `query` is looked for in titles, notes
+ * and transcripts; empty for all of them.
+ */
+async listMeetings(query: string) : Promise<Result<MeetingFound[], string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("list_meetings", { query }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * The whole meeting; while it is recorded with the draft transcript so far.
+ */
+async getMeeting(id: string) : Promise<Result<MeetingDetails, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("get_meeting", { id }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Shows the meeting in the meeting window.
+ */
+async openMeetingWindow(id: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("open_meeting_window", { id }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * What the meeting window has to show; the page asks when it is ready.
+ */
+async currentWindowMeeting() : Promise<Result<string | null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("current_window_meeting") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Goes on recording in the same meeting.
+ */
+async resumeMeeting(id: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("resume_meeting", { id }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * An empty title brings the default one back.
+ */
+async renameMeeting(id: string, title: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("rename_meeting", { id, title }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Puts the meeting into a category, or into a section without one. With a
+ * category `team` does not matter: the meeting is where its category is.
+ */
+async setMeetingPlace(id: string, categoryId: string | null, team: boolean) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("set_meeting_place", { id, categoryId, team }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * `speaker` as in a line: "me", "1", … An empty name brings the label back.
+ */
+async renameMeetingSpeaker(id: string, speaker: string, name: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("rename_meeting_speaker", { id, speaker, name }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async saveMeetingNotes(id: string, notes: NoteBlock[]) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("save_meeting_notes", { id, notes }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Moves the meeting's folder to the Trash. A copy in a cloud stays.
+ */
+async deleteMeeting(id: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("delete_meeting", { id }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Takes a deleted meeting back.
+ */
+async restoreMeeting(id: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("restore_meeting", { id }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Shows the meeting's folder in Finder.
+ */
+async revealMeeting(id: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("reveal_meeting", { id }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Uploads the current version to every connected cloud.
+ */
+async uploadMeeting(id: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("upload_meeting", { id }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async listMeetingCategories() : Promise<Result<MeetingCategory[], string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("list_meeting_categories") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Returns the existing category when there is one of this name, in whichever
+ * section it is.
+ */
+async addMeetingCategory(name: string, team: boolean) : Promise<Result<MeetingCategory, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("add_meeting_category", { name, team }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async deleteMeetingCategory(id: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("delete_meeting_category", { id }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async restoreMeetingCategory(id: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("restore_meeting_category", { id }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Has the model write its part of the notes anew. Returns at once; the text
+ * comes as `meeting-notes` and is saved here.
+ */
+async writeMeetingNotes(id: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("write_meeting_notes", { id }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * What is written so far stays. No event comes after this.
+ */
+async cancelMeetingNotes(id: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("cancel_meeting_notes", { id }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Returns at once; the answer comes as `meeting-answer`. Question and answer
+ * are saved together at its end, and not at all when it fails.
+ */
+async askMeeting(id: string, question: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("ask_meeting", { id, question }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * The question and what there is of the answer stay in the chat. No event
+ * comes after this.
+ */
+async cancelMeetingAnswer(id: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("cancel_meeting_answer", { id }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Replaces the chat, e.g. with an empty one.
+ */
+async setMeetingChat(id: string, chat: ChatMessage[]) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("set_meeting_chat", { id, chat }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Listens to a spoken question. Fails while the microphone is used for
+ * dictation.
+ */
+async startMeetingQuestion(id: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("start_meeting_question", { id }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * The words of the question, "" when nothing was heard.
+ */
+async finishMeetingQuestion() : Promise<Result<string, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("finish_meeting_question") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async cancelMeetingQuestion() : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("cancel_meeting_question") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * "Record" in the window that names a call: starts recording it.
+ */
+async acceptMeetingCall() : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("accept_meeting_call") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * "Not now" there, also when the window is closed.
+ */
+async declineMeetingCall() : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("decline_meeting_call") };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
@@ -1038,10 +1455,30 @@ async deleteDiarizationModel() : Promise<Result<null, string>> {
 
 export const events = __makeEvents__<{
 historyUpdatePayload: HistoryUpdatePayload,
+meetingAnswer: MeetingAnswer,
+meetingLevel: MeetingLevel,
+meetingLive: MeetingLive,
+meetingNotes: MeetingNotes,
+meetingQuestionLevel: MeetingQuestionLevel,
+meetingStatus: MeetingStatus,
+meetingWindowShow: MeetingWindowShow,
+meetingsChanged: MeetingsChanged,
+showSection: ShowSection,
+speakerModelProgress: SpeakerModelProgress,
 streamPhaseEvent: StreamPhaseEvent,
 streamTextEvent: StreamTextEvent
 }>({
 historyUpdatePayload: "history-update-payload",
+meetingAnswer: "meeting-answer",
+meetingLevel: "meeting-level",
+meetingLive: "meeting-live",
+meetingNotes: "meeting-notes",
+meetingQuestionLevel: "meeting-question-level",
+meetingStatus: "meeting-status",
+meetingWindowShow: "meeting-window-show",
+meetingsChanged: "meetings-changed",
+showSection: "show-section",
+speakerModelProgress: "speaker-model-progress",
 streamPhaseEvent: "stream-phase-event",
 streamTextEvent: "stream-text-event"
 })
@@ -1121,7 +1558,7 @@ chinese_script?: ChineseScript; transcribe_accelerator?: TranscribeAcceleratorSe
  */
 transcribe_gpu_device?: string | null; extra_recording_buffer_ms?: number; vad_enabled?: boolean; 
 /**
- * Experimental detector implementation. Silero remains the stable default.
+ * Which detector finds speech.
  */
 vad_backend?: VadBackend; 
 /**
@@ -1133,11 +1570,52 @@ overlay_style?: OverlayStyle;
 /**
  * Credentials and options for the MAI cloud providers (see `cloud`).
  */
-cloud?: CloudSettings }
+cloud?: CloudSettings; 
+/**
+ * Meeting recording (macOS 14.2+): the section's main switch.
+ */
+meeting_enabled?: boolean; 
+/**
+ * `None` follows the macOS default input.
+ */
+meeting_microphone?: string | null; 
+/**
+ * Folder with a folder for every meeting; `None` is `~/Downloads/Встречи`.
+ */
+meeting_transcripts_dir?: string | null; 
+/**
+ * Not used any more: the audio is in the meeting's own folder.
+ */
+meeting_audio_dir?: string | null; meeting_format?: MeetingFormat; meeting_audio_retention?: MeetingAudioRetention; meeting_diarization?: boolean; meeting_summary_enabled?: boolean; 
+/**
+ * One of `post_process_providers`; the API key is shared with them.
+ */
+meeting_summary_provider_id?: string; 
+/**
+ * Provider id → model.
+ */
+meeting_summary_models?: Partial<{ [key in string]: string }>; meeting_summary_prompt?: string; meeting_cabinet_enabled?: boolean; meeting_cabinet_url?: string; meeting_cabinet_key?: SecretString; 
+/**
+ * Shown in the cabinet next to the meeting.
+ */
+meeting_author?: string; 
+/**
+ * Offer to record when another app starts using the microphone.
+ */
+meeting_offer_calls?: boolean; 
+/**
+ * Record such a call without asking.
+ */
+meeting_auto_start?: boolean }
 export type AudioDevice = { index: string; name: string; is_default: boolean }
 export type AutoSubmitKey = "enter" | "ctrl_enter" | "cmd_enter"
 export type AvailableAccelerators = { transcribe: string[]; ort: string[]; gpu_devices: GpuDeviceOption[] }
 export type BindingResponse = { success: boolean; binding: ShortcutBinding | null; error: string | null }
+export type ChatMessage = { mine: boolean; text: string; 
+/**
+ * Asked while recording: how much of the conversation was known then.
+ */
+known_ms: number | null }
 /**
  * Script applied to Mandarin and Cantonese output. Other languages are never
  * converted.
@@ -1191,26 +1669,6 @@ tts_save_audio: boolean;
  */
 tts_save_dir: string }
 export type CustomSounds = { start: boolean; stop: boolean }
-/**
- * State of the diarization model for the settings page.
- */
-export type DiarizationModelStatus = { 
-/**
- * This build can diarize (macOS).
- */
-supported: boolean; 
-/**
- * All weight files are in place.
- */
-ready: boolean; 
-/**
- * A download is running (from here or from the tray).
- */
-downloading: boolean; 
-/**
- * Download size of the weights.
- */
-size_bytes: number }
 export type EngineType = 
 /**
  * Any GGML/GGUF model loaded through transcribe-cpp (Whisper, Parakeet,
@@ -1223,6 +1681,11 @@ export type EngineType =
  * is loaded locally.
  */
 "Cloud"
+export type GoogleStatus = { 
+/**
+ * This build has Google credentials.
+ */
+available: boolean; email: string | null }
 export type GpuDeviceOption = { id: string; name: string; total_vram_mb: number }
 export type HistoryEntry = { id: number; file_name: string; timestamp: number; saved: boolean; title: string; transcription_text: string; post_processed_text: string | null; post_process_prompt: string | null; post_process_requested: boolean }
 export type HistoryUpdatePayload = { action: "added"; entry: HistoryEntry } | { action: "updated"; entry: HistoryEntry } | { action: "deleted"; id: number } | { action: "toggled"; id: number }
@@ -1242,6 +1705,152 @@ key_down: number; key_up: number; flags_changed: number; mouse: number; duration
 export type KeyboardImplementation = "tauri" | "handy_keys"
 export type LLMPrompt = { id: string; name: string; prompt: string }
 export type LogLevel = "trace" | "debug" | "info" | "warn" | "error"
+/**
+ * `meeting-answer`: the whole answer so far.
+ */
+export type MeetingAnswer = { id: string; text: string; done: boolean; error: string | null }
+/**
+ * How long the audio of a meeting is kept.
+ */
+export type MeetingAudioRetention = "days7" | "days30" | "days90" | "never"
+export type MeetingCategory = { id: string; name: string; 
+/**
+ * Of the team; the others are personal.
+ */
+team: boolean }
+/**
+ * Whether the clouds have the meeting as it is now.
+ */
+export type MeetingCloud = 
+/**
+ * No cloud is connected.
+ */
+"off" | "none" | "busy" | "done" | 
+/**
+ * Changed since the upload.
+ */
+"old" | "failed"
+export type MeetingDetails = { item: MeetingItem; lines: MeetingLine[]; resumed: MeetingResumed[]; 
+/**
+ * Names the owner gave, by `speaker` of a line.
+ */
+speakers: Partial<{ [key in string]: string }>; notes: NoteBlock[]; 
+/**
+ * Length of the recording the model's notes were written from.
+ */
+notes_until_ms: number | null; chat: ChatMessage[] }
+/**
+ * File format of a meeting's transcript.
+ */
+export type MeetingFormat = "md" | "txt"
+/**
+ * A row of the list. `found` is the phrase that matched the search when the
+ * title did not.
+ */
+export type MeetingFound = { item: MeetingItem; found: string | null }
+export type MeetingItem = { id: string; 
+/**
+ * Empty until the meeting has a name of its own.
+ */
+title: string; 
+/**
+ * RFC 3339 with the local offset.
+ */
+started_at: string; duration_secs: number; category_id: string | null; 
+/**
+ * In the section of the team and not in the personal one.
+ */
+team: boolean; state: MeetingState; 
+/**
+ * Why processing or the last upload failed.
+ */
+error: string | null; cloud: MeetingCloud; cabinet_url: string | null; google_url: string | null; has_audio: boolean }
+/**
+ * `meeting-level`: loudness of the louder track, 0 to 1, while recording.
+ */
+export type MeetingLevel = { level: number }
+/**
+ * Something one person said. `speaker` is [`ME`], a number, [`OTHER`] while
+ * the speaker model has not decided, or empty without speaker labels.
+ */
+export type MeetingLine = { speaker: string; start_ms: number; end_ms: number; text: string }
+/**
+ * `meeting-live`: new or relabelled lines, matched by `start_ms` and track.
+ */
+export type MeetingLive = { id: string; elapsed_ms: number; lines: MeetingLine[]; 
+/**
+ * The phrase being spoken.
+ */
+draft: MeetingLine | null; state: MeetingLiveState }
+export type MeetingLiveState = "ok" | "loading" | 
+/**
+ * GigaAM v4 is not downloaded.
+ */
+"no_model" | "failed"
+/**
+ * `meeting-notes`: the whole text the model has written so far.
+ */
+export type MeetingNotes = { id: string; text: string; done: boolean; error: string | null }
+export type MeetingPhase = "idle" | "recording" | "processing"
+/**
+ * What the window under the tray icon shows.
+ */
+export type MeetingPopup = { kind: MeetingPopupKind; title: string; 
+/**
+ * Full path of the transcript, once it exists.
+ */
+file: string | null; 
+/**
+ * Error text or another remark, e.g. that the summary failed.
+ */
+detail: string | null; duration_secs: number; uploaded: boolean; 
+/**
+ * The speech model is a cloud one, so the audio does leave this Mac.
+ */
+audio_goes_to_cloud: boolean; targets: UploadTarget[]; lost: MeetingSource | null }
+export type MeetingPopupKind = "ask_upload" | "source_lost" | "done" | "upload_failed" | "failed" | 
+/**
+ * A call began in another app; `title` is the app's name. Answered with
+ * `acceptMeetingCall` or `declineMeetingCall`.
+ */
+"call_found"
+/**
+ * `meeting-question-level`: loudness while a question is spoken, 0 to 1.
+ */
+export type MeetingQuestionLevel = { level: number }
+/**
+ * Where a recording went on after a stop.
+ */
+export type MeetingResumed = { at_ms: number; 
+/**
+ * RFC 3339 with the local offset.
+ */
+at: string }
+/**
+ * Changed meeting settings; absent fields stay as they are. `null` clears
+ * `meeting_microphone`, `meeting_transcripts_dir` and `meeting_audio_dir`
+ * (back to the default) and is ignored elsewhere.
+ */
+export type MeetingSettingsPatch = { meeting_enabled?: boolean | null; meeting_microphone?: string | null; meeting_transcripts_dir?: string | null; meeting_audio_dir?: string | null; meeting_format?: MeetingFormat | null; meeting_audio_retention?: MeetingAudioRetention | null; meeting_diarization?: boolean | null; meeting_summary_enabled?: boolean | null; meeting_summary_provider_id?: string | null; 
+/**
+ * Merged into the stored map.
+ */
+meeting_summary_models?: Partial<{ [key in string]: string }> | null; meeting_summary_prompt?: string | null; meeting_cabinet_enabled?: boolean | null; meeting_cabinet_url?: string | null; meeting_cabinet_key?: SecretString | null; meeting_author?: string | null; meeting_offer_calls?: boolean | null; meeting_auto_start?: boolean | null }
+export type MeetingSource = "mic" | "system"
+export type MeetingState = "recording" | "processing" | "ready" | "failed"
+/**
+ * Also the `meeting-status` event, sent on every change and once a minute
+ * while recording.
+ */
+export type MeetingStatus = { phase: MeetingPhase; elapsed_secs: number; popup: MeetingPopup | null }
+/**
+ * `meeting-window-show`: the meeting window has to show this meeting.
+ */
+export type MeetingWindowShow = { id: string }
+/**
+ * `meetings-changed`: read the meeting (or, with `null`, everything) again.
+ */
+export type MeetingsChanged = { id: string | null }
 export type ModelInfo = { id: string; name: string; description: string; filename: string; source: ModelSource; size_mb: number; is_downloaded: boolean; is_downloading: boolean; partial_size: number; is_directory: boolean; engine_type: EngineType; accuracy_score: number; speed_score: number; supports_translation: boolean; is_recommended: boolean; supported_languages: string[]; supports_language_selection: boolean; is_custom: boolean; supports_streaming: boolean; supports_language_detection: boolean }
 export type ModelLoadStatus = { is_loaded: boolean; current_model: string | null }
 /**
@@ -1274,6 +1883,19 @@ sha256: string | null } } |
  */
 { Cloud: { provider: string } }
 export type ModelUnloadTimeout = "never" | "immediately" | "min_2" | "min_5" | "min_10" | "min_15" | "hour_1" | "sec_15"
+/**
+ * One paragraph of the notes. The only inline markup is `**bold**`.
+ */
+export type NoteBlock = { kind: NoteKind; 
+/**
+ * Nesting of a list item, from 0.
+ */
+level: number; text: string; 
+/**
+ * Written by the model and not by the owner.
+ */
+ai: boolean }
+export type NoteKind = "p" | "h1" | "h2" | "li"
 export type OrtAcceleratorSetting = "auto" | "cpu" | "cuda" | "directml" | "rocm"
 export type OverlayPosition = "top" | "bottom"
 /**
@@ -1289,6 +1911,10 @@ export type PermissionAccess = "allowed" | "denied" | "unknown"
 export type PostProcessProvider = { id: string; label: string; base_url: string; allow_base_url_edit?: boolean; models_endpoint?: string | null; supports_structured_output?: boolean }
 export type RecordingRetentionPeriod = "never" | "preserve_limit" | "days_3" | "weeks_2" | "months_3"
 export type SecretMap = Partial<{ [key in string]: string }>
+/**
+ * A stored secret that never shows up in debug output.
+ */
+export type SecretString = string
 export type SecureInputStatus = { 
 /**
  * Secure input is currently enabled (live check)
@@ -1340,7 +1966,21 @@ export type ShortcutActivation =
  */
 "hold_or_toggle"
 export type ShortcutBinding = { id: string; name: string; description: string; default_binding: string; current_binding: string }
+/**
+ * `show-section`: the main window has to open this section.
+ */
+export type ShowSection = { section: string }
 export type SoundTheme = "marimba" | "pop" | "custom"
+/**
+ * The model that tells speakers apart, in meetings and in files.
+ */
+export type SpeakerModel = { name: string; size_mb: number; state: SpeakerModelState }
+/**
+ * The `speaker-model-progress` event. The last one of a download has
+ * `downloaded == total` or an `error` ("cancelled" when the user stopped it).
+ */
+export type SpeakerModelProgress = { downloaded: number; total: number; error: string | null }
+export type SpeakerModelState = "missing" | "downloading" | "ready"
 /**
  * Phase of the streaming overlay card, emitted to drive its UI state.
  */
@@ -1373,6 +2013,7 @@ export type StreamTextEvent = { committed: string; tentative: string }
  * Semantic kind of "working" phase, used to localize the spinner label.
  */
 export type StreamWorkKind = "transcribing" | "polishing"
+export type SystemAudioPermission = "granted" | "denied" | "unknown"
 /**
  * UI appearance mode. `System` follows the OS `prefers-color-scheme`; `Light`
  * and `Dark` force one of the two palettes Handy already ships.
@@ -1380,7 +2021,20 @@ export type StreamWorkKind = "transcribing" | "polishing"
 export type Theme = "system" | "light" | "dark"
 export type TranscribeAcceleratorSetting = "auto" | "cpu" | "gpu"
 export type TypingTool = "auto" | "wtype" | "kwtype" | "dotool" | "ydotool" | "xdotool"
-export type VadBackend = "silero" | "earshot"
+/**
+ * Where a meeting can be uploaded.
+ */
+export type UploadTarget = "cabinet" | "google"
+export type VadBackend = 
+/**
+ * The best detector for the selected model; see
+ * [`AppSettings::effective_vad_backend`].
+ */
+"auto" | "silero" | "earshot" | 
+/**
+ * Runs over the finished recording; live streams fall back to Silero.
+ */
+"gigaam"
 export type WindowsMicrophonePermissionStatus = { supported: boolean; overall_access: PermissionAccess; device_access: PermissionAccess; app_access: PermissionAccess; desktop_app_access: PermissionAccess }
 
 /** tauri-specta globals **/

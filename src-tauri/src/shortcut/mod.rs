@@ -140,6 +140,9 @@ pub fn register_shortcut(app: &AppHandle, binding: ShortcutBinding) -> Result<()
 
 /// Unregister a shortcut using the appropriate implementation
 pub fn unregister_shortcut(app: &AppHandle, binding: ShortcutBinding) -> Result<(), String> {
+    if binding.current_binding.is_empty() {
+        return Ok(());
+    }
     let settings = get_settings(app);
     match settings.keyboard_implementation {
         KeyboardImplementation::Tauri => tauri_impl::unregister_shortcut(app, binding),
@@ -165,8 +168,11 @@ pub fn change_binding(
     id: String,
     binding: String,
 ) -> Result<BindingResponse, String> {
-    // Reject empty bindings — every shortcut should have a value
+    // Every shortcut should have a value, except the optional meeting one
     if binding.trim().is_empty() {
+        if id == settings::MEETING_BINDING_ID {
+            return clear_optional_binding(&app, id);
+        }
         return Err("Binding cannot be empty".to_string());
     }
 
@@ -234,7 +240,9 @@ pub fn change_binding(
     updated_binding.current_binding = binding;
 
     // Register the new binding
-    if let Err(e) = register_shortcut(&app, updated_binding.clone()) {
+    if id == settings::MEETING_BINDING_ID && !settings.meeting_enabled {
+        debug!("Meeting recording is off; its shortcut is only saved");
+    } else if let Err(e) = register_shortcut(&app, updated_binding.clone()) {
         let error_msg = format!("Failed to register shortcut: {}", e);
         error!("change_binding error: {}", error_msg);
         restore_registration(&app, &binding_to_modify);
@@ -262,9 +270,47 @@ pub fn change_binding(
     })
 }
 
+/// Removes the keys of a shortcut that may have none.
+fn clear_optional_binding(app: &AppHandle, id: String) -> Result<BindingResponse, String> {
+    let mut settings = settings::get_settings(app);
+    let mut binding = settings::get_stored_binding(&settings, &id)?;
+    if let Err(e) = unregister_shortcut(app, binding.clone()) {
+        debug!("Could not unregister '{}': {}", id, e);
+    }
+    binding.current_binding = String::new();
+    settings.bindings.insert(id, binding.clone());
+    settings::write_settings(app, settings);
+    crate::secure_input::reconcile_fallback(app);
+    crate::tray::update_tray_menu(app);
+    Ok(BindingResponse {
+        success: true,
+        binding: Some(binding),
+        error: None,
+    })
+}
+
+/// Registers the meeting shortcut while meeting recording is on, unregisters
+/// it otherwise.
+pub(crate) fn sync_meeting_shortcut(app: &AppHandle) {
+    let settings = get_settings(app);
+    if let Some(binding) = settings.bindings.get(settings::MEETING_BINDING_ID).cloned() {
+        if settings.binding_active(settings::MEETING_BINDING_ID) {
+            if let Err(e) = register_shortcut(app, binding) {
+                debug!("Meeting shortcut not registered: {}", e);
+            }
+        } else {
+            let _ = unregister_shortcut(app, binding);
+        }
+    }
+    crate::secure_input::reconcile_fallback(app);
+}
+
 /// Best-effort re-register of the previous binding after a failed change,
 /// so a failure leaves the user's shortcut working exactly as before.
 fn restore_registration(app: &AppHandle, binding: &ShortcutBinding) {
+    if !get_settings(app).binding_active(&binding.id) {
+        return;
+    }
     if let Err(e) = register_shortcut(app, binding.clone()) {
         error!(
             "Failed to restore previous binding '{}' ({}): {}",
@@ -307,7 +353,7 @@ pub fn resume_all_shortcuts(app: &AppHandle) {
         if id == "cancel" {
             continue;
         }
-        if id == "transcribe_with_post_process" && !settings.post_process_hotkey_active() {
+        if !settings.binding_active(id) {
             continue;
         }
         if let Err(e) = register_shortcut(app, binding.clone()) {
@@ -465,7 +511,7 @@ fn unregister_all_shortcuts(app: &AppHandle, implementation: KeyboardImplementat
 
     for (id, binding) in bindings {
         // Skip cancel shortcut as it's dynamically registered
-        if id == "cancel" {
+        if id == "cancel" || binding.current_binding.is_empty() {
             continue;
         }
 
@@ -498,8 +544,8 @@ fn register_all_shortcuts_for_implementation(
             continue;
         }
 
-        // Skip the post-processing shortcut unless it is enabled and separate
-        if id == "transcribe_with_post_process" && !current_settings.post_process_hotkey_active() {
+        // Skip shortcuts whose feature is off or that have no keys
+        if !current_settings.binding_active(id) {
             continue;
         }
 

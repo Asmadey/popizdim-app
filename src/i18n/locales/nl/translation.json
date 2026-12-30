@@ -9,7 +9,7 @@
     "processingFile": "Bestand verwerken",
     "speakerLabel": "Spreker {{n}}",
     "diarizationPromptTitle": "Sprekerlabels",
-    "diarizationPromptBody": "Om aan te geven wie er spreekt, heeft Popizdim een model voor sprekerherkenning nodig ({{size}} MB). Het wordt één keer gedownload en draait op deze Mac. Nu downloaden?\n\nSprekerlabels kun je uitzetten via Instellingen → Geavanceerd.",
+    "diarizationPromptBody": "Om aan te geven wie er spreekt, heeft Popizdim een model voor sprekerherkenning nodig ({{size}} MB). Het wordt één keer gedownload en draait op deze computer. Nu downloaden?\n\nSprekerlabels kun je uitzetten via Instellingen → Geavanceerd.",
     "diarizationPromptDownload": "Downloaden",
     "diarizationPromptSkip": "Zonder labels",
     "copyLastTranscript": "Laatste transcriptie kopiëren",
@@ -29,7 +29,8 @@
     "postProcessing": "Naverwerking",
     "history": "Geschiedenis",
     "debug": "Probleemoplossing",
-    "about": "Over Popizdim"
+    "about": "Over Popizdim",
+    "meetings": "Vergaderingen"
   },
   "onboarding": {
     "subtitle": "Kies een transcriptiemodel om aan de slag te gaan",
@@ -129,6 +130,11 @@
       "errors": {
         "checkFailed": "Machtigingen controleren mislukt. Probeer het opnieuw.",
         "requestFailed": "Machtiging aanvragen mislukt. Probeer het opnieuw."
+      },
+      "systemAudio": {
+        "title": "Geluid van de Mac",
+        "description": "Om de anderen in vergaderingen op te nemen. Je kunt deze stap overslaan.",
+        "denied": "Geen toegang gegeven. Je kunt dit later inschakelen in Systeeminstellingen."
       }
     }
   },
@@ -403,8 +409,10 @@
         "title": "VAD-backend",
         "description": "Kies de detector die stilte filtert. Earshot is experimenteel; schakel terug naar Silero als spraak wordt afgekapt of ruis behouden blijft.",
         "options": {
+          "auto": "Automatisch",
           "silero": "Silero",
-          "earshot": "Earshot"
+          "earshot": "Earshot",
+          "gigaam": "GigaAM VAD"
         }
       },
       "fillerWordRemoval": {
@@ -413,14 +421,7 @@
       },
       "diarization": {
         "title": "Sprekerlabels in bestanden",
-        "description": "Bij het transcriberen van een opname via de menubalk wordt aangegeven wie er spreekt: \"[00:01:23] Spreker 1: …\". Draait op deze Mac; het model ({{size}} MB) wordt één keer gedownload.",
-        "ready": "Sprekermodel gedownload",
-        "missing": "Sprekermodel niet gedownload",
-        "download": "Downloaden",
-        "downloading": "Downloaden… {{percent}}%",
-        "delete": "Verwijderen",
-        "unsupported": "Alleen beschikbaar op macOS",
-        "failed": "Downloaden mislukt: {{error}}"
+        "description": "Bij het transcriberen van een opname via de menubalk wordt aangegeven wie er spreekt: \"[00:01:23] Spreker 1: …\". Draait op deze computer; het model wordt één keer gedownload."
       },
       "chineseScript": {
         "title": "Chinees schrift",
@@ -663,6 +664,124 @@
           "details": "Popizdim's lokale spraak-naar-tekst is gebouwd op transcribe.cpp en ggml. Met dank aan het geweldige werk van Georgi Gerganov en alle bijdragers."
         }
       }
+    },
+    "meetings": {
+      "tabs": {
+        "list": "Vergaderingen",
+        "settings": "Instellingen"
+      },
+      "list": {
+        "search": "Zoeken in titels en tekst",
+        "searchLabel": "Vergaderingen zoeken",
+        "all": "Alle vergaderingen",
+        "untitled": "Vergadering {{when}}",
+        "underMinute": "minder dan een minuut",
+        "live": "Opname loopt",
+        "edits": "Er zijn nieuwe wijzigingen",
+        "failed": "De opname kon niet worden verwerkt",
+        "actions": "Acties: {{name}}",
+        "emptyTitle": "Nog geen vergaderingen",
+        "emptyText": "Klik op het Popizdim-symbool in de menubalk en kies “Record Meeting”.",
+        "emptyOff": "Zet eerst het opnemen van vergaderingen aan in de instellingen.",
+        "notFound": "Niets gevonden voor “{{query}}”.",
+        "emptyCategory": "Hier zijn geen vergaderingen.",
+        "showAll": "Alle vergaderingen tonen",
+        "filter": "Tonen: {{place}}"
+      },
+      "title": "Vergaderingen opnemen",
+      "description": "Neemt je microfoon en het geluid van je Mac op. De opnameknop staat in het menu in de menubalk.",
+      "recording": "Opname",
+      "saveFailed": "Instelling kon niet worden bewaard",
+      "shortcut": {
+        "title": "Sneltoets",
+        "description": "Start en stopt de opname van een vergadering.",
+        "set": "Instellen",
+        "clear": "Wissen",
+        "press": "Druk op toetsen…",
+        "hint": "Houd Control, Option of Command ingedrukt en druk op een toets. Esc annuleert.",
+        "needModifier": "Voeg Control, Option of Command toe, anders start de opname tijdens het typen.",
+        "taken": "{{shortcut}} is al in gebruik: “{{owner}}”. Druk op een andere combinatie.",
+        "failed": "Sneltoets kon niet worden ingesteld: {{error}}"
+      },
+      "microphone": {
+        "title": "Microfoon",
+        "description": "“Zoals in macOS” wisselt mee met het systeem, bijvoorbeeld naar je koptelefoon.",
+        "system": "Zoals in macOS"
+      },
+      "calls": {
+        "title": "Gesprekken",
+        "offer": "Opname voorstellen",
+        "offerNote": "Let op het starten van Zoom, Meet en andere apps.",
+        "auto": "Starten zonder te vragen",
+        "autoNote": "De opname start vanzelf zodra een gesprek begint."
+      },
+      "files": {
+        "title": "Bestanden",
+        "folder": "Map voor vergaderingen",
+        "folderNote": "Elke vergadering krijgt een eigen map: tekst, chat en audio.",
+        "choose": "Kiezen",
+        "format": "Formaat",
+        "retention": "Audio bewaren",
+        "retentionDescription": "Daarna wordt de audio verwijderd en blijft de tekst.",
+        "days7": "7 dagen",
+        "days30": "30 dagen",
+        "days90": "90 dagen",
+        "never": "Altijd"
+      },
+      "speakers": {
+        "title": "Sprekers",
+        "enable": "Sprekers scheiden",
+        "enableDescription": "Je microfoon heet “Ik”, de anderen “Spreker 1”, “Spreker 2”.",
+        "downloading": "Downloaden: {{done}} van {{total}}",
+        "progress": "Model downloaden",
+        "cancel": "Annuleren",
+        "delete": "Verwijderen",
+        "ready": "Het model staat op deze computer en is klaar voor gebruik.",
+        "missing": "Het model staat niet op deze computer. Tot het is gedownload, wordt de tekst zonder sprekers bewaard.",
+        "failed": "Downloaden mislukt: {{error}}",
+        "retry": "Opnieuw proberen"
+      },
+      "summary": {
+        "title": "Samenvatting",
+        "enable": "Samenvatting schrijven",
+        "enableDescription": "Popizdim schrijft na elke opname zelf notities. De transcriptie gaat naar de gekozen aanbieder.",
+        "apiKeyDescription": "Gedeeld met het onderdeel “Naverwerking”.",
+        "modelDescription": "De lijst komt van de gekozen aanbieder.",
+        "modelChoose": "Kies een model",
+        "modelNeedsKey": "Voer eerst een API-sleutel in",
+        "modelLoading": "Lijst laden…",
+        "modelNotFound": "De aanbieder heeft dit model niet.",
+        "modelFailed": "Lijst kon niet worden opgehaald: {{error}}",
+        "modelUse": "“{{name}}” gebruiken",
+        "prompt": "Systeemprompt"
+      },
+      "cabinet": {
+        "title": "Webportaal",
+        "enable": "Naar het webportaal sturen",
+        "enableDescription": "Na elke opname vraagt Popizdim of die moet worden geüpload.",
+        "url": "Adres van het portaal",
+        "key": "Geheime sleutel",
+        "keyPlaceholder": "Sleutel uit het portaal",
+        "author": "Je naam",
+        "authorDescription": "Staat in het portaal en in Google Docs-documenten.",
+        "authorPlaceholder": "Naam",
+        "check": "Controleren",
+        "checkHint": "Controleer of het adres en de sleutel werken.",
+        "checking": "Verbinding controleren…",
+        "ok": "Het portaal antwoordt en de sleutel klopt.",
+        "failed": "Verbinden mislukt: {{error}}",
+        "fillFirst": "Vul eerst het adres en de sleutel in."
+      },
+      "google": {
+        "account": "Google-account",
+        "accountDescription": "Voor elke geüploade vergadering komt er een nieuw document.",
+        "connect": "Verbinden",
+        "connecting": "Wachten op inloggen in de browser…",
+        "disconnect": "Verbreken",
+        "connected": "Verbonden als {{email}}",
+        "unavailable": "Deze versie van Popizdim heeft geen Google-login.",
+        "failed": "Dat lukte niet: {{error}}"
+      }
     }
   },
   "footer": {
@@ -742,5 +861,196 @@
     "learnMore": "Hoe je dit oplost",
     "recorderBlocked": "Sneltoetsen kunnen nu niet worden opgenomen — Secure Input van macOS blokkeert toetsgebeurtenissen. Los eerst de Secure Input-waarschuwing op.",
     "dismiss": "Sluiten"
+  },
+  "meetingPopup": {
+    "close": "Sluiten",
+    "downloads": "Downloads",
+    "actionFailed": "Dat lukte niet: {{error}}",
+    "ask": {
+      "title": "Vergadering uploaden naar de cloud?",
+      "both": "De transcriptie gaat naar het webportaal en Google Docs.",
+      "cabinet": "De transcriptie gaat naar het webportaal.",
+      "google": "De transcriptie gaat naar Google Docs.",
+      "bothWithSummary": "De transcriptie en samenvatting gaan naar het webportaal en Google Docs.",
+      "cabinetWithSummary": "De transcriptie en samenvatting gaan naar het webportaal.",
+      "googleWithSummary": "De transcriptie en samenvatting gaan naar Google Docs.",
+      "audioStays": "De audio blijft op deze Mac.",
+      "keep": "Op deze Mac houden",
+      "upload": "Uploaden"
+    },
+    "lost": {
+      "systemTitle": "De anderen zijn niet te horen",
+      "systemText": "De opname gaat door, maar alleen met je microfoon. Popizdim probeert het geluid van de Mac terug te krijgen.",
+      "micTitle": "Je bent niet te horen",
+      "micText": "De opname gaat door, maar alleen met het geluid van de Mac. Popizdim probeert de microfoon terug te krijgen.",
+      "check": "Toegang controleren",
+      "ok": "Begrepen",
+      "granted": "Toegang staat aan.",
+      "denied": "Geen toegang. Schakel die in voor Popizdim: Systeeminstellingen → Privacy en beveiliging."
+    },
+    "done": {
+      "title": "Transcriptie is klaar",
+      "saved": "Het bestand staat in de map “{{folder}}”.",
+      "savedAndUploaded": "Het bestand staat in de map “{{folder}}” en is geüpload naar de cloud.",
+      "reveal": "Toon in Finder",
+      "open": "Openen"
+    },
+    "uploadFailed": {
+      "title": "Uploaden mislukt",
+      "text": "Het bestand is bewaard in de map “{{folder}}”. Popizdim probeert het opnieuw zodra er weer internet is.",
+      "retry": "Nu opnieuw proberen"
+    },
+    "failed": {
+      "title": "Fout bij het opnemen",
+      "text": "Details staan in het logboek van Popizdim."
+    },
+    "call": {
+      "title": "Er lijkt een vergadering te zijn begonnen",
+      "app": "{{app}} gebruikt de microfoon",
+      "decline": "Niet opnemen",
+      "record": "Opnemen"
+    }
+  },
+  "meetingWindow": {
+    "label": "Vergadervenster",
+    "untitled": "Nieuwe vergadering",
+    "titleLabel": "Titel van de vergadering",
+    "show": "Wat te tonen",
+    "notes": "Notities",
+    "transcript": "Transcriptie",
+    "stop": "Opname stoppen",
+    "resume": "Opname voortzetten",
+    "otherRecording": "Stop eerst de huidige opname",
+    "create": "Notities maken",
+    "update": "Notities bijwerken",
+    "processing": "Tekst wordt verfijnd…",
+    "saved": "Bewaard",
+    "notesPlaceholder": "Schrijf notities. “# ” is een kop, “- ” een lijst",
+    "writing": "Notities schrijven…",
+    "halt": "Stoppen",
+    "toEnd": "Naar de laatste zin",
+    "silent": "In deze opname wordt niet gesproken.",
+    "processingFailed": "De opname kon niet worden verwerkt. {{error}}",
+    "gone": "De vergadering is verwijderd.",
+    "resumedAt": "Opname voortgezet om {{time}}",
+    "resumed": "Opname voortgezet op {{when}}",
+    "me": "Ik",
+    "other": "Gesprekspartner",
+    "speaker": "Spreker {{number}}",
+    "rename": "Naam wijzigen",
+    "speakerName": "Naam van de spreker",
+    "renamed": "“{{before}}” heet nu “{{after}}” in de hele vergadering",
+    "restore": "Herstel",
+    "live": {
+      "listening": "We luisteren. De tekst verschijnt zodra iemand spreekt.",
+      "loading": "Spraakherkenning wordt voorbereid. De opname loopt al.",
+      "noModel": "De opname loopt. Om de tekst meteen te zien heb je het model GigaAM v4 nodig.",
+      "download": "Model downloaden",
+      "downloading": "Downloaden: {{percent}}%",
+      "downloadFailed": "Het model kon niet worden gedownload.",
+      "modelReady": "Het model GigaAM v4 is gedownload.",
+      "failed": "De opname loopt, maar de tekst kan niet meteen worden getoond. Hij verschijnt nadat je stopt."
+    },
+    "failed": {
+      "title": "Het model antwoordde niet",
+      "text": "De transcriptie en alles wat al geschreven is, zijn bewaard. Probeer het opnieuw of kies een ander model.",
+      "retry": "Opnieuw proberen"
+    },
+    "key": {
+      "title": "API-sleutel van {{provider}} nodig",
+      "text": "Zonder sleutel kan Popizdim geen notities schrijven. De transcriptie en je eigen notities zijn al bewaard op deze Mac.",
+      "chat": "Voeg hem toe in de instellingen of kies een ander model.",
+      "open": "Instellingen openen"
+    },
+    "model": {
+      "label": "Model: {{name}}",
+      "choose": "Kies een model",
+      "text": "Het schrijft de notities en antwoordt in de chat.",
+      "find": "Model zoeken",
+      "none": "De aanbieder stuurde geen lijst met modellen."
+    },
+    "cloud": {
+      "upload": "Uploaden naar de cloud",
+      "update": "Bijwerken in de cloud",
+      "busy": "Uploaden…",
+      "done": "Geüpload",
+      "open": "Openen in het webportaal",
+      "notUploaded": "Niet geüpload. Uploaden naar de cloud",
+      "doneOpen": "Geüpload. Openen in het webportaal",
+      "failed": "Uploaden mislukt. Opnieuw proberen",
+      "updateShort": "Bijwerken",
+      "cabinet": "Portaal",
+      "google": "Google Docs",
+      "copyLink": "Link kopiëren: {{name}}",
+      "linkCopied": "Link gekopieerd",
+      "linkNotCopied": "Kan de link niet kopiëren",
+      "onlyYou": "Opent voorlopig alleen bij jou",
+      "afterSignIn": "Opent na inloggen op het webportaal",
+      "copyGoogle": "Link naar Google Docs kopiëren"
+    },
+    "menu": {
+      "label": "Acties voor de vergadering",
+      "again": "Notities herschrijven",
+      "markdown": "Kopiëren als Markdown",
+      "finder": "Tonen in Finder",
+      "delete": "Vergadering verwijderen",
+      "deleted": "De map van de vergadering ligt in de prullenmand",
+      "deletedCabinet": "De map van de vergadering ligt in de prullenmand. De kopie in het webportaal blijft",
+      "notesCopied": "Notities gekopieerd",
+      "copyFailed": "De tekst kon niet worden gekopieerd"
+    },
+    "place": {
+      "personal": "Persoonlijk",
+      "team": "Team",
+      "label": "Bewaarplaats: {{place}}",
+      "find": "Categorie zoeken",
+      "missing": "Die categorie bestaat niet.",
+      "add": "Nieuwe categorie",
+      "name": "Naam",
+      "nameLabel": "Naam van de categorie",
+      "where": "Waar maken",
+      "forTeam": "Voor vergaderingen van het team.",
+      "forYou": "Alleen zichtbaar voor jou.",
+      "create": "Maken",
+      "move": "Verplaatsen…",
+      "moved": "De vergadering staat nu hier: {{place}}",
+      "remove": "Categorie “{{name}}” verwijderen",
+      "keep": "Niet verwijderen",
+      "confirmRemove": "Ja, “{{name}}” verwijderen",
+      "removed": "Categorie “{{name}}” verwijderd. De vergaderingen staan in “{{place}}”"
+    },
+    "chat": {
+      "section": "Vragen over de vergadering",
+      "title": "Chat",
+      "log": "Chat over de vergadering",
+      "ask": "Vraag iets over de vergadering",
+      "new": "Nieuwe chat",
+      "started": "Nieuwe chat gestart",
+      "bigger": "Chat vergroten",
+      "smaller": "Chat verkleinen",
+      "collapse": "Chat inklappen",
+      "quickLetter": "Schrijf een mail met de uitkomsten",
+      "quickTasks": "Zet mijn taken op een rij",
+      "quickDetails": "Maak de notities uitgebreider",
+      "thinking": "Even denken…",
+      "known": "Ik ken het gesprek tot {{time}}",
+      "failed": "Het model antwoordde niet. Je vraag is bewaard.",
+      "copy": "Kopiëren",
+      "copied": "Antwoord gekopieerd",
+      "insert": "In notities invoegen",
+      "inserted": "Antwoord aan het einde van de notities toegevoegd",
+      "undo": "Herstel",
+      "wait": "Wacht tot het model klaar is met de notities",
+      "send": "Versturen",
+      "halt": "Antwoord stoppen",
+      "voice": "Met je stem vragen",
+      "recognizing": "Herkennen…",
+      "cancel": "Annuleren",
+      "unheard": "Niets gehoord. Probeer het opnieuw.",
+      "goesTo": "De vraag, notities en transcriptie gaan naar {{provider}}.",
+      "staysHere": "De vraag, notities en transcriptie blijven op deze Mac.",
+      "voiceCloud": "Je stem wordt herkend door het dicteermodel in de cloud.",
+      "duringRecording": "De vraag komt niet in de transcriptie. De anderen horen je als je microfoon in het gesprek aanstaat."
+    }
   }
 }

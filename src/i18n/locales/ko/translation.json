@@ -9,7 +9,7 @@
     "processingFile": "파일 처리 중",
     "speakerLabel": "화자 {{n}}",
     "diarizationPromptTitle": "화자 표시",
-    "diarizationPromptBody": "누가 말하는지 표시하려면 화자 인식 모델({{size}}MB)이 필요합니다. 한 번만 다운로드되며 이 Mac에서 실행됩니다. 지금 다운로드할까요?\n\n화자 표시는 설정 → 고급에서 끌 수 있습니다.",
+    "diarizationPromptBody": "누가 말하는지 표시하려면 화자 인식 모델({{size}}MB)이 필요합니다. 한 번만 다운로드되며 이 컴퓨터에서 실행됩니다. 지금 다운로드할까요?\n\n화자 표시는 설정 → 고급에서 끌 수 있습니다.",
     "diarizationPromptDownload": "다운로드",
     "diarizationPromptSkip": "표시 없이",
     "copyLastTranscript": "마지막 녹음 내용 복사",
@@ -29,7 +29,8 @@
     "postProcessing": "후처리",
     "history": "히스토리",
     "debug": "디버그",
-    "about": "정보"
+    "about": "정보",
+    "meetings": "회의 녹음"
   },
   "onboarding": {
     "subtitle": "시작하려면 음성 인식 모델을 선택하세요",
@@ -129,6 +130,11 @@
       "errors": {
         "checkFailed": "권한 확인에 실패했습니다. 다시 시도해주세요.",
         "requestFailed": "권한 요청에 실패했습니다. 다시 시도해주세요."
+      },
+      "systemAudio": {
+        "title": "Mac 소리",
+        "description": "회의에서 다른 사람을 녹음하기 위해 필요합니다. 이 단계는 건너뛸 수 있습니다.",
+        "denied": "접근이 허용되지 않았습니다. 나중에 시스템 설정에서 켤 수 있습니다."
       }
     }
   },
@@ -403,8 +409,10 @@
         "title": "음성 활동 감지 백엔드",
         "description": "무음을 필터링하는 데 사용할 감지기를 선택합니다. Earshot은 실험적 기능입니다. 음성이 잘리거나 소음이 남는 경우 Silero로 되돌리세요.",
         "options": {
+          "auto": "자동",
           "silero": "Silero",
-          "earshot": "Earshot"
+          "earshot": "Earshot",
+          "gigaam": "GigaAM VAD"
         }
       },
       "fillerWordRemoval": {
@@ -413,14 +421,7 @@
       },
       "diarization": {
         "title": "파일의 화자 표시",
-        "description": "메뉴 막대에서 녹음을 받아쓸 때 누가 말하는지 표시합니다: \"[00:01:23] 화자 1: …\". 이 Mac에서 실행되며 모델({{size}}MB)은 한 번만 다운로드됩니다.",
-        "ready": "화자 모델 다운로드됨",
-        "missing": "화자 모델이 다운로드되지 않음",
-        "download": "다운로드",
-        "downloading": "다운로드 중… {{percent}}%",
-        "delete": "삭제",
-        "unsupported": "macOS에서만 사용 가능",
-        "failed": "다운로드 실패: {{error}}"
+        "description": "메뉴 막대에서 녹음을 받아쓸 때 누가 말하는지 표시합니다: \"[00:01:23] 화자 1: …\". 이 컴퓨터에서 실행되며 모델은 한 번만 다운로드됩니다."
       },
       "chineseScript": {
         "title": "중국어 간체/번체",
@@ -663,6 +664,124 @@
         "label": "새 소식 표시",
         "description": "Popizdim 업데이트 후 릴리스 노트를 표시합니다"
       }
+    },
+    "meetings": {
+      "tabs": {
+        "list": "회의",
+        "settings": "설정"
+      },
+      "list": {
+        "search": "제목과 본문 검색",
+        "searchLabel": "회의 검색",
+        "all": "모든 회의",
+        "untitled": "회의 {{when}}",
+        "underMinute": "1분 미만",
+        "live": "녹음 중",
+        "edits": "새 수정 사항 있음",
+        "failed": "녹음을 처리하지 못했습니다",
+        "actions": "작업: {{name}}",
+        "emptyTitle": "아직 회의가 없습니다",
+        "emptyText": "메뉴 막대에서 Popizdim 아이콘을 클릭하고 “Record Meeting”을 선택하세요.",
+        "emptyOff": "먼저 설정에서 회의 녹음을 켜세요.",
+        "notFound": "“{{query}}”에 대한 결과가 없습니다.",
+        "emptyCategory": "여기에는 회의가 없습니다.",
+        "showAll": "모든 회의 보기",
+        "filter": "표시: {{place}}"
+      },
+      "title": "회의 녹음",
+      "description": "마이크와 Mac의 소리를 녹음합니다. 녹음 버튼은 메뉴 막대의 메뉴에 있습니다.",
+      "recording": "녹음",
+      "saveFailed": "설정을 저장하지 못했습니다",
+      "shortcut": {
+        "title": "단축키",
+        "description": "회의 녹음을 시작하고 끝냅니다.",
+        "set": "설정",
+        "clear": "지우기",
+        "press": "키를 누르세요…",
+        "hint": "Control, Option 또는 Command를 누른 채 키를 누르세요. Esc는 취소입니다.",
+        "needModifier": "Control, Option 또는 Command를 추가하세요. 그러지 않으면 입력 중에 녹음이 시작됩니다.",
+        "taken": "{{shortcut}}은(는) 이미 사용 중입니다: “{{owner}}”. 다른 조합을 누르세요.",
+        "failed": "단축키를 설정하지 못했습니다: {{error}}"
+      },
+      "microphone": {
+        "title": "마이크",
+        "description": "“macOS와 동일”은 헤드폰 연결 등 시스템 변경에 따라 함께 바뀝니다.",
+        "system": "macOS와 동일"
+      },
+      "calls": {
+        "title": "통화",
+        "offer": "녹음 제안",
+        "offerNote": "Zoom, Meet 및 다른 앱의 실행을 감지합니다.",
+        "auto": "묻지 않고 시작",
+        "autoNote": "통화가 시작되면 녹음이 저절로 켜집니다."
+      },
+      "files": {
+        "title": "파일",
+        "folder": "회의 폴더",
+        "folderNote": "회의마다 텍스트, 채팅, 오디오를 담은 폴더가 만들어집니다.",
+        "choose": "선택",
+        "format": "형식",
+        "retention": "오디오 보관",
+        "retentionDescription": "이후 오디오는 삭제되고 텍스트는 남습니다.",
+        "days7": "7일",
+        "days30": "30일",
+        "days90": "90일",
+        "never": "항상"
+      },
+      "speakers": {
+        "title": "화자",
+        "enable": "화자 구분",
+        "enableDescription": "내 마이크는 “나”, 다른 사람은 “화자 1”, “화자 2”로 표시됩니다.",
+        "downloading": "다운로드 중: {{done}} / {{total}}",
+        "progress": "모델 다운로드",
+        "cancel": "취소",
+        "delete": "삭제",
+        "ready": "모델이 이 컴퓨터에 있으며 사용할 수 있습니다.",
+        "missing": "모델이 이 컴퓨터에 없습니다. 다운로드하기 전에는 텍스트가 화자 없이 저장됩니다.",
+        "failed": "다운로드하지 못했습니다: {{error}}",
+        "retry": "다시 시도"
+      },
+      "summary": {
+        "title": "요약",
+        "enable": "요약 작성",
+        "enableDescription": "녹음할 때마다 Popizdim이 메모를 직접 작성합니다. 전사본은 선택한 제공업체로 전송됩니다.",
+        "apiKeyDescription": "“후처리” 섹션과 함께 사용합니다.",
+        "modelDescription": "목록은 선택한 제공업체에서 가져옵니다.",
+        "modelChoose": "모델 선택",
+        "modelNeedsKey": "먼저 API 키를 입력하세요",
+        "modelLoading": "목록 불러오는 중…",
+        "modelNotFound": "제공업체에 해당 모델이 없습니다.",
+        "modelFailed": "목록을 가져오지 못했습니다: {{error}}",
+        "modelUse": "“{{name}}” 사용",
+        "prompt": "시스템 프롬프트"
+      },
+      "cabinet": {
+        "title": "웹 포털",
+        "enable": "웹 포털로 보내기",
+        "enableDescription": "녹음할 때마다 Popizdim이 업로드할지 묻습니다.",
+        "url": "포털 주소",
+        "key": "비밀 키",
+        "keyPlaceholder": "포털에서 받은 키",
+        "author": "이름",
+        "authorDescription": "포털과 Google Docs 문서에 표시됩니다.",
+        "authorPlaceholder": "이름",
+        "check": "확인",
+        "checkHint": "주소와 키가 작동하는지 확인하세요.",
+        "checking": "연결 확인 중…",
+        "ok": "포털이 응답하며 키가 유효합니다.",
+        "failed": "연결하지 못했습니다: {{error}}",
+        "fillFirst": "먼저 주소와 키를 입력하세요."
+      },
+      "google": {
+        "account": "Google 계정",
+        "accountDescription": "업로드한 회의마다 새 문서가 만들어집니다.",
+        "connect": "연결",
+        "connecting": "브라우저 로그인 대기 중…",
+        "disconnect": "연결 해제",
+        "connected": "{{email}}(으)로 연결됨",
+        "unavailable": "이 Popizdim 빌드에는 Google 로그인이 없습니다.",
+        "failed": "실패했습니다: {{error}}"
+      }
     }
   },
   "footer": {
@@ -742,5 +861,196 @@
     "learnMore": "해결 방법",
     "recorderBlocked": "지금은 단축키를 등록할 수 없습니다. macOS Secure Input이 키 이벤트를 차단하고 있습니다. Secure Input 경고를 먼저 해결하세요.",
     "dismiss": "닫기"
+  },
+  "meetingPopup": {
+    "close": "닫기",
+    "downloads": "다운로드",
+    "actionFailed": "실패했습니다: {{error}}",
+    "ask": {
+      "title": "회의를 클라우드에 업로드할까요?",
+      "both": "전사본이 웹 포털과 Google Docs에 올라갑니다.",
+      "cabinet": "전사본이 웹 포털에 올라갑니다.",
+      "google": "전사본이 Google Docs에 올라갑니다.",
+      "bothWithSummary": "전사본과 요약이 웹 포털과 Google Docs에 올라갑니다.",
+      "cabinetWithSummary": "전사본과 요약이 웹 포털에 올라갑니다.",
+      "googleWithSummary": "전사본과 요약이 Google Docs에 올라갑니다.",
+      "audioStays": "오디오는 이 Mac에 남습니다.",
+      "keep": "Mac에 두기",
+      "upload": "업로드"
+    },
+    "lost": {
+      "systemTitle": "다른 사람의 소리가 안 들립니다",
+      "systemText": "녹음은 계속되지만 내 마이크만 녹음됩니다. Popizdim이 Mac 소리를 복구하는 중입니다.",
+      "micTitle": "내 소리가 안 들립니다",
+      "micText": "녹음은 계속되지만 Mac 소리만 녹음됩니다. Popizdim이 마이크를 복구하는 중입니다.",
+      "check": "접근 권한 확인",
+      "ok": "확인",
+      "granted": "접근 권한이 있습니다.",
+      "denied": "접근 권한이 없습니다. Popizdim에 허용하세요: 시스템 설정 → 개인정보 보호 및 보안."
+    },
+    "done": {
+      "title": "전사본이 준비되었습니다",
+      "saved": "파일이 “{{folder}}” 폴더에 있습니다.",
+      "savedAndUploaded": "파일이 “{{folder}}” 폴더에 있으며 클라우드에 업로드되었습니다.",
+      "reveal": "Finder에서 보기",
+      "open": "열기"
+    },
+    "uploadFailed": {
+      "title": "업로드하지 못했습니다",
+      "text": "파일이 “{{folder}}” 폴더에 저장되었습니다. 인터넷이 복구되면 Popizdim이 다시 시도합니다.",
+      "retry": "지금 다시 시도"
+    },
+    "failed": {
+      "title": "회의 녹음 오류",
+      "text": "자세한 내용은 Popizdim 로그에 있습니다."
+    },
+    "call": {
+      "title": "회의가 시작된 것 같습니다",
+      "app": "{{app}}에서 마이크를 사용 중입니다",
+      "decline": "녹음 안 함",
+      "record": "녹음"
+    }
+  },
+  "meetingWindow": {
+    "label": "회의 창",
+    "untitled": "새 회의",
+    "titleLabel": "회의 제목",
+    "show": "표시할 내용",
+    "notes": "메모",
+    "transcript": "전사본",
+    "stop": "녹음 중지",
+    "resume": "녹음 계속",
+    "otherRecording": "먼저 현재 녹음을 중지하세요",
+    "create": "메모 만들기",
+    "update": "메모 업데이트",
+    "processing": "텍스트를 다듬는 중…",
+    "saved": "저장됨",
+    "notesPlaceholder": "메모를 작성하세요. “# ”은 제목, “- ”은 목록입니다",
+    "writing": "메모 작성 중…",
+    "halt": "중지",
+    "toEnd": "최근 발언으로",
+    "silent": "이 녹음에는 말소리가 없습니다.",
+    "processingFailed": "녹음을 처리하지 못했습니다. {{error}}",
+    "gone": "회의가 삭제되었습니다.",
+    "resumedAt": "{{time}}에 녹음 재개",
+    "resumed": "{{when}}에 녹음 재개",
+    "me": "나",
+    "other": "상대방",
+    "speaker": "화자 {{number}}",
+    "rename": "이름 변경",
+    "speakerName": "화자 이름",
+    "renamed": "회의 전체에서 “{{before}}” 이름이 “{{after}}”(으)로 바뀌었습니다",
+    "restore": "되돌리기",
+    "live": {
+      "listening": "듣고 있습니다. 누군가 말하면 텍스트가 나타납니다.",
+      "loading": "음성 인식을 준비 중입니다. 녹음은 이미 시작되었습니다.",
+      "noModel": "녹음 중입니다. 텍스트를 바로 보려면 GigaAM v4 모델이 필요합니다.",
+      "download": "모델 다운로드",
+      "downloading": "다운로드 중: {{percent}}%",
+      "downloadFailed": "모델을 다운로드하지 못했습니다.",
+      "modelReady": "GigaAM v4 모델을 다운로드했습니다.",
+      "failed": "녹음 중이지만 텍스트를 바로 보여줄 수 없습니다. 중지하면 나타납니다."
+    },
+    "failed": {
+      "title": "모델이 응답하지 않았습니다",
+      "text": "전사본과 지금까지 작성된 내용은 저장되어 있습니다. 다시 시도하거나 다른 모델을 선택하세요.",
+      "retry": "다시 시도"
+    },
+    "key": {
+      "title": "{{provider}} API 키가 필요합니다",
+      "text": "키가 없으면 Popizdim이 메모를 작성할 수 없습니다. 전사본과 내 메모는 이미 이 Mac에 저장되어 있습니다.",
+      "chat": "설정에서 추가하거나 다른 모델을 선택하세요.",
+      "open": "설정 열기"
+    },
+    "model": {
+      "label": "모델: {{name}}",
+      "choose": "모델 선택",
+      "text": "메모를 작성하고 채팅에서 답하는 모델입니다.",
+      "find": "모델 찾기",
+      "none": "제공업체가 모델 목록을 보내지 않았습니다."
+    },
+    "cloud": {
+      "upload": "클라우드에 업로드",
+      "update": "클라우드에서 업데이트",
+      "busy": "업로드 중…",
+      "done": "업로드됨",
+      "open": "웹 포털에서 열기",
+      "notUploaded": "업로드되지 않음. 클라우드에 업로드",
+      "doneOpen": "업로드됨. 웹 포털에서 열기",
+      "failed": "업로드하지 못했습니다. 다시 시도",
+      "updateShort": "업데이트",
+      "cabinet": "포털",
+      "google": "Google Docs",
+      "copyLink": "링크 복사: {{name}}",
+      "linkCopied": "링크를 복사했습니다",
+      "linkNotCopied": "링크를 복사하지 못했습니다",
+      "onlyYou": "지금은 나만 열 수 있습니다",
+      "afterSignIn": "웹 포털에 로그인하면 열립니다",
+      "copyGoogle": "Google Docs 링크 복사"
+    },
+    "menu": {
+      "label": "회의 작업",
+      "again": "메모 다시 쓰기",
+      "markdown": "Markdown으로 복사",
+      "finder": "Finder에서 보기",
+      "delete": "회의 삭제",
+      "deleted": "회의 폴더를 휴지통으로 옮겼습니다",
+      "deletedCabinet": "회의 폴더를 휴지통으로 옮겼습니다. 웹 포털의 사본은 남아 있습니다",
+      "notesCopied": "메모를 복사했습니다",
+      "copyFailed": "텍스트를 복사하지 못했습니다"
+    },
+    "place": {
+      "personal": "개인",
+      "team": "팀",
+      "label": "보관 위치: {{place}}",
+      "find": "카테고리 찾기",
+      "missing": "그런 카테고리가 없습니다.",
+      "add": "새 카테고리",
+      "name": "이름",
+      "nameLabel": "카테고리 이름",
+      "where": "만들 위치",
+      "forTeam": "팀 회의용입니다.",
+      "forYou": "나에게만 보입니다.",
+      "create": "만들기",
+      "move": "이동…",
+      "moved": "회의의 현재 위치: {{place}}",
+      "remove": "“{{name}}” 카테고리 삭제",
+      "keep": "삭제 안 함",
+      "confirmRemove": "예, “{{name}}” 삭제",
+      "removed": "“{{name}}” 카테고리를 삭제했습니다. 회의는 “{{place}}”에 있습니다"
+    },
+    "chat": {
+      "section": "회의에 대한 질문",
+      "title": "채팅",
+      "log": "회의에 대한 채팅",
+      "ask": "회의에 대해 물어보세요",
+      "new": "새 채팅",
+      "started": "새 채팅을 시작했습니다",
+      "bigger": "채팅 크게",
+      "smaller": "채팅 작게",
+      "collapse": "채팅 접기",
+      "quickLetter": "회의 결과 이메일을 써 줘",
+      "quickTasks": "내 할 일을 정리해 줘",
+      "quickDetails": "메모를 더 자세히 써 줘",
+      "thinking": "생각 중…",
+      "known": "{{time}}까지의 대화를 알고 있습니다",
+      "failed": "모델이 응답하지 않았습니다. 질문은 남아 있습니다.",
+      "copy": "복사",
+      "copied": "답변을 복사했습니다",
+      "insert": "메모에 넣기",
+      "inserted": "답변을 메모 끝에 넣었습니다",
+      "undo": "취소",
+      "wait": "모델이 메모를 다 쓸 때까지 기다리세요",
+      "send": "보내기",
+      "halt": "답변 중지",
+      "voice": "음성으로 질문",
+      "recognizing": "인식 중…",
+      "cancel": "취소",
+      "unheard": "아무 소리도 들리지 않았습니다. 다시 시도하세요.",
+      "goesTo": "질문, 메모, 전사본이 {{provider}}(으)로 전송됩니다.",
+      "staysHere": "질문, 메모, 전사본은 이 Mac에 남습니다.",
+      "voiceCloud": "음성은 클라우드 받아쓰기 모델이 인식합니다.",
+      "duringRecording": "질문은 전사본에 들어가지 않습니다. 통화에서 마이크가 켜져 있으면 다른 사람들이 들을 수 있습니다."
+    }
   }
 }

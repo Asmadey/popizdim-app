@@ -445,7 +445,7 @@ fn set_process_name() {
 }
 
 #[cfg(unix)]
-fn take_stdout_for_protocol() -> io::Result<File> {
+pub(crate) fn take_stdout_for_protocol() -> io::Result<File> {
     use std::os::fd::FromRawFd;
     // SAFETY: plain fd duplication; the new fd is owned by the returned File.
     unsafe {
@@ -461,7 +461,7 @@ fn take_stdout_for_protocol() -> io::Result<File> {
 }
 
 #[cfg(windows)]
-fn take_stdout_for_protocol() -> io::Result<File> {
+pub(crate) fn take_stdout_for_protocol() -> io::Result<File> {
     use std::os::windows::io::FromRawHandle;
     // Native code writes through the CRT's fd 1, so redirect that one. The
     // protocol uses the OS handle behind a CRT duplicate of the original.

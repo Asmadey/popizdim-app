@@ -9,7 +9,7 @@
     "processingFile": "Bearbetar fil",
     "speakerLabel": "Talare {{n}}",
     "diarizationPromptTitle": "Talarmärkning",
-    "diarizationPromptBody": "För att markera vem som talar behöver Popizdim en modell för talarigenkänning ({{size}} MB). Den laddas ner en gång och körs på den här Macen. Vill du ladda ner den nu?\n\nTalarmärkning kan stängas av under Inställningar → Avancerat.",
+    "diarizationPromptBody": "För att markera vem som talar behöver Popizdim en modell för talarigenkänning ({{size}} MB). Den laddas ner en gång och körs på den här datorn. Vill du ladda ner den nu?\n\nTalarmärkning kan stängas av under Inställningar → Avancerat.",
     "diarizationPromptDownload": "Ladda ner",
     "diarizationPromptSkip": "Utan märkning",
     "copyLastTranscript": "Kopiera senaste transkriptionen",
@@ -29,7 +29,8 @@
     "postProcessing": "Efterbearbetning",
     "history": "Historik",
     "debug": "Felsökning",
-    "about": "Om"
+    "about": "Om",
+    "meetings": "Möten"
   },
   "onboarding": {
     "subtitle": "För att komma igång, välj en transkriptionsmodell",
@@ -129,6 +130,11 @@
       "errors": {
         "checkFailed": "Misslyckades med att kontrollera behörigheter. Försök igen.",
         "requestFailed": "Misslyckades med att begära behörighet. Försök igen."
+      },
+      "systemAudio": {
+        "title": "Ljud från Mac",
+        "description": "För att spela in de andra på möten. Du kan hoppa över det här steget.",
+        "denied": "Åtkomst gavs inte. Du kan slå på den senare i Systeminställningar."
       }
     }
   },
@@ -403,8 +409,10 @@
         "title": "Backend för röstdetektering",
         "description": "Välj detektorn som används för att filtrera bort tystnad. Earshot är experimentell; byt tillbaka till Silero om tal klipps eller brus behålls.",
         "options": {
+          "auto": "Automatiskt",
           "silero": "Silero",
-          "earshot": "Earshot"
+          "earshot": "Earshot",
+          "gigaam": "GigaAM VAD"
         }
       },
       "fillerWordRemoval": {
@@ -413,14 +421,7 @@
       },
       "diarization": {
         "title": "Talarmärkning i filer",
-        "description": "När du transkriberar en inspelning från menyraden markeras vem som talar: ”[00:01:23] Talare 1: …”. Körs på den här Macen; modellen ({{size}} MB) laddas ner en gång.",
-        "ready": "Talarmodellen är nedladdad",
-        "missing": "Talarmodellen är inte nedladdad",
-        "download": "Ladda ner",
-        "downloading": "Laddar ner… {{percent}} %",
-        "delete": "Ta bort",
-        "unsupported": "Endast tillgängligt i macOS",
-        "failed": "Nedladdningen misslyckades: {{error}}"
+        "description": "När du transkriberar en inspelning från menyraden markeras vem som talar: ”[00:01:23] Talare 1: …”. Körs på den här datorn; modellen laddas ner en gång."
       },
       "chineseScript": {
         "title": "Kinesisk skrift",
@@ -663,6 +664,124 @@
         "label": "Visa nyheter",
         "description": "Visa versionsinformation efter Popizdim-uppdateringar"
       }
+    },
+    "meetings": {
+      "tabs": {
+        "list": "Möten",
+        "settings": "Inställningar"
+      },
+      "list": {
+        "search": "Sök i titlar och text",
+        "searchLabel": "Sök möten",
+        "all": "Alla möten",
+        "untitled": "Möte {{when}}",
+        "underMinute": "under en minut",
+        "live": "Spelar in",
+        "edits": "Det finns nya ändringar",
+        "failed": "Inspelningen kunde inte bearbetas",
+        "actions": "Åtgärder: {{name}}",
+        "emptyTitle": "Inga möten än",
+        "emptyText": "Klicka på Popizdim-symbolen i menyraden och välj ”Record Meeting”.",
+        "emptyOff": "Slå först på mötesinspelning i inställningarna.",
+        "notFound": "Inget hittades för ”{{query}}”.",
+        "emptyCategory": "Det finns inga möten här.",
+        "showAll": "Visa alla möten",
+        "filter": "Visa: {{place}}"
+      },
+      "title": "Spela in möten",
+      "description": "Spelar in din mikrofon och ljudet från din Mac. Inspelningsknappen finns i menyradens meny.",
+      "recording": "Inspelning",
+      "saveFailed": "Det gick inte att spara inställningen",
+      "shortcut": {
+        "title": "Kortkommando",
+        "description": "Startar och avslutar inspelningen av ett möte.",
+        "set": "Ange",
+        "clear": "Ta bort",
+        "press": "Tryck på tangenter…",
+        "hint": "Håll ned Control, Option eller Command och tryck på en tangent. Esc avbryter.",
+        "needModifier": "Lägg till Control, Option eller Command, annars startar inspelningen när du skriver.",
+        "taken": "{{shortcut}} används redan: ”{{owner}}”. Tryck på en annan kombination.",
+        "failed": "Det gick inte att ange kortkommandot: {{error}}"
+      },
+      "microphone": {
+        "title": "Mikrofon",
+        "description": "”Som i macOS” byter tillsammans med systemet, till exempel till dina hörlurar.",
+        "system": "Som i macOS"
+      },
+      "calls": {
+        "title": "Samtal",
+        "offer": "Erbjud inspelning",
+        "offerNote": "Känner av när Zoom, Meet och andra appar startar.",
+        "auto": "Starta utan att fråga",
+        "autoNote": "Inspelningen startar av sig själv så snart ett samtal börjar."
+      },
+      "files": {
+        "title": "Filer",
+        "folder": "Mapp för möten",
+        "folderNote": "Varje möte får en egen mapp: text, chatt och ljud.",
+        "choose": "Välj",
+        "format": "Format",
+        "retention": "Behåll ljudet",
+        "retentionDescription": "Därefter raderas ljudet och texten finns kvar.",
+        "days7": "7 dagar",
+        "days30": "30 dagar",
+        "days90": "90 dagar",
+        "never": "Alltid"
+      },
+      "speakers": {
+        "title": "Talare",
+        "enable": "Dela upp efter talare",
+        "enableDescription": "Din mikrofon märks ”Jag”, de andra ”Talare 1”, ”Talare 2”.",
+        "downloading": "Hämtar: {{done}} av {{total}}",
+        "progress": "Modellhämtning",
+        "cancel": "Avbryt",
+        "delete": "Radera",
+        "ready": "Modellen finns på den här datorn och är klar att användas.",
+        "missing": "Modellen finns inte på den här datorn. Tills den har hämtats sparas texten utan talare.",
+        "failed": "Hämtningen misslyckades: {{error}}",
+        "retry": "Försök igen"
+      },
+      "summary": {
+        "title": "Sammanfattning",
+        "enable": "Skriv en sammanfattning",
+        "enableDescription": "Popizdim skriver själv anteckningar efter varje inspelning. Transkriptionen skickas till den valda leverantören.",
+        "apiKeyDescription": "Delas med avsnittet ”Efterbearbetning”.",
+        "modelDescription": "Listan kommer från den valda leverantören.",
+        "modelChoose": "Välj en modell",
+        "modelNeedsKey": "Ange en API-nyckel först",
+        "modelLoading": "Läser in listan…",
+        "modelNotFound": "Leverantören har ingen sådan modell.",
+        "modelFailed": "Det gick inte att hämta listan: {{error}}",
+        "modelUse": "Använd ”{{name}}”",
+        "prompt": "Systemprompt"
+      },
+      "cabinet": {
+        "title": "Webbportal",
+        "enable": "Skicka till webbportalen",
+        "enableDescription": "Efter varje inspelning frågar Popizdim om den ska laddas upp.",
+        "url": "Portalens adress",
+        "key": "Hemlig nyckel",
+        "keyPlaceholder": "Nyckel från portalen",
+        "author": "Ditt namn",
+        "authorDescription": "Visas i portalen och i dokument i Google Docs.",
+        "authorPlaceholder": "Namn",
+        "check": "Kontrollera",
+        "checkHint": "Kontrollera att adressen och nyckeln fungerar.",
+        "checking": "Kontrollerar anslutningen…",
+        "ok": "Portalen svarar och nyckeln fungerar.",
+        "failed": "Det gick inte att ansluta: {{error}}",
+        "fillFirst": "Fyll i adressen och nyckeln först."
+      },
+      "google": {
+        "account": "Google-konto",
+        "accountDescription": "Ett nytt dokument skapas för varje uppladdat möte.",
+        "connect": "Anslut",
+        "connecting": "Väntar på inloggning i webbläsaren…",
+        "disconnect": "Koppla från",
+        "connected": "Ansluten som {{email}}",
+        "unavailable": "Den här versionen av Popizdim saknar Google-inloggning.",
+        "failed": "Det gick inte: {{error}}"
+      }
     }
   },
   "footer": {
@@ -742,5 +861,196 @@
     "learnMore": "Så här löser du det",
     "recorderBlocked": "Det går inte att spela in kortkommandon just nu — macOS Secure Input blockerar tangenthändelser. Lös varningen om Secure Input först.",
     "dismiss": "Avfärda"
+  },
+  "meetingPopup": {
+    "close": "Stäng",
+    "downloads": "Hämtade filer",
+    "actionFailed": "Det gick inte: {{error}}",
+    "ask": {
+      "title": "Ladda upp mötet till molnet?",
+      "both": "Transkriptionen hamnar i webbportalen och Google Docs.",
+      "cabinet": "Transkriptionen hamnar i webbportalen.",
+      "google": "Transkriptionen hamnar i Google Docs.",
+      "bothWithSummary": "Transkriptionen och sammanfattningen hamnar i webbportalen och Google Docs.",
+      "cabinetWithSummary": "Transkriptionen och sammanfattningen hamnar i webbportalen.",
+      "googleWithSummary": "Transkriptionen och sammanfattningen hamnar i Google Docs.",
+      "audioStays": "Ljudet stannar på denna Mac.",
+      "keep": "Behåll på Mac",
+      "upload": "Ladda upp"
+    },
+    "lost": {
+      "systemTitle": "De andra hörs inte",
+      "systemText": "Inspelningen fortsätter, men bara med din mikrofon. Popizdim försöker få tillbaka ljudet från Mac.",
+      "micTitle": "Du hörs inte",
+      "micText": "Inspelningen fortsätter, men bara med ljudet från Mac. Popizdim försöker få tillbaka mikrofonen.",
+      "check": "Kontrollera åtkomst",
+      "ok": "Uppfattat",
+      "granted": "Åtkomst finns.",
+      "denied": "Ingen åtkomst. Slå på den för Popizdim: Systeminställningar → Integritet och säkerhet."
+    },
+    "done": {
+      "title": "Transkriptionen är klar",
+      "saved": "Filen finns i mappen ”{{folder}}”.",
+      "savedAndUploaded": "Filen finns i mappen ”{{folder}}” och har laddats upp till molnet.",
+      "reveal": "Visa i Finder",
+      "open": "Öppna"
+    },
+    "uploadFailed": {
+      "title": "Uppladdningen misslyckades",
+      "text": "Filen är sparad i mappen ”{{folder}}”. Popizdim försöker igen när internet är tillbaka.",
+      "retry": "Försök igen nu"
+    },
+    "failed": {
+      "title": "Fel vid mötesinspelning",
+      "text": "Detaljer finns i Popizdims logg."
+    },
+    "call": {
+      "title": "Ett möte verkar ha börjat",
+      "app": "{{app}} använder mikrofonen",
+      "decline": "Spela inte in",
+      "record": "Spela in"
+    }
+  },
+  "meetingWindow": {
+    "label": "Mötesfönster",
+    "untitled": "Nytt möte",
+    "titleLabel": "Mötets titel",
+    "show": "Vad som visas",
+    "notes": "Anteckningar",
+    "transcript": "Transkription",
+    "stop": "Stoppa inspelningen",
+    "resume": "Fortsätt inspelningen",
+    "otherRecording": "Stoppa först den pågående inspelningen",
+    "create": "Skapa anteckningar",
+    "update": "Uppdatera anteckningar",
+    "processing": "Finslipar texten…",
+    "saved": "Sparat",
+    "notesPlaceholder": "Skriv anteckningar. ”# ” ger en rubrik, ”- ” en lista",
+    "writing": "Skriver anteckningar…",
+    "halt": "Stoppa",
+    "toEnd": "Till senaste repliken",
+    "silent": "Det finns inget tal i den här inspelningen.",
+    "processingFailed": "Inspelningen kunde inte bearbetas. {{error}}",
+    "gone": "Mötet har raderats.",
+    "resumedAt": "Inspelningen fortsatte kl. {{time}}",
+    "resumed": "Inspelningen fortsatte {{when}}",
+    "me": "Jag",
+    "other": "Samtalspartner",
+    "speaker": "Talare {{number}}",
+    "rename": "Byt namn",
+    "speakerName": "Talarens namn",
+    "renamed": "”{{before}}” heter nu ”{{after}}” i hela mötet",
+    "restore": "Ångra",
+    "live": {
+      "listening": "Lyssnar. Texten visas när någon talar.",
+      "loading": "Förbereder taligenkänningen. Inspelningen är redan igång.",
+      "noModel": "Inspelningen är igång. För att se texten direkt behövs modellen GigaAM v4.",
+      "download": "Ladda ner modellen",
+      "downloading": "Laddar ner: {{percent}} %",
+      "downloadFailed": "Modellen kunde inte laddas ner.",
+      "modelReady": "Modellen GigaAM v4 är nedladdad.",
+      "failed": "Inspelningen är igång men texten kan inte visas direkt. Den kommer när du har stoppat."
+    },
+    "failed": {
+      "title": "Modellen svarade inte",
+      "text": "Transkriptionen och allt som redan är skrivet är sparat. Försök igen eller välj en annan modell.",
+      "retry": "Försök igen"
+    },
+    "key": {
+      "title": "API-nyckel för {{provider}} behövs",
+      "text": "Utan den kan Popizdim inte skriva anteckningar. Transkriptionen och dina egna anteckningar är redan sparade på den här Mac-datorn.",
+      "chat": "Lägg till den i inställningarna eller välj en annan modell.",
+      "open": "Öppna inställningar"
+    },
+    "model": {
+      "label": "Modell: {{name}}",
+      "choose": "Välj en modell",
+      "text": "Den skriver anteckningarna och svarar i chatten.",
+      "find": "Sök modell",
+      "none": "Leverantören skickade ingen lista över modeller."
+    },
+    "cloud": {
+      "upload": "Ladda upp till molnet",
+      "update": "Uppdatera i molnet",
+      "busy": "Laddar upp…",
+      "done": "Uppladdat",
+      "open": "Öppna i webbportalen",
+      "notUploaded": "Inte uppladdat. Ladda upp till molnet",
+      "doneOpen": "Uppladdat. Öppna i webbportalen",
+      "failed": "Uppladdningen misslyckades. Försök igen",
+      "updateShort": "Uppdatera",
+      "cabinet": "Portal",
+      "google": "Google Docs",
+      "copyLink": "Kopiera länk: {{name}}",
+      "linkCopied": "Länken kopierad",
+      "linkNotCopied": "Det gick inte att kopiera länken",
+      "onlyYou": "Öppnas än så länge bara för dig",
+      "afterSignIn": "Öppnas efter inloggning i webbportalen",
+      "copyGoogle": "Kopiera länken till Google Docs"
+    },
+    "menu": {
+      "label": "Åtgärder för mötet",
+      "again": "Skriv om anteckningarna",
+      "markdown": "Kopiera som Markdown",
+      "finder": "Visa i Finder",
+      "delete": "Radera mötet",
+      "deleted": "Mötets mapp ligger i papperskorgen",
+      "deletedCabinet": "Mötets mapp ligger i papperskorgen. Kopian i webbportalen finns kvar",
+      "notesCopied": "Anteckningarna kopierade",
+      "copyFailed": "Texten kunde inte kopieras"
+    },
+    "place": {
+      "personal": "Personligt",
+      "team": "Team",
+      "label": "Var det sparas: {{place}}",
+      "find": "Sök kategori",
+      "missing": "Den kategorin finns inte.",
+      "add": "Ny kategori",
+      "name": "Namn",
+      "nameLabel": "Kategorins namn",
+      "where": "Var den skapas",
+      "forTeam": "För teamets möten.",
+      "forYou": "Bara du ser den.",
+      "create": "Skapa",
+      "move": "Flytta…",
+      "moved": "Mötet finns nu här: {{place}}",
+      "remove": "Radera kategorin ”{{name}}”",
+      "keep": "Radera inte",
+      "confirmRemove": "Ja, radera ”{{name}}”",
+      "removed": "Kategorin ”{{name}}” raderad. Dess möten finns i ”{{place}}”"
+    },
+    "chat": {
+      "section": "Frågor om mötet",
+      "title": "Chatt",
+      "log": "Chatt om mötet",
+      "ask": "Fråga om mötet",
+      "new": "Ny chatt",
+      "started": "Ny chatt påbörjad",
+      "bigger": "Förstora chatten",
+      "smaller": "Förminska chatten",
+      "collapse": "Fäll ihop chatten",
+      "quickLetter": "Skriv ett uppföljningsmejl",
+      "quickTasks": "Lista mina uppgifter",
+      "quickDetails": "Gör anteckningarna mer detaljerade",
+      "thinking": "Tänker…",
+      "known": "Jag kan samtalet fram till {{time}}",
+      "failed": "Modellen svarade inte. Din fråga finns kvar.",
+      "copy": "Kopiera",
+      "copied": "Svaret kopierat",
+      "insert": "Infoga i anteckningarna",
+      "inserted": "Svaret lades till sist i anteckningarna",
+      "undo": "Ångra",
+      "wait": "Vänta tills modellen har skrivit klart anteckningarna",
+      "send": "Skicka",
+      "halt": "Stoppa svaret",
+      "voice": "Fråga med rösten",
+      "recognizing": "Känner igen…",
+      "cancel": "Avbryt",
+      "unheard": "Inget hördes. Försök igen.",
+      "goesTo": "Frågan, anteckningarna och transkriptionen skickas till {{provider}}.",
+      "staysHere": "Frågan, anteckningarna och transkriptionen stannar på den här Mac-datorn.",
+      "voiceCloud": "Din röst känns igen av dikteringsmodellen i molnet.",
+      "duringRecording": "Frågan hamnar inte i transkriptionen. De andra hör dig om din mikrofon är på i samtalet."
+    }
   }
 }

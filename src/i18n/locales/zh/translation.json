@@ -9,7 +9,7 @@
     "processingFile": "正在处理文件",
     "speakerLabel": "说话人 {{n}}",
     "diarizationPromptTitle": "说话人标注",
-    "diarizationPromptBody": "要标注谁在说话，Popizdim 需要一个说话人识别模型（{{size}} MB）。它只需下载一次，并在这台 Mac 上运行。现在下载吗？\n\n可以在“设置”→“高级”中关闭说话人标注。",
+    "diarizationPromptBody": "要标注谁在说话，Popizdim 需要一个说话人识别模型（{{size}} MB）。它只需下载一次，并在这台电脑上运行。现在下载吗？\n\n可以在“设置”→“高级”中关闭说话人标注。",
     "diarizationPromptDownload": "下载",
     "diarizationPromptSkip": "不标注",
     "copyLastTranscript": "复制最新转录",
@@ -29,7 +29,8 @@
     "postProcessing": "后处理",
     "history": "历史记录",
     "debug": "调试",
-    "about": "关于"
+    "about": "关于",
+    "meetings": "会议录音"
   },
   "onboarding": {
     "subtitle": "请选择一个转录模型以开始使用",
@@ -129,6 +130,11 @@
       "errors": {
         "checkFailed": "检查权限失败。请重试。",
         "requestFailed": "请求权限失败。请重试。"
+      },
+      "systemAudio": {
+        "title": "Mac 声音",
+        "description": "用于录制会议中的其他人。可以跳过此步骤。",
+        "denied": "未授予权限。你可以稍后在“系统设置”中开启。"
       }
     }
   },
@@ -403,8 +409,10 @@
         "title": "语音活动检测后端",
         "description": "选择用于过滤静音的检测器。Earshot 为实验性功能；如果语音被截断或噪音被保留，请切换回 Silero。",
         "options": {
+          "auto": "自动",
           "silero": "Silero",
-          "earshot": "Earshot"
+          "earshot": "Earshot",
+          "gigaam": "GigaAM VAD"
         }
       },
       "fillerWordRemoval": {
@@ -413,14 +421,7 @@
       },
       "diarization": {
         "title": "文件中的说话人标注",
-        "description": "从菜单栏转写录音时，标注谁在说话：“[00:01:23] 说话人 1: …”。在这台 Mac 上运行；模型（{{size}} MB）只需下载一次。",
-        "ready": "说话人模型已下载",
-        "missing": "说话人模型未下载",
-        "download": "下载",
-        "downloading": "正在下载… {{percent}}%",
-        "delete": "删除",
-        "unsupported": "仅适用于 macOS",
-        "failed": "下载失败：{{error}}"
+        "description": "从菜单栏转写录音时，标注谁在说话：“[00:01:23] 说话人 1: …”。在这台电脑上运行；模型只需下载一次。"
       },
       "chineseScript": {
         "title": "简繁转换",
@@ -663,6 +664,124 @@
         "label": "显示新功能",
         "description": "Popizdim 更新后显示发行说明"
       }
+    },
+    "meetings": {
+      "tabs": {
+        "list": "会议",
+        "settings": "设置"
+      },
+      "list": {
+        "search": "搜索标题和正文",
+        "searchLabel": "搜索会议",
+        "all": "所有会议",
+        "untitled": "会议 {{when}}",
+        "underMinute": "不到一分钟",
+        "live": "正在录音",
+        "edits": "有新的修改",
+        "failed": "无法处理录音",
+        "actions": "操作：{{name}}",
+        "emptyTitle": "还没有会议",
+        "emptyText": "点击菜单栏中的 Popizdim 图标，选择“Record Meeting”。",
+        "emptyOff": "请先在设置中开启会议录音。",
+        "notFound": "没有找到“{{query}}”。",
+        "emptyCategory": "这里没有会议。",
+        "showAll": "显示所有会议",
+        "filter": "显示：{{place}}"
+      },
+      "title": "会议录音",
+      "description": "录制你的麦克风和 Mac 的声音。录音按钮在菜单栏菜单中。",
+      "recording": "录音",
+      "saveFailed": "无法保存设置",
+      "shortcut": {
+        "title": "快捷键",
+        "description": "开始和结束会议录音。",
+        "set": "设置",
+        "clear": "清除",
+        "press": "请按键…",
+        "hint": "按住 Control、Option 或 Command，再按一个键。Esc 取消。",
+        "needModifier": "请加上 Control、Option 或 Command，否则打字时就会开始录音。",
+        "taken": "{{shortcut}} 已被占用：“{{owner}}”。请按其他组合。",
+        "failed": "无法设置快捷键：{{error}}"
+      },
+      "microphone": {
+        "title": "麦克风",
+        "description": "“与 macOS 一致”会随系统切换，例如切换到耳机。",
+        "system": "与 macOS 一致"
+      },
+      "calls": {
+        "title": "通话",
+        "offer": "提议录音",
+        "offerNote": "检测 Zoom、Meet 和其他应用的启动。",
+        "auto": "无需询问直接开始",
+        "autoNote": "通话一开始，录音就会自动开启。"
+      },
+      "files": {
+        "title": "文件",
+        "folder": "会议文件夹",
+        "folderNote": "每次会议都有自己的文件夹：文字、对话和音频。",
+        "choose": "选择",
+        "format": "格式",
+        "retention": "保留音频",
+        "retentionDescription": "之后音频会被删除，文字会保留。",
+        "days7": "7 天",
+        "days30": "30 天",
+        "days90": "90 天",
+        "never": "始终"
+      },
+      "speakers": {
+        "title": "说话人",
+        "enable": "区分说话人",
+        "enableDescription": "你的麦克风标为“我”，其他人标为“说话人 1”“说话人 2”。",
+        "downloading": "正在下载：{{done}} / {{total}}",
+        "progress": "模型下载",
+        "cancel": "取消",
+        "delete": "删除",
+        "ready": "模型已在这台电脑上，可以使用。",
+        "missing": "模型不在这台电脑上。下载之前，文本不带说话人保存。",
+        "failed": "下载失败：{{error}}",
+        "retry": "重试"
+      },
+      "summary": {
+        "title": "摘要",
+        "enable": "撰写摘要",
+        "enableDescription": "每次录音后，Popizdim 会自动写笔记。转录会发送给所选提供商。",
+        "apiKeyDescription": "与“后处理”部分共用。",
+        "modelDescription": "列表来自所选提供商。",
+        "modelChoose": "选择模型",
+        "modelNeedsKey": "请先输入 API 密钥",
+        "modelLoading": "正在加载列表…",
+        "modelNotFound": "该提供商没有此模型。",
+        "modelFailed": "无法获取列表：{{error}}",
+        "modelUse": "使用“{{name}}”",
+        "prompt": "系统提示词"
+      },
+      "cabinet": {
+        "title": "网页空间",
+        "enable": "发送到网页空间",
+        "enableDescription": "每次录音后，Popizdim 会询问是否上传。",
+        "url": "网页空间地址",
+        "key": "密钥",
+        "keyPlaceholder": "来自网页空间的密钥",
+        "author": "你的名字",
+        "authorDescription": "显示在网页空间和 Google Docs 文档中。",
+        "authorPlaceholder": "名字",
+        "check": "检查",
+        "checkHint": "检查地址和密钥是否可用。",
+        "checking": "正在检查连接…",
+        "ok": "网页空间有响应，密钥有效。",
+        "failed": "无法连接：{{error}}",
+        "fillFirst": "请先填写地址和密钥。"
+      },
+      "google": {
+        "account": "Google 账号",
+        "accountDescription": "每次上传会议都会创建一个新文档。",
+        "connect": "连接",
+        "connecting": "正在等待浏览器登录…",
+        "disconnect": "断开连接",
+        "connected": "已连接 {{email}}",
+        "unavailable": "此版本的 Popizdim 不支持 Google 登录。",
+        "failed": "未成功：{{error}}"
+      }
     }
   },
   "footer": {
@@ -742,5 +861,196 @@
     "learnMore": "如何解决",
     "recorderBlocked": "当前无法录制快捷键——macOS 的 Secure Input 正在阻止按键事件。请先解决 Secure Input 警告。",
     "dismiss": "关闭"
+  },
+  "meetingPopup": {
+    "close": "关闭",
+    "downloads": "下载",
+    "actionFailed": "未成功：{{error}}",
+    "ask": {
+      "title": "将会议上传到云端？",
+      "both": "转录将上传到网页空间和 Google Docs。",
+      "cabinet": "转录将上传到网页空间。",
+      "google": "转录将上传到 Google Docs。",
+      "bothWithSummary": "转录和摘要将上传到网页空间和 Google Docs。",
+      "cabinetWithSummary": "转录和摘要将上传到网页空间。",
+      "googleWithSummary": "转录和摘要将上传到 Google Docs。",
+      "audioStays": "音频会留在这台 Mac 上。",
+      "keep": "留在 Mac 上",
+      "upload": "上传"
+    },
+    "lost": {
+      "systemTitle": "听不到其他人",
+      "systemText": "录音仍在继续，但只录制你的麦克风。Popizdim 正在尝试恢复 Mac 的声音。",
+      "micTitle": "听不到你",
+      "micText": "录音仍在继续，但只录制 Mac 的声音。Popizdim 正在尝试恢复麦克风。",
+      "check": "检查权限",
+      "ok": "知道了",
+      "granted": "已有权限。",
+      "denied": "没有权限。请为 Popizdim 开启：系统设置 → 隐私与安全性。"
+    },
+    "done": {
+      "title": "转录已完成",
+      "saved": "文件在“{{folder}}”文件夹中。",
+      "savedAndUploaded": "文件在“{{folder}}”文件夹中，并已上传到云端。",
+      "reveal": "在访达中显示",
+      "open": "打开"
+    },
+    "uploadFailed": {
+      "title": "上传失败",
+      "text": "文件已保存在“{{folder}}”文件夹中。网络恢复后 Popizdim 会重试上传。",
+      "retry": "立即重试"
+    },
+    "failed": {
+      "title": "会议录音出错",
+      "text": "详情见 Popizdim 日志。"
+    },
+    "call": {
+      "title": "会议似乎已开始",
+      "app": "{{app}} 正在使用麦克风",
+      "decline": "不录制",
+      "record": "录制"
+    }
+  },
+  "meetingWindow": {
+    "label": "会议窗口",
+    "untitled": "新会议",
+    "titleLabel": "会议标题",
+    "show": "显示内容",
+    "notes": "笔记",
+    "transcript": "转录",
+    "stop": "停止录音",
+    "resume": "继续录音",
+    "otherRecording": "请先停止当前录音",
+    "create": "创建笔记",
+    "update": "更新笔记",
+    "processing": "正在完善文字…",
+    "saved": "已保存",
+    "notesPlaceholder": "写笔记。“# ”为标题，“- ”为列表",
+    "writing": "正在写笔记…",
+    "halt": "停止",
+    "toEnd": "跳到最新一句",
+    "silent": "这段录音中没有人说话。",
+    "processingFailed": "无法处理录音。{{error}}",
+    "gone": "会议已删除。",
+    "resumedAt": "录音于 {{time}} 继续",
+    "resumed": "录音于 {{when}} 继续",
+    "me": "我",
+    "other": "对方",
+    "speaker": "说话人 {{number}}",
+    "rename": "重命名",
+    "speakerName": "说话人姓名",
+    "renamed": "整个会议中的“{{before}}”已改为“{{after}}”",
+    "restore": "撤销",
+    "live": {
+      "listening": "正在聆听。有人说话时会显示文字。",
+      "loading": "正在准备语音识别。录音已经开始。",
+      "noModel": "正在录音。要立即看到文字，需要 GigaAM v4 模型。",
+      "download": "下载模型",
+      "downloading": "正在下载：{{percent}}%",
+      "downloadFailed": "无法下载模型。",
+      "modelReady": "GigaAM v4 模型已下载。",
+      "failed": "正在录音，但无法立即显示文字。停止后会显示。"
+    },
+    "failed": {
+      "title": "模型没有回应",
+      "text": "转录和已写好的内容都已保存。请重试或选择其他模型。",
+      "retry": "重试"
+    },
+    "key": {
+      "title": "需要 {{provider}} API 密钥",
+      "text": "没有密钥，Popizdim 无法写笔记。转录和你的笔记已保存在这台 Mac 上。",
+      "chat": "请在设置中添加，或选择其他模型。",
+      "open": "打开设置"
+    },
+    "model": {
+      "label": "模型：{{name}}",
+      "choose": "选择模型",
+      "text": "它负责写笔记并在对话中回答。",
+      "find": "查找模型",
+      "none": "提供商没有返回模型列表。"
+    },
+    "cloud": {
+      "upload": "上传到云端",
+      "update": "更新云端版本",
+      "busy": "正在上传…",
+      "done": "已上传",
+      "open": "在网页空间中打开",
+      "notUploaded": "未上传。上传到云端",
+      "doneOpen": "已上传。在网页空间中打开",
+      "failed": "上传失败。重试",
+      "updateShort": "更新",
+      "cabinet": "网页空间",
+      "google": "Google Docs",
+      "copyLink": "复制链接：{{name}}",
+      "linkCopied": "链接已复制",
+      "linkNotCopied": "无法复制链接",
+      "onlyYou": "目前只有您能打开",
+      "afterSignIn": "登录网页空间后即可打开",
+      "copyGoogle": "复制 Google Docs 链接"
+    },
+    "menu": {
+      "label": "会议操作",
+      "again": "重写笔记",
+      "markdown": "复制为 Markdown",
+      "finder": "在访达中显示",
+      "delete": "删除会议",
+      "deleted": "会议文件夹已移到废纸篓",
+      "deletedCabinet": "会议文件夹已移到废纸篓。网页空间中的副本仍保留",
+      "notesCopied": "笔记已复制",
+      "copyFailed": "无法复制文字"
+    },
+    "place": {
+      "personal": "个人",
+      "team": "团队",
+      "label": "保存位置：{{place}}",
+      "find": "查找类别",
+      "missing": "没有这个类别。",
+      "add": "新建类别",
+      "name": "名称",
+      "nameLabel": "类别名称",
+      "where": "创建位置",
+      "forTeam": "用于团队会议。",
+      "forYou": "仅您可见。",
+      "create": "创建",
+      "move": "移动…",
+      "moved": "会议现在位于：{{place}}",
+      "remove": "删除类别“{{name}}”",
+      "keep": "不删除",
+      "confirmRemove": "是，删除“{{name}}”",
+      "removed": "已删除类别“{{name}}”。其中的会议在“{{place}}”中"
+    },
+    "chat": {
+      "section": "关于会议的问题",
+      "title": "对话",
+      "log": "关于会议的对话",
+      "ask": "询问这次会议",
+      "new": "新对话",
+      "started": "已开始新对话",
+      "bigger": "放大对话",
+      "smaller": "缩小对话",
+      "collapse": "收起对话",
+      "quickLetter": "写一封总结邮件",
+      "quickTasks": "列出我的任务",
+      "quickDetails": "把笔记写得更详细",
+      "thinking": "正在思考…",
+      "known": "我了解截至 {{time}} 的谈话",
+      "failed": "模型没有回应。你的问题已保留。",
+      "copy": "复制",
+      "copied": "回答已复制",
+      "insert": "插入笔记",
+      "inserted": "回答已添加到笔记末尾",
+      "undo": "撤销",
+      "wait": "请等模型写完笔记",
+      "send": "发送",
+      "halt": "停止回答",
+      "voice": "语音提问",
+      "recognizing": "正在识别…",
+      "cancel": "取消",
+      "unheard": "没有听到声音。请重试。",
+      "goesTo": "问题、笔记和转录会发送给 {{provider}}。",
+      "staysHere": "问题、笔记和转录会留在这台 Mac 上。",
+      "voiceCloud": "语音由云端听写模型识别。",
+      "duringRecording": "问题不会写入转录。如果通话中的麦克风开着，其他人会听到你。"
+    }
   }
 }

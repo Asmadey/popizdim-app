@@ -25,6 +25,10 @@ type BaseProps = {
   onBlur?: () => void;
   className?: string;
   formatCreateLabel?: (input: string) => string;
+  noOptionsMessage?: string;
+  ariaLabel?: string;
+  /** Draws the control like Dropdown and Input, for a row next to them. */
+  asField?: boolean;
 };
 
 type CreatableProps = {
@@ -119,6 +123,64 @@ const selectStyles: StylesConfig<SelectOption, false> = {
   }),
 };
 
+const fieldStyles: StylesConfig<SelectOption, false> = {
+  ...selectStyles,
+  control: (base, state) => ({
+    ...base,
+    minHeight: 32,
+    border: "none",
+    borderRadius: "var(--radius-control)",
+    boxShadow: state.isFocused
+      ? "0 0 0 2px var(--color-logo-primary)"
+      : "0 0 0 1px var(--field-ring)",
+    backgroundColor: "var(--field-bg)",
+    fontSize: "0.875rem",
+    fontWeight: 500,
+    ":hover": {
+      boxShadow: `0 0 0 ${state.isFocused ? 2 : 1}px var(--color-logo-primary)`,
+    },
+  }),
+  valueContainer: (base) => ({ ...base, paddingInline: 12, paddingBlock: 0 }),
+  placeholder: (base) => ({
+    ...base,
+    color: "color-mix(in srgb, var(--color-text) 60%, transparent)",
+  }),
+  indicatorSeparator: () => ({ display: "none" }),
+  dropdownIndicator: (base) => ({
+    ...base,
+    padding: "0 10px 0 4px",
+    color: "var(--color-text)",
+    svg: { width: 16, height: 16 },
+  }),
+  menu: (base) => ({
+    ...base,
+    zIndex: 30,
+    overflow: "hidden",
+    borderRadius: "var(--radius-card)",
+    backgroundColor: "var(--color-background)",
+    boxShadow: "inset 0 0 0 1px var(--glass-hairline), var(--shadow-panel)",
+  }),
+  menuList: (base) => ({ ...base, maxHeight: 220, padding: 4 }),
+  option: (base, state) => ({
+    ...base,
+    padding: "4px 8px",
+    borderRadius: 8,
+    fontSize: "0.875rem",
+    overflowWrap: "anywhere",
+    color: "var(--color-text)",
+    backgroundColor:
+      state.isSelected || state.isFocused
+        ? "color-mix(in srgb, var(--color-text) 10%, transparent)"
+        : "transparent",
+  }),
+  noOptionsMessage: (base) => ({
+    ...base,
+    padding: "4px 8px",
+    fontSize: "0.875rem",
+    textAlign: "start",
+  }),
+};
+
 export const Select: React.FC<SelectProps> = React.memo(
   ({
     value,
@@ -133,6 +195,9 @@ export const Select: React.FC<SelectProps> = React.memo(
     isCreatable,
     formatCreateLabel,
     onCreateOption,
+    noOptionsMessage,
+    ariaLabel,
+    asField = false,
   }) => {
     const selectValue = React.useMemo(() => {
       if (!value) return null;
@@ -159,7 +224,10 @@ export const Select: React.FC<SelectProps> = React.memo(
       isLoading,
       onBlur,
       isClearable,
-      styles: selectStyles,
+      styles: asField ? fieldStyles : selectStyles,
+      "aria-label": ariaLabel,
+      menuPlacement: asField ? "auto" : undefined,
+      ...(noOptionsMessage && { noOptionsMessage: () => noOptionsMessage }),
     };
 
     if (isCreatable) {
