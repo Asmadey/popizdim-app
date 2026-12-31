@@ -280,7 +280,7 @@
     settings: {
       app_language: options.language ?? "ru",
       theme: options.theme ?? "light",
-      onboarding_completed: true,
+      onboarding_completed: !options.newUser,
       bindings: {},
       selected_model: "gigaam-v4",
       debug_mode: false,
@@ -619,7 +619,8 @@
     "plugin:window|get_all_windows": () => ["main", "meeting"],
     "plugin:window|is_visible": () => !!state.current,
     "plugin:path|resolve_directory": () => "/Users/test",
-    "plugin:macos-permissions|check_accessibility_permission": () => true,
+    "plugin:macos-permissions|check_accessibility_permission": () =>
+      !options.newUser,
     "plugin:macos-permissions|check_microphone_permission": () => true,
   };
 

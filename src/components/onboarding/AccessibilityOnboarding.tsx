@@ -32,10 +32,11 @@ const STATUS_PILL =
   "flex w-fit items-center gap-1.5 rounded-lg bg-text/[0.04] px-3 py-1.5 text-sm text-text/45";
 
 // The two presets offered on the last onboarding step.
-// Catalog ids are "{repo_id}/{default quant file}"; this is "GigaAM v3 E2E-RNN-T".
+// Catalog ids are "{repo_id}/{default quant file}"; this is "GigaAM v4 E2E-RNN-T".
+// The live feed of a meeting needs the same model, so one download serves both.
 // (The legacy "gigaam-v3-e2e-ctc" id is the older ONNX "GigaAM v3".)
 const MODEL_RUSSIAN =
-  "handy-computer/gigaam-v3-e2e-rnnt-gguf/gigaam-v3-e2e-rnnt-Q8_0.gguf";
+  "handy-computer/gigaam-v4-e2e-rnnt-gguf/gigaam-v4-e2e-rnnt-Q8_0.gguf";
 const MODEL_ENGLISH = "parakeet-tdt-0.6b-v2";
 const MODEL_PRESETS = [
   { id: MODEL_RUSSIAN, flag: "🇷🇺", labelKey: "russian" },
